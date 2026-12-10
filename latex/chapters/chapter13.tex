@@ -1,0 +1,384 @@
+
+\WorkbookChapter{13}{Spectral graphs and tree transport}
+
+This is a \textbf{supplemental chapter} requested after the approved eleven-chapter, 39-exercise collection and the separate Chapter 12 synthesis. Its topic was chosen by the user: spectral graphs and optimal transport. The pedagogical reason for the addition is a new connection between two previously studied graph objects. A Laplacian measures how a network couples node values; transport measures the cost of moving mass across its edges. On a tree, cut conservation makes the transport problem exactly solvable by one edge flow per cut. Exercises S42–S43 are outside the approved 39 and have no assigned study days. The essential pathway still contains 23 Tier A exercises.
+
+
+\textbf{Prerequisites} — F15 (flow/LP), F16 (finite transport), F31 (incidence Laplacians), F11 (duality). \textbf{Revision scope} — Incidence matrices, algebraic connectivity, semidefinite modeling, transport LPs and dual potentials. \textbf{Workload} — 110 minutes for revision and 130 minutes for research, each as an optional separate session. Edge lengths and spectral conductances are distinct data unless explicitly related.
+
+
+\ExerciseHeader{13.1}{One path, two optimization geometries}{S42}{Comprehensive revision}{Supplemental}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Supplemental comprehensive revision, synthesized. \textbf{Difficulty and time} — Level 2, 110 minutes. \textbf{Prerequisites} — F11, F15, F16, F31. \textbf{Priority} — Optional after the approved path. \textbf{Concepts} — Incidence, Laplacian eigenvalues, algebraic-connectivity design, finite transport, dual potentials and electrical flow. \textbf{Reason for selection} — A three-node path gives exact spectral and transport calculations in one coherent graph without relying on external data files.
+\end{exmeta}
+
+\ProblemHeading
+
+Use the path $1$–$2$–$3$, orienting edges $e_1:1\to2$ and $e_2:2\to3$. Its incidence matrix is
+
+
+\[
+B=\begin{pmatrix}-1&0\\1&-1\\0&1\end{pmatrix}.
+\]
+
+For spectral design, let conductances $w_1,w_2\ge0$ satisfy $w_1+w_2=1$ and set $L(w)=B\operatorname{Diag}(w)B^T$. For transport, give the two edges fixed lengths $\ell_1=1$, $\ell_2=2$, and let $d(i,j)$ be the sum of edge lengths along the unique path. Take source distribution $x=(1/2,1/2,0)^T$ and target $y=(0,1/2,1/2)^T$. A transport plan $S_{ij}$ sends mass from node $j$ to node $i$.
+
+
+\PartHeading{a}{Laplacian geometry}{20}
+
+Prove $L(w)\succeq0$ and $L(w)\mathbf1=0$. Express $z^TL(w)z$ as an edge sum. For $w_1,w_2>0$, prove the only null vectors are constant and state the Rayleigh characterization of the algebraic connectivity $\lambda_2(L)$.
+
+
+\begin{hint}
+\hintitem{1}{Move $B^T$ onto $z$ in the quadratic form.}
+\hintitem{2}{$(B^Tz)_e$ is the difference of $z$ across edge $e$. A zero quadratic form with positive weights forces each difference to vanish.}
+\end{hint}
+
+\PartHeading{b}{A convex spectral formulation}{20}
+
+Show that maximizing $\lambda_2(L(w))$ under the weight budget is equivalent to a semidefinite program in $(w,t)$. Prove that $\lambda_2(L(w))$ is concave in $w$ by a variational representation. Explain why the LMI remains valid at a multiple eigenvalue.
+
+
+\begin{hint}
+\hintitem{1}{On $\mathbf1^\perp$, the projector $I-\mathbf1\mathbf1^T/3$ is the identity.}
+\hintitem{2}{For fixed $z$, the Rayleigh quotient $z^TL(w)z$ is linear in $w$. What is the minimum of a family of linear functions?}
+\end{hint}
+
+\PartHeading{c}{Solve the tiny spectral design}{20}
+
+Derive the two nonzero eigenvalues of $L(w)$ and maximize $\lambda_2$ over $w_1+w_2=1$. Give the optimal weights, optimal connectivity, and the connectivity when one edge weight is zero.
+
+
+\begin{hint}
+\hintitem{1}{Use the trace and the sum of the $2\times2$ principal minors; then maximize $w_1w_2$.}
+\hintitem{2}{The nonzero eigenvalues have sum $2(w_1+w_2)$ and product $3w_1w_2$. Solve the quadratic they satisfy.}
+\end{hint}
+
+\PartHeading{d}{Recall the transport primal and dual}{10}
+
+Recall the finite transport LP and its two-potential dual from F16, translating their signs to the row/column convention used here. For the shortest-path metric, show that any function $\varphi$ satisfying $|\varphi_i-\varphi_j|\le d(i,j)$ gives a valid lower bound $\varphi^T(y-x)$ on transport cost.
+
+
+\begin{hint}
+\hintitem{1}{A shipment from $j$ to $i$ pays at least $\varphi_i-\varphi_j$.}
+\hintitem{2}{Put a multiplier on each row-sum and column-sum constraint. The infimum over $S\ge0$ is finite only if every reduced cost is nonnegative.}
+\end{hint}
+
+\PartHeading{e}{Match a plan with a potential}{15}
+
+Construct an optimal shipment plan and a matching potential for the supplied distributions. Compute the optimal cost and compare it with $\|x-y\|_1$. State why the numerical equality or inequality between those quantities depends on the edge lengths.
+
+
+\begin{hint}
+\hintitem{1}{Half the mass can stay at node 2; move the other half along the path.}
+\hintitem{2}{For the potential, let $\varphi$ increase by exactly the edge length along each edge the shipment uses.}
+\end{hint}
+
+\PartHeading{f}{Electrical flow and transport}{25}
+
+Now couple the two models by setting $W=\operatorname{Diag}(w)$ with $w_e=1/\ell_e>0$, independently of the budget in (b). Put $b=y-x$ and $L=BWB^T$. Use the elimination from F31 to express the minimum energy $\min_{Bf=b}\sum_e\ell_e f_e^2$ using $L^\dagger$, the inverse on $\mathbf1^\perp$ extended by zero on constants. Compute the energy and compare it with the transport cost in (e) using the same edge flow. Then let $w_2\downarrow0$ with $w_1=1-w_2$ and $\ell_e=1/w_e$. What happens to connectivity, energy and transport cost for this $b$?
+
+
+\begin{hint}
+\hintitem{1}{How many feasible edge flows are there on the path? What node equation determines the potentials of a minimum-energy flow?}
+\hintitem{2}{Use a multiplier $u$ for $b-Bf$ in the energy problem with objective $\tfrac12 f^TW^{-1}f$. Compare the mass crossing each edge with the optimal plan in (e).}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{13.1}{S42}
+
+\SolutionPart{a}
+
+$z^TL(w)z=\|\operatorname{Diag}(\sqrt w)B^Tz\|_2^2=w_1(z_2-z_1)^2+w_2(z_3-z_2)^2\ge0$, so $L\succeq0$. Since $B^T\mathbf1=0$, $L\mathbf1=0$. If both weights are positive, zero quadratic form forces $z_1=z_2=z_3$, proving connectedness and a one-dimensional kernel. By the Rayleigh–Ritz principle,
+
+
+\[
+\lambda_2(L)=\min_{z\perp\mathbf1,\ \|z\|_2=1}z^TLz.
+\]
+
+\SolutionPart{b}
+
+Let $P_\perp=I-\mathbf1\mathbf1^T/3$. Since $L\mathbf1=0$, the condition $L(w)\succeq tP_\perp$ is equivalent to $z^TLz\ge t\|z\|^2$ for all $z\perp\mathbf1$, hence to $\lambda_2(L(w))\ge t$. Thus maximize $t$ subject to $w\ge0$, $w_1+w_2=1$ and $L(w)-tP_\perp\succeq0$. The matrix inequality is affine in $(w,t)$, so this is a convex SDP formulation. The equivalence uses only $L(w)\mathbf1=0$, which holds for every $w\ge0$. At a boundary point with some $w_e=0$, the LMI therefore still holds exactly for $t\le\lambda_2=0$. Also $\lambda_2(L(w))=\min_{z\perp\mathbf1,\|z\|=1}\sum_e w_e(B^Tz)_e^2$, a pointwise infimum of affine functions of $w$, hence concave. At a repeated smallest eigenvalue on $\mathbf1^\perp$, different minimizing eigenvectors can give different Rayleigh slopes under a weight perturbation, so a simple-eigenvalue gradient formula may fail. The Rayleigh inequality and its LMI hold regardless of multiplicity.
+
+
+\SolutionPart{c}
+
+The matrix is $\begin{pmatrix}w_1&-w_1&0\\-w_1&w_1+w_2&-w_2\\0&-w_2&w_2\end{pmatrix}$. Its eigenvalues are $0$ and
+
+
+\[
+w_1+w_2\pm\sqrt{w_1^2-w_1w_2+w_2^2}.
+\]
+
+Indeed the trace is $2(w_1+w_2)$, and each of the three $2\times2$ principal minors is $w_1w_2$, so the product of the nonzero eigenvalues is $3w_1w_2$. With $w_1+w_2=1$, $\lambda_2=1-\sqrt{1-3w_1w_2}$. Maximizing it maximizes $w_1w_2\le1/4$, with equality uniquely at $(w_1,w_2)=(1/2,1/2)$. The optimal connectivity is $1/2$. If either edge weight is zero, the graph represented by $L$ is disconnected and $\lambda_2=0$.
+
+
+\SolutionPart{d}
+
+The primal minimizes $\sum_{i,j}d(i,j)S_{ij}$ over $S\ge0$ with $S\mathbf1=y$ and $S^T\mathbf1=x$. Using multipliers $\alpha$ for $y-S\mathbf1$ and $\beta$ for $x-S^T\mathbf1$, the Lagrangian is $\alpha^Ty+\beta^Tx+\sum_{i,j}[d(i,j)-\alpha_i-\beta_j]S_{ij}$. Its infimum over $S\ge0$ is finite iff $\alpha_i+\beta_j\le d(i,j)$, giving the dual $\max\alpha^Ty+\beta^Tx$ under those inequalities. If $\varphi$ is 1-Lipschitz for $d$, choose $\alpha=\varphi$, $\beta=-\varphi$; then $\alpha_i+\beta_j=\varphi_i-\varphi_j\le d(i,j)$. Weak duality yields $\varphi^T(y-x)\le\operatorname{OT}_d(x,y)$. Equivalently, sum the shipment inequalities directly.
+
+
+\SolutionPart{e}
+
+Take $S_{2,2}=1/2$ and $S_{3,1}=1/2$, all other entries zero. It sends half the source at node 1 to node 3, distance $d(3,1)=1+2=3$, and leaves half at node 2. Its cost is $3/2$. The potential $\varphi=(0,1,3)^T$ changes by exactly the respective edge lengths and is therefore 1-Lipschitz on the path. Its dual value is $\varphi^T(y-x)=3/2$, proving optimality by matching bounds. Here $\|x-y\|_1=1$, smaller than transport cost. Rescaling both edge lengths rescales transport cost but leaves $\|x-y\|_1$ fixed, so no universal numerical comparison follows without a normalized ground metric.
+
+
+\SolutionPart{f}
+
+Stationarity for the half-energy gives $W^{-1}f=B^Tu$. Conservation gives $Lu=b$. Since the path is connected, $L$ is positive definite on $\mathbf1^\perp$ and $u=L^\dagger b$ is the zero-mean solution. The flow $f=WB^Tu$ is feasible and minimizes the strictly convex energy. Its full energy is
+
+
+\[
+f^TW^{-1}f=u^TLu=b^TL^\dagger b.
+\]
+
+The endpoint balances force $f=(1/2,1/2)^T$ for these distributions. The shipment in (e) carries exactly this much across each edge in the positive direction. Its cost is $\sum_e\ell_e|f_e|=(1+2)/2=3/2$, whereas the energy is $\sum_e\ell_e f_e^2=(1+2)/4=3/4$. For any positive path lengths, the same shipment and the potential $(0,\ell_1,\ell_1+\ell_2)^T$ certify the transport formula.
+
+
+In the coupled limit the connectivity tends to zero by (c), and the energy and transport cost are respectively $\tfrac14(1/w_1+1/w_2)$ and $\tfrac12(1/w_1+1/w_2)$, both tending to infinity. The balance forces positive mass through the edge whose conductance vanishes. With independently fixed lengths, the cost stays fixed as the spectral weights vary.
+
+
+\ReflectionHeading{S42}
+
+\ReflectionSub{Central insight}
+
+Reciprocal conductances link the Laplacian energy and the shortest-path transport cost to one conserved flow. The path fixes that flow, which is measured quadratically for the energy and linearly for transport.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Two optimization problems on the same graph: spectral design over edge weights and transport over edge flows, linked by the incidence matrix.
+  \item \textbf{Recognition signals:} A Laplacian $B\operatorname{Diag}(w)B^T$, a conservation constraint $Bf=b$, or a cost given by edge lengths along paths.
+  \item \textbf{Action:} Write quadratic forms as edge sums; turn eigenvalue bounds into LMIs using the projector onto $\mathbf1^\perp$; derive transport duals with node potentials; eliminate flows to get $b^TL^\dagger b$.
+  \item \textbf{Mechanism:} $\lambda_2$ is a minimum of functions linear in $w$; a 1-Lipschitz potential gives a transport lower bound; flow elimination gives a Laplacian equation in potentials.
+  \item \textbf{Assumptions:} Nonnegative weights; zero-sum demand; positive lengths for the electrical model; connectivity for $L^\dagger$ to invert on $\mathbf1^\perp$.
+  \item \textbf{Transfer:} Network design for fast mixing or consensus, effective-resistance analysis of graphs, and transport distances on graphs.
+  \item \textbf{Failure modes:} Identifying conductances with lengths without stating it; using a simple-eigenvalue gradient at a repeated eigenvalue; expecting energy and transport flows to agree on graphs with cycles.
+\end{itemize}
+
+\ReflectionSub{AI relevance (foundational)}
+
+Parts (b) and (c) are the smallest case of a well-studied spectral design problem. Boyd, Diaconis and Xiao choose the transition probabilities of a symmetric random walk on a graph to minimize its second-largest eigenvalue modulus and make it mix fastest, formulating the task as a convex SDP directly analogous to the $\lambda_2$ LMI here (which remains valid at repeated eigenvalues). \href{https://doi.org/10.1137/S0036144503423264}{Boyd, Diaconis and Xiao (2004)}. Part (f)'s energy from F31's incidence elimination also has a canonical name: for $b=e_i-e_j$, $b^TL^\dagger b$ is the effective resistance $R_{ij}$ between nodes $i$ and $j$; here $b=\tfrac12(e_3-e_1)$, so the energy $3/4$ equals $R_{13}/4=(\ell_1+\ell_2)/4$. In graph neural networks, message passing loses sensitivity to distant nodes across structural bottlenecks—a phenomenon called over-squashing, analyzed through graph bottlenecks and Ricci curvature in Topping et al. (ICLR 2022) and bounded directly via effective resistance in \href{https://arxiv.org/abs/2302.06835}{Black et al. (2023)}, which proposes graph-rewiring algorithms that add edges to lower total effective resistance (generalizing the triangle extension below). The transport half consolidates F16's earth mover's distance on graph nodes; as the chapter introduction stresses, it is a distinct optimization geometry from the spectral one unless lengths and conductances are explicitly linked, as in (f).
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The coupled bottleneck calculation concerns a particular demand imbalance. A pair whose demand balances on both sides of a weak edge may require no flow across it. On a graph with cycles, the energy-minimizing and transport-minimizing flows can differ.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item With conductances $w=(1,1/2)$, the reciprocals of the lengths in (f), compute the effective resistances $R_{12}$ and $R_{13}$. Show that adding any edge with positive conductance cannot increase any effective resistance.
+  \item Let $P=I-L(w)$ with $w_1+w_2=1$. Show that $P$ is symmetric and stochastic, and that its second-largest eigenvalue modulus equals both $1-\lambda_2$ and $\lambda_{\max}-1$. Does fastest mixing choose the same weights as (c) here?
+  \item Compute $\lambda_2$ at $w=(1,0)$, $(0,1)$ and their average. What does this show about $\lambda_2$ that a convex function could not do?
+\end{enumerate}
+
+\ExtensionHeading{}{S42}
+
+Add a direct edge $1$–$3$ under the same total conductance budget. Compare the optimal connectivity to the path budget problem and ask how a new edge length changes transport. For a checkpoint, equal weights give $\lambda_2=1$ on the triangle. The trace bound $\lambda_2\le\operatorname{tr}(L)/2=1$ certifies optimality.
+
+
+\begin{hint}
+\hintitem{}{The trace of $L(w)$ is $2\sum_ew_e=2$, and the two nonzero eigenvalues sum to it. For transport, compare the new edge length with the path distance $d(1,3)=3$.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-19.6 PDF pp. 266–267 (weighted Laplacian, algebraic-connectivity maximization) and ADD-21.1 PDF p. 292 (finite earth mover LP, dual and metric distinction). Complete statements were inspected; the source's graph-data file and image examples are replaced by a fully specified three-node path. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Chapter 12 PDF pp. 397–400 motivates modeling, dual interpretation and small prototypes; it contains no separate spectral/transport exercise plan. \textbf{ORIGINAL modifications:} The joint path scenario, exact conductance design, matching transport potential and independent-attribute comparison are newly constructed. No mathematical claim is made that spectral conductance equals transport ground distance.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{13.2}{Transport on a tree is a cut calculation}{S43}{Supplemental research}{Supplemental}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Supplemental research, newly extended from finite transport and graph-flow sources. \textbf{Difficulty and time} — Level 4, 130 minutes. \textbf{Prerequisites} — S42, F16 and F31. \textbf{Priority} — Optional after the approved path. \textbf{Concepts} — Cut conservation, unique tree flows, transport decomposition, Lipschitz duality, linear-time evaluation and cycle counterexamples. \textbf{Reason for selection} — A general $n^2$-variable transport LP collapses on a tree to an edgewise absolute-value formula; the derivation combines LP and graph geometry in a way absent from the approved chapter exercises.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $T=(V,E)$ be a tree with $n$ nodes and strictly positive edge lengths $\ell_e$. Give each edge an arbitrary orientation and let $B\in\mathbb R^{n\times(n-1)}$ have $-1$ at its tail and $+1$ at its head. Let $x,y\ge0$ be probability distributions on the nodes, and set $b=y-x$ so $\mathbf1^Tb=0$. The ground cost $d_T(i,j)$ is the sum of lengths on the unique path. Define $W_T(x,y)$ as the minimum shipment cost with row sums $y$ and column sums $x$, as in S42.
+
+
+For a hand check, use path $1$–$2$–$3$–$4$ with consecutive orientations, lengths $(1,2,1)$, $x=(1/2,0,1/2,0)$ and $y=(0,1/4,0,3/4)$.
+
+
+\PartHeading{a}{Every edge sees a forced imbalance}{25}
+
+Prove that $Bf=b$ has a unique solution $f\in\mathbb R^{n-1}$. If removing edge $e$ separates a node set $S_e$ from its complement, derive the absolute value of $f_e$ from the total imbalance on $S_e$, without solving a dense linear system.
+
+
+\begin{hint}
+\hintitem{1}{Sum conservation over all nodes on one side of the cut; internal edge contributions cancel.}
+\hintitem{2}{For uniqueness, show $Bf=0$ forces $f=0$: a leaf has only one incident edge. Remove it and repeat.}
+\end{hint}
+
+\PartHeading{b}{Derive the transport formula}{35}
+
+Find a closed form for $W_T(x,y)$ using the cut imbalances from (a) and prove it. Establish both a lower bound for every shipment plan and a constructive upper bound, explaining why the construction works on a tree.
+
+
+\begin{hint}
+\hintitem{1}{What does the cut imbalance tell you about the total mass crossing that cut in a shipment?}
+\hintitem{2}{A shipment from $j$ to $i$ uses precisely the edges on their unique path. For the upper bound, remove leaves one by one after sending their surplus or demand across the incident edge.}
+\end{hint}
+
+\PartHeading{c}{The matching potential}{25}
+
+Construct a 1-Lipschitz node potential whose dual value matches the cost in (b). Show how this potential can be found from the signs of the edge flows and prove that it is feasible for every node pair, not merely adjacent nodes.
+
+
+\begin{hint}
+\hintitem{1}{Fix one node potential to zero and define the others by moving outward along tree edges. How large can each edge difference be?}
+\hintitem{2}{Let each edge difference saturate its Lipschitz bound with the sign of the flow, and use $\varphi^TBf=(B^T\varphi)^Tf$.}
+\end{hint}
+
+\PartHeading{d}{Hand check and algorithmic cost}{25}
+
+For the four-node data, compute all edge flows, the transport value, one explicit shipment plan and a matching potential. Give a bottom-up algorithm and its arithmetic/storage complexity when the tree is given by adjacency lists.
+
+
+\begin{hint}
+\hintitem{1}{Compute imbalances from the leaves toward a root; a potential increases along any positively oriented flow.}
+\hintitem{2}{Summing conservation over the nodes on the tail side of an edge gives its flow up to sign. For a general tree, all such subtree sums can be computed in one pass from the leaves.}
+\end{hint}
+
+\PartHeading{e}{Find the exact limitation}{20}
+
+Add a direct edge $1$–$3$ of length $1/2$ to a three-node path whose two original edges each have length $1$. Let $x=e_1$, $y=e_3$. Show why the path-tree formula is wrong for the new shortest-path metric. State the correct flow optimization and dual potential constraints for a general connected graph, and explain which tree property was lost.
+
+
+\begin{hint}
+\hintitem{1}{The extra edge creates a cycle and a cheaper route; conservation no longer fixes one unique edge flow.}
+\hintitem{2}{Split $f=f^+-f^-$ with $f^\pm\ge0$, and take a multiplier $\varphi$ for the conservation constraint.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{13.2}{S43}
+
+\SolutionPart{a}
+
+For a tree, $B$ has full column rank: if $Bf=0$, a leaf's balance forces its incident flow to zero; remove that leaf and repeat. Its range is $\mathbf1^\perp$, since $\mathbf1^TB=0$ and both spaces have dimension $n-1$. Thus $Bf=b$ has exactly one solution. Remove edge $e$ and let $S_e$ be either component. Summing $(Bf)_i=b_i$ over $i\in S_e$ cancels every internal edge and leaves either $f_e$ or $-f_e$, depending on orientation. Hence $|f_e|=|\sum_{i\in S_e}(y_i-x_i)|$. This is a cut-conservation identity, independent of the chosen root.
+
+
+\SolutionPart{b}
+
+The claimed formula is
+
+
+\[
+W_T(x,y)=\sum_{e\in E}\ell_e|f_e|=\sum_{e\in E}\ell_e\left|\sum_{i\in S_e}(y_i-x_i)\right|.
+\]
+
+For any shipment $S$, expand each ground cost as the sum of lengths of edges on the unique path: its total cost is $\sum_e\ell_e T_e$, where $T_e$ is all mass shipped across edge $e$ in either direction. Net mass across the cut is fixed by $b$ and has magnitude $|f_e|$, so $T_e\ge|f_e|$; this proves the lower bound. For the upper bound, orient each edge in the direction of its forced net flow. A leaf with surplus sends that amount across its only incident edge; a leaf with deficit receives it. Delete the leaf, update its neighbor's net surplus, and repeat. Conservation ensures all supply and demand are matched. Place the common mass $\min\{x_i,y_i\}$ on the diagonal entry $S_{ii}$ at zero cost; the remaining surpluses and deficits are the negative and positive parts of $b$. Decomposing the resulting directed flow into source-to-target paths gives a nonnegative shipment plan. On a tree, every used edge carries traffic in only its chosen direction, so its total crossing mass is exactly $|f_e|$ and the plan costs the lower bound. Equivalently, finite acyclic flow decomposition supplies the plan without a counterflow on any edge.
+
+
+\SolutionPart{c}
+
+Fix one potential value, say $\varphi$ at a root equals zero. For each oriented edge $e$ from tail to head, set $\varphi_{\mathrm{head}}-\varphi_{\mathrm{tail}}=\ell_e\operatorname{sign}(f_e)$, taking zero when $f_e=0$. The tree has no cycle, so these assignments determine a consistent potential. Along the unique path between any $i,j$, the triangle inequality gives $|\varphi_i-\varphi_j|\le\sum_{e\in\operatorname{path}(i,j)}\ell_e=d_T(i,j)$; hence it is transport-dual feasible as in S42(d). Since $Bf=b$,
+
+
+\[
+\varphi^T(y-x)=\varphi^TBf=(B^T\varphi)^Tf=\sum_e\ell_e|f_e|.
+\]
+
+This dual lower bound matches the shipment upper bound. A zero-flow edge may use any potential difference within its Lipschitz interval; the chosen zero is convenient.
+
+
+\SolutionPart{d}
+
+With consecutive orientations, $b=(-1/2,1/4,-1/2,3/4)$ and $Bf=b$ gives $f=(1/2,1/4,3/4)$. Thus $W_T=1(1/2)+2(1/4)+1(3/4)=7/4$. One plan sends $1/4$ from node 1 to node 2, $1/4$ from node 1 to node 4, and $1/2$ from node 3 to node 4. Its cost is $(1/4)(1)+(1/4)(4)+(1/2)(1)=7/4$. The potential $\varphi=(0,1,3,4)$ is 1-Lipschitz and has $\varphi^Tb=(1)(1/4)+(3)(-1/2)+(4)(3/4)=7/4$.
+
+
+Root the tree and process leaves to root, storing the sum of $b_i$ in each subtree; the incident edge's signed flow is this sum with orientation sign. Accumulate $\ell_e|f_e|$ as each edge is processed. A second tree traversal constructs $\varphi$ if desired. Each edge and node is visited a constant number of times, giving $O(n)$ arithmetic and $O(n)$ storage with adjacency lists. Explicitly materializing an $n\times n$ shipment matrix would take more storage and is unnecessary to evaluate the value.
+
+
+\SolutionPart{e}
+
+On the old path, the unique route from node 1 to node 3 costs $2$. With a direct edge of length $1/2$, a unit shipment along that edge costs $1/2$ and is optimal for the new shortest-path metric. More generally, if $T$ is a spanning tree of $G$ that inherits its edge lengths, then $d_T(i,j)\ge d_G(i,j)$ for every pair. Minimizing the corresponding plan costs over the same feasible set gives $W_T(x,y)\ge W_G(x,y)$. The original path gives a strict bound here, while a spanning tree containing the shortcut gives equality for this $x,y$. For a general connected graph with incidence matrix $B_G$ and positive edge lengths, the correct min-cost transshipment formulation is $\min_{B_Gf=y-x}\sum_e\ell_e|f_e|$. To derive its dual, write $f=f^+-f^-$ with $f^+,f^-\ge0$ and use a multiplier $\varphi$ for $y-x-B_G(f^+-f^-)=0$. The infimum over $f^+,f^-$ is finite exactly when $\ell_e\pm(B_G^T\varphi)_e\ge0$, giving $\max_\varphi\varphi^T(y-x)$ subject to $|(B_G^T\varphi)_e|\le\ell_e$ for every edge. These constraints imply 1-Lipschitzness for shortest-path distances. Any shipment can be routed along shortest paths, producing a feasible edge flow of no greater cost; conversely, orient each edge by the sign of its flow, discard directed circulations, and decompose the remaining flow into source-to-target paths, adding the common mass at each node as a zero-cost diagonal shipment, producing a shipment of no greater cost. Thus the two optimal values agree. The cycle gives $\ker B_G\ne\{0\}$, so conservation no longer determines a unique flow; optimization chooses among routes.
+
+
+\ReflectionHeading{S43}
+
+\ReflectionSub{Central insight}
+
+On a tree, every edge is the only bridge across its cut, so the mass that must cross it is fixed before any optimization. The transport LP collapses to a weighted sum of cut imbalances, and a matching potential proves optimality.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Replace an optimization over flows by a conservation identity whenever the graph leaves only one route.
+  \item \textbf{Recognition signals:} A transport or flow problem on a tree, or a graph that can be approximated by a tree; a cost that is linear in path length.
+  \item \textbf{Action:} Delete each edge and sum conservation over one component to get its flow; sum $\ell_e|f_e|$; integrate $\ell_e\operatorname{sign}(f_e)$ along the tree to get a matching potential; on a graph with cycles, switch to min-cost flow.
+  \item \textbf{Mechanism:} Unique paths make the cut flow forced and make the potential differences consistent without cycle conditions.
+  \item \textbf{Assumptions:} A tree with positive lengths; equal total masses; a linear path-length cost.
+  \item \textbf{Transfer:} Fast transport distances on hierarchies, $\ell_1$ embeddings for retrieval, and tree approximations of general metrics.
+  \item \textbf{Failure modes:} Applying the formula on a graph with cycles; squared or capacitated costs; treating a tree approximation as exact.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} Optimal transport (introduced in F16) compares distributions while respecting the geometry of the space they live on, for example histograms of image features or word embeddings. For $n$ support points, the general transport LP has $n^2$ variables: standard exact network-simplex or LP solvers incur worst-case $O(n^3\log n)$ time, and even entropic Sinkhorn solvers—requiring $\tilde O(n^2/\varepsilon^2)$ operations for additive $\varepsilon$-approximation depending on accuracy and scaling conventions (\href{https://papers.neurips.cc/paper_files/paper/2013/hash/af21d0c97db2e27e13572cbf59eb343d-Abstract.html}{Cuturi (2013)}; Dvurechensky, Gasnikov and Kroshnin, 2018)—must still read an $n\times n$ cost matrix. Comparing many distributions, or searching a database for the nearest one, is then too expensive, whereas a tree collapses evaluation to exact, zero-iteration $O(n)$ time.
+
+
+\textbf{What each part contributes.} Part (a) shows that a tree fixes every edge flow by a cut sum. Part (b) turns the LP into the closed form $\sum_e\ell_e|f_e|$. Part (c) supplies the dual certificate, so the formula is exactly the LP value. Part (d) shows that it costs $O(n)$. Part (e) shows that a tree only upper-bounds transport on a graph with cycles, which is the price of the speedup.
+
+
+\textbf{Mechanism: an $\ell_1$ embedding.} Root the tree, and for each edge $e$ let $S_e$ be the side away from the root. Part (b) says
+
+
+\[
+W_T(x,y)=\sum_e\ell_e\Bigl|\sum_{i\in S_e}(x_i-y_i)\Bigr|=\|\Phi x-\Phi y\|_1,\qquad \Phi_{e,i}=\ell_e\,\mathbf 1[i\in S_e].
+\]
+
+Each distribution becomes one vector $\Phi x$, computed once in $O(n)$ time by summing subtrees (exploiting the tree incidence structure from F31). Every later distance is an $\ell_1$ distance between such vectors. Because an $\ell_1$ metric is of negative type—equivalently, $\exp(-tW_T(x,y))=\prod_e\exp(-t|(\Phi x)_e-(\Phi y)_e|)$ factors as a pointwise product of positive definite one-dimensional Laplace kernels—$\exp(-tW_T)$ is a positive definite kernel for every $t>0$. Kernel methods can therefore use tree transport directly, which is not true of transport under a general metric.
+
+
+\textbf{Research methods.} Le, Yamada, Fukumizu and Cuturi average $W_T$ over several random or hierarchically clustered trees built on the data—defining tree-sliced Wasserstein distances—and use the resulting positive definite kernels for classification. \href{https://arxiv.org/abs/1902.00342}{Le et al. (2019)}. Backurs et al. exploit this $\ell_1$ tree embedding from a quadtree over the support (and introduce Flowtree to refine quadtree candidates with exact tree flow) for scalable nearest-neighbor search under transport distance. \href{https://proceedings.mlr.press/v119/backurs20a.html}{Backurs et al. (2020)}. For a general metric, Fakcharoenphol, Rao and Talwar construct a random dominating tree whose distances never fall below the original ones and exceed them by a factor of $O(\log n)$ in expectation. \href{https://doi.org/10.1016/j.jcss.2004.04.011}{Fakcharoenphol, Rao and Talwar (2004)}. Part (e)'s argument then gives $W_T\ge W_G$ for every such tree. Taking the optimal plan for $G$ as a candidate for $T$ gives $\mathbb E W_T\le O(\log n)\,W_G$. This is the reason tree methods are approximations of general-metric transport rather than exact replacements.
+
+
+\textbf{Advantages.} Exact value with a certificate on the tree, linear time per distribution, an $\ell_1$ representation suited to indexing and kernels.
+
+
+\textbf{Limits.} The tree must be chosen. When it fits the geometry poorly, the distortion of (e) can be large. The result uses linear path costs; squared costs, as in ADD-21.25, and capacities do not reduce this way.
+
+
+\textbf{Research extension.} For a set of distributions on points in the plane, compare the exact transport distance with $W_T$ for a minimum spanning tree and for a quadtree. Record the ratio and how it changes with the number of points.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+On a cyclic graph, flows are nonunique and shortcuts can lower cost. The formula uses linear path lengths, not squared Euclidean costs such as ADD-21.25, nor capacity-constrained transport.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item For the four-node example, write the matrix $\Phi$ with the root at node 1 and check that $\|\Phi x-\Phi y\|_1=7/4$.
+  \item In (e), compute $W_T$ for each of the three spanning trees of the triangle and their average. Compare the average with $W_G=1/2$, and explain why no tree can give a value below $W_G$.
+  \item You must compute all pairwise distances among $m$ distributions on an $n$-node tree. Give the cost using the embedding, and compare it with solving $m(m-1)/2$ transport LPs.
+\end{enumerate}
+
+\ExtensionHeading{}{S43}
+
+Treat the positive edge lengths as learnable. For a fixed distribution pair the cut flows are independent of the lengths, so the transport cost is linear in them, with gradient $|f_e|$ in coordinate $e$. Investigate which design constraints rule out collapse to zero lengths.
+
+
+\begin{hint}
+\hintitem{}{For a loss that should shrink distances within a class and enlarge them between classes, the problem is linear in $\ell$. Without a constraint such as $\ell\ge\ell_{\min}$ or $\sum_e\ell_e=1$, its optimum is at zero or unbounded.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-21.1 PDF p. 292 supplies the general finite earth mover LP and two-potential dual; ADD-19.6 PDF pp. 266–267 supplies graph-incidence and spectral context. The distinct ADD-21.25 PDF pp. 310–311 uses \textbf{squared Euclidean} costs and is inspected as a limitation comparison, not treated as the same metric. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Chapter 12 PDF pp. 397–400 gives the modeling-and-certification motivation, not the tree theorem. \textbf{ORIGINAL modifications:} The tree cut identity, exact edge-flow formula, dual saturation construction, four-node instance, linear-time algorithm and cycle counterexample are independently developed here. They extend the approved F16 transport and F31 Laplacian material with a distinct new mathematical discovery.
+\end{sourcenote}
+
+\end{fullonly}

@@ -1,0 +1,210 @@
+% Standalone study module 4.
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\newif\ifpractice
+\practicefalse
+\input{preamble}
+\input{study-days}
+
+\newcommand{\cbox}{\raisebox{0.08ex}{\fboxsep=0pt\fbox{\phantom{\rule{0.62em}{0.62em}}}}}
+\fancyhead[R]{\small\itshape Module~4}
+
+\hypersetup{
+  pdftitle={Module 4: First-Order, Second-Order, and Interior-Point Numerical Optimization},
+  pdfsubject={Convex Optimization Training Module 4},
+  pdfkeywords={convex optimization, module 4, AI research training}
+}
+
+\begin{document}
+
+\frontmatter
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\pdfbookmark[0]{Title page}{titlepage}
+\centering
+\vspace*{26mm}
+{\normalsize\scshape\color{black!70} Convex Optimization: Mathematical Problem-Solving and Research Training for AI\par}
+\vspace{6mm}
+{\color{rulegray}\rule{0.40\textwidth}{0.5pt}\par}
+\vspace{10mm}
+{\large\scshape\color{accent} Training Module 4 of 6\par}
+\vspace{5mm}
+{\fontsize{24}{30}\selectfont\bfseries\color{accent} First-Order, Second-Order, and Interior-Point Numerical Optimization\par}
+\vspace{8mm}
+{\large Chapters 8--10 (Exercises F27--F35)\par}
+\vspace{14mm}
+{\color{rulegray}\rule{0.45\textwidth}{0.5pt}\par}
+\vspace{8mm}
+{\normalsize\textbf{Exercises:} 9 complete investigations (F27, F28, F29, F30, F31, F32, F33, F34, F35)\par}
+\vspace{2mm}
+{\normalsize\textbf{Independent solving budget:} 19.25\,h total \enspace\textperiodcentered\enspace 11.75\,h essential Tier A\par}
+\vspace{2mm}
+{\normalsize\textbf{Estimated total study time (incl.\ review \& reflection):} $\approx$26.00\,h\par}
+\vspace{2mm}
+{\normalsize\textbf{Prerequisite modules:} M01, M02\par}
+\vfill
+{\small\scshape Workbook Edition (Questions, Hints, Solutions and Research Reflections)\par}
+\vspace{2mm}
+{\small Segmented from the Complete Workbook (Edition of 10 December 2026).\par}
+\vspace{6mm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ---------------------------------------------------------------- Module Study Guide
+\chapter*{Module 4 Study Guide}
+\pdfbookmark[0]{Module 4 Study Guide}{modguide}
+\markboth{Module 4 Study Guide}{}
+
+\section*{Mathematical purpose}
+Module~4 moves from modeling convex problems to solving them reliably and fast. Across Chapters~8, 9, and~10 you build the complete deterministic solver stack: unconstrained descent, line search, and numerical linear algebra (Ch.~8); equality-constrained KKT Newton methods and structured matrix elimination (Ch.~9); and inequality-constrained log-barrier interior-point methods, early-stopping dual certificates, and nonsymmetric conic barriers (Ch.~10). A central thread throughout all three chapters is recognizing linear-algebraic structure so that a naive high-dimensional factorization collapses into a tractable solve.
+
+\section*{Prerequisites}
+Module~1 (F03 curvature/Hessians, F04 smoothing; F02 support functions for Tier~B F30) and Module~2 (F11 duality/KKT, F15 network incidence for F31; F08 spectral argument for Tier~B F29). Module~4 does not depend on Module~3 and may be studied in parallel with it.
+
+\section*{Learning objectives}
+After completing this module, you should be able to:
+\begin{itemize}
+  \item Derive exact and Armijo backtracking line searches, steepest descent across general norms, Newton steps and decrements, and appropriate factor-solve choices (LU, Cholesky, $\text{LDL}^T$) without forming matrix inverses.
+  \item Exploit low-rank curvature blocks, sparse graph-Laplacian Schur complements, and matrix differential structure to reduce Newton-step arithmetic complexity and audit real flop regimes.
+  \item Formulate convex coordinate-scaling preconditioner problems (Tier~B, F29) and diagnose why differentiability along iterates alone fails to guarantee convergence on nonsmooth objectives (Tier~B, F30).
+  \item Analyze equality-constrained KKT nonsingularity under singular Hessians, null-space vs. Schur elimination, infeasible-start residual Newton, and augmented-Hessian shifts (F31--F32).
+  \item Derive central-path dual certificates, Phase~I feasibility models, incomplete-centering SDP bounds (F33--F34), and a self-concordant barrier for a nonsymmetric exponential cone (Tier~C, F35).
+\end{itemize}
+
+\section*{Internal progression}
+Chapter~8 opens with unconstrained revision F27 (curvature bounds, line search, norms, Newton, factor-solve), followed by high-dimensional structured log-sum-exp Newton (F28), optimal diagonal preconditioning and sharp quadratic rates (F29, Tier~B), and a classic nonsmooth exact-search failure (F30, Tier~B). Chapter~9 adds affine equalities: flow-model KKT/Laplacian Newton revision F31 and correlation-matrix Newton (F32). Chapter~10 adds inequalities via barriers: central-path revision F33, early-stopping SDP certification (F34), and exponential-cone barrier construction (F35, Tier~C capstone).
+
+\section*{Mathematical connections}
+The internal algorithmic chain is strictly cumulative: F27 underpins F31 and F35; F31 feeds into F32 and F33; and F34 directly builds on F32's matrix calculus and inverse-slack structure. Notice also the recurring linear-algebraic arc across F28 (diagonal plus low-rank), F31 (graph Laplacian Schur), F32 (matrix differential operator), and F34 (Newton congruence certificate). Downstream, F27 prepares Module~5 (F36--F39), and F31's incidence Laplacian prepares Module~6 (Chapter~13).
+
+\section*{AI research significance}
+Understanding why naive second-order solvers choke at $O(n^3)$ or $O(n^6)$—and how structured curvatures, diagonal/Hessian preconditioning, sparse Laplacians, early-stopping SDP dual bounds, and nonsymmetric exponential-cone barriers overcome those bottlenecks—directly illuminates modern large-scale second-order ML optimizers, correlation/covariance calibration, certified neural-network SDP solvers, and logistic/relative-entropy conic solvers.
+
+\section*{Recommended study approach}
+\textbf{Essential Tier A pass (6 exercises, 11.75\,h solving / $\approx$16\,h total):} Complete F27 $\to$ F28 $\to$ F31 $\to$ F32 $\to$ F33 $\to$ F34 sequentially. \textbf{Extended Tier B pass (2 exercises, 4.50\,h solving / $\approx$6\,h total):} Study F29 and F30 after F27 (ensuring F08 is done before F29 and F02/F04 before F30). \textbf{Advanced Capstone C (1 exercise, 3.00\,h solving / $\approx$4\,h total):} Attempt F35 after F33, F27, and F03.
+
+Study days follow the global essential pathway. Extended investigations and advanced capstones are optional.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l l c l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Study day} & \textbf{Tier} & \textbf{Role} & \textbf{Title} & \textbf{Solve}\\
+\midrule\endhead
+\hyperref[ex:F27]{8.1} (F27) & \StudyDay{F27} & A & Revision & Choosing and validating a descent step & 120\,min\\
+\hyperref[ex:F28]{8.2} (F28) & \StudyDay{F28} & A & Research & Second order computation with many features & 115\,min\\
+\hyperref[ex:F29]{8.3} (F29) & \StudyDay{F29} & B & Extended & Choosing coordinates for a quadratic solver & 150\,min\\
+\hyperref[ex:F30]{8.4} (F30) & \StudyDay{F30} & B & Extended & A smooth trajectory ending at a nonsmooth point & 120\,min\\
+\hyperref[ex:F31]{9.1} (F31) & \StudyDay{F31} & A & Revision & Feasible and infeasible Newton steps in a flow model & 120\,min\\
+\hyperref[ex:F32]{9.2} (F32) & \StudyDay{F32} & A & Research & Newton computation on correlation matrices & 120\,min\\
+\hyperref[ex:F33]{10.1} (F33) & \StudyDay{F33} & A & Revision & Following a barrier path with certificates & 110\,min\\
+\hyperref[ex:F34]{10.2} (F34) & \StudyDay{F34} & A & Research & A certificate before centering is complete & 120\,min\\
+\hyperref[ex:F35]{10.3} (F35) & \StudyDay{F35} & C & Capstone & A barrier for exponential inequalities & 180\,min\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Completion criteria}
+Before moving on to the next module, verify that you can independently execute each of the following without consulting the solutions:
+\begin{itemize}[label={}]
+  \item \cbox\enspace Audit domain preservation, closed sublevel assumptions, and line-search descent conditions before trusting any convergence rate claim.
+  \item \cbox\enspace Eliminate auxiliary or primal variables cleanly to exploit low-rank, graph-Laplacian, or matrix-structured Hessians, and state honest asymptotic flop counts.
+  \item \cbox\enspace Verify KKT invertibility even when the Hessian is singular, and distinguish exact central-path duality gaps from incomplete-centering dual feasibility certificates.
+  \item \cbox\enspace Test directional third-derivative self-concordance conditions and translate softplus or relative-entropy epigraphs into conic form.
+\end{itemize}
+
+\cleardoublepage
+\pdfbookmark[0]{Contents}{contents}
+\tableofcontents
+
+\mainmatter
+\setcounter{chapter}{7}
+\input{chapters/chapter08}
+\input{chapters/chapter09}
+\input{chapters/chapter10}
+
+\appendix
+\renewcommand{\currentpart}{app}
+\setcounter{chapter}{0}
+
+\chapter{Module 4 Source Attribution and Optional Extensions}\label{app:mod_sources}
+Every exercise in this module carries its full item-by-item attribution at the end of its section. The summary tables below collect the source prefixes, exercise seeds, and optional research extensions belonging to Module~4 with live internal links.
+
+\section*{Source document prefixes}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Prefix} & \textbf{Document}\\
+\midrule\endhead
+TB- & S.~Boyd and L.~Vandenberghe, \emph{Convex Optimization} --- Solutions Manual (\path{cvxbook_solutions.pdf}, 310 pp.). Original textbook exercise numbers; PDF page numbers as printed in each attribution.\\
+ADD- & S.~Boyd and L.~Vandenberghe, \emph{Additional Exercises for Convex Optimization}, 15 February 2026 (\path{additional_exercises.pdf}, 316 pp.; printed page = PDF page).\\
+SL- / LECTURE & S.~Boyd, L.~Vandenberghe and P.~Nobel, revised lecture slides (\path{bv_cvxslides.pdf}, 402 pp.; slide numbers \emph{chapter.slide}).\\
+ORIGINAL & Material newly constructed for this workbook; each attribution states what is new.\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Source seeds cited in Module 4}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Exercise} & \textbf{Seeds cited in its attribution}\\
+\midrule\endhead
+\hyperref[ex:F27]{8.1} F27 & TB-9.5, TB-9.7, TB-9.9, TB-9.10, TB-9.15, LECTURE\\
+\hyperref[ex:F28]{8.2} F28 & ADD-9.6, LECTURE\\
+\hyperref[ex:F29]{8.3} F29 & ADD-5.14, ADD-21.26, LECTURE\\
+\hyperref[ex:F30]{8.4} F30 & ADD-9.1, LECTURE\\
+\hyperref[ex:F31]{9.1} F31 & TB-10.1, TB-10.2, TB-10.6, TB-10.9, LECTURE\\
+\hyperref[ex:F32]{9.2} F32 & ADD-10.2, LECTURE\\
+\hyperref[ex:F33]{10.1} F33 & TB-11.1, TB-11.2, TB-11.4, TB-11.5, TB-11.16, LECTURE\\
+\hyperref[ex:F34]{10.2} F34 & ADD-11.4, LECTURE\\
+\hyperref[ex:F35]{10.3} F35 & ADD-11.12, LECTURE\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Optional research extensions in Module 4}
+None of these extensions counts toward the core solving budget. Each appears at the end of its exercise's research reflection.
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Optional research extension} & \textbf{Page}\\
+\midrule\endhead
+\hyperref[ext:F27]{8.1} F27 & Derive the unnormalized steepest direction in each norm and a backtracking linear-rate … & \pageref{ext:F27}\\
+\hyperref[ext:F28]{8.2} F28 & Replace $\mu I$ with an easily invertible positive diagonal matrix and derive … & \pageref{ext:F28}\\
+\hyperref[ext:F29]{8.3} F29 & For a block-diagonal preconditioner class, formulate a fixed-condition-number feasibility test and identify … & \pageref{ext:F29}\\
+\hyperref[ext:F30]{8.4} F30 & Add a compact convex constraint containing the initial point and a portion … & \pageref{ext:F30}\\
+\hyperref[ext:F31]{9.1} F31 & For the triangle, derive the one-dimensional reduced Newton solve and compare its … & \pageref{ext:F31}\\
+\hyperref[ext:F32]{9.2} F32 & For $n=10$, draw an $n\times n$ matrix $G$ with independent standard-normal entries … & \pageref{ext:F32}\\
+\hyperref[ext:F33]{10.1} F33 & Form the sum-of-infeasibilities Phase I variant and explain why an optimum of … & \pageref{ext:F33}\\
+\hyperref[ext:F34]{10.2} F34 & Design a line search that maintains the exact $\lambda_{\max}(B)\le1$ test and compare … & \pageref{ext:F34}\\
+\hyperref[ext:F35]{10.3} F35 & For a family of perspective functions $f(y,z)=z\varphi(y/z)$, derive a condition on $\varphi'''$ … & \pageref{ext:F35}\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\chapter{Module 4 Completion Checklist}\label{app:mod_checklist}
+Use this tracking sheet to record independent mastery across every exercise in Module~4. Mark ``Solved'' only when you have written your own solution before consulting the printed proof.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l c >{\raggedright\arraybackslash}X c c c c@{}}
+\toprule
+\textbf{Exercise} & \textbf{Tier} & \textbf{Title} & \textbf{Solved} & \textbf{Verified} & \textbf{Technique} & \textbf{Reflected}\\
+\midrule\endhead
+\hyperref[ex:F27]{8.1} (F27) & A & Choosing and validating a descent step & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F28]{8.2} (F28) & A & Second order computation with many features & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F29]{8.3} (F29) & B & Choosing coordinates for a quadratic solver & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F30]{8.4} (F30) & B & A smooth trajectory ending at a nonsmooth point & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F31]{9.1} (F31) & A & Feasible and infeasible Newton steps in a flow model & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F32]{9.2} (F32) & A & Newton computation on correlation matrices & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F33]{10.1} (F33) & A & Following a barrier path with certificates & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F34]{10.2} (F34) & A & A certificate before centering is complete & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F35]{10.3} (F35) & C & A barrier for exponential inequalities & \cbox & \cbox & \cbox & \cbox\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\vspace{6pt}
+\noindent\textbf{Module milestone sign-off:}\\[4pt]
+\cbox\enspace Completed the essential Tier A exercises in Module~4.\\[3pt]
+\cbox\enspace Completed Extended / Capstone / Supplemental exercises in Module~4 and extracted all transferable proof patterns.
+
+\end{document}

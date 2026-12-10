@@ -1,0 +1,1044 @@
+
+\WorkbookChapter{6}{Approximation, regularization and robust fitting}
+
+Fitting a model requires choosing what errors, uncertainty and complexity mean. The same observed signal can lead to different convex programs depending on whether noise is Gaussian, contaminated, adversarial or structured. This chapter develops those modeling decisions, then investigates sparse additive curves, robust classification, learned distances and a matrix surrogate for quadratic inverse measurements.
+
+
+\textbf{Prerequisites} — F04 (convex function composition), F07 (PSD formulations), F11 (duality), F18 for all later exercises. F20 retains F23 as statistical motivation in the approved study order, although its mathematics is self-contained. F22 also requires F10. \textbf{Examination focus} — Norm approximation, robust penalties, regularization, least-norm modeling and uncertainty counterparts. All optional extensions and solution review are outside the independent-solving estimates.
+
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Exercise} & \textbf{Role} & \textbf{Level} & \textbf{Independent time} \\
+\midrule\endhead
+F18 & Tier A \textperiodcentered{} Comprehensive revision & 2 & 110 min \\
+F19 & Tier A \textperiodcentered{} Research & 4 & 110 min \\
+F20 & Tier B \textperiodcentered{} Extended research & 4 & 120 min \\
+F21 & Tier B \textperiodcentered{} Extended research & 4 & 110 min \\
+F22 & Tier C \textperiodcentered{} Advanced capstone & 5 & 180 min \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+The essential path is F18–F19, 220 minutes over two sessions. F20–F21 add 230 minutes after their prerequisites; F22 adds a separate 180-minute capstone. F20 is printed here for chapter coherence; F23 is recommended first for statistical motivation.
+
+
+\ExerciseHeader{6.1}{Recovering a contaminated signal}{F18}{Comprehensive revision}{Tier A}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Comprehensive revision; synthesized from lecture and textbook exercises. \textbf{Difficulty and time} — Level 2, 110 minutes. \textbf{Prerequisites} — F04 and F11. \textbf{Priority} — High. \textbf{Concepts} — Norm and Huber fits, SVD shrinkage, sparsity, total variation, worst-case and stochastic uncertainty, tradeoff curves.
+\end{exmeta}
+
+\ProblemHeading
+
+A sensor observes a short signal through $b=Ax+\text{noise}$. For a constant-signal calibration take $A=\mathbf1_4$ and $b=(0,0,1,9)^T$; the last observation is contaminated. For vector reconstruction use $x\in\mathbb R^4$ and first differences $Tx=(x_2-x_1,x_3-x_2,x_4-x_3)^T$. In this exercise $r=Ax-b$. Define the Huber penalty $H_M(r)=r^2$ for $|r|\le M$, and $H_M(r)=2M|r|-M^2$ otherwise, with $M>0$. A matrix norm $\|\Delta\|_2$ means the spectral/operator norm. Every expectation below has finite second moments.
+
+
+\PartHeading{a}{Choose an error model}{20}
+
+For the constant calibration, find a minimizer of $\|r\|_1$, $\|r\|_2$, $\|r\|_\infty$ and $\sum_iH_1(r_i)$. Give LP epigraphs for the first and third, a QP for squared $\ell_2$, an SOCP for unsquared $\ell_2$, and a convex quadratic/epigraph formulation for Huber. Explain the corresponding Gaussian, Laplace and bounded-influence interpretations, with their assumptions.
+
+
+\begin{hint}
+\hintitem{1}{Which optimality condition characterizes each norm fit?}
+\hintitem{2}{Locate the median, mean and midrange first. For Huber, check which residual lies outside its quadratic region before setting the derivative to zero.}
+\end{hint}
+
+\PartHeading{b}{Derive two shrinkage rules}{25}
+
+For arbitrary $A\in\mathbb R^{m\times n}$ with compact SVD $A=\sum_{i=1}^r\sigma_i u_i v_i^T$ and $\lambda>0$, solve $\min_x\tfrac12\|Ax-b\|_2^2+\tfrac\lambda2\|x\|_2^2$. For an orthogonal design $A^TA=I$, solve $\min_x\tfrac12\|Ax-b\|_2^2+\lambda\|x\|_1$. Evaluate both rules when $A=I_4$, $b=(0,0,1,9)^T$, $\lambda=2$.
+
+
+\begin{hint}
+\hintitem{1}{Which basis diagonalizes the ridge quadratic?}
+\hintitem{2}{Rotate into right singular vectors. In the orthogonal case, complete a square for each coordinate and test the subgradient at zero.}
+\end{hint}
+
+\PartHeading{c}{Smooth or preserve a jump?}{15}
+
+Compare $\|Tx\|_2^2$ and $\|Tx\|_1$ on $x=(0,0,2,2)^T$ and on the ramp $\tilde x=(0,2/3,4/3,2)^T$. Explain which penalty distinguishes an isolated jump from a distributed change. Write a constrained least-$\ell_1$ formulation and a minimum-energy formulation for an exact observation $Cx=d$; state what each favors without claiming a universal sparse-recovery theorem.
+
+
+\begin{hint}
+\hintitem{1}{What do the penalties assign to the difference vector?}
+\hintitem{2}{Compute the three first differences; both signals have the same total rise.}
+\end{hint}
+
+\PartHeading{d}{Adversarial matrix error}{20}
+
+For fixed $x$, nominal residual $r=Ax-b$, and $\rho\ge0$, evaluate exactly $\sup_{\|\Delta\|_2\le\rho}\|(A+\Delta)x-b\|_2$. Construct an attaining perturbation when $r,x\ne0$, and handle $r=0$ or $x=0$. Give the resulting robust convex fitting problem.
+
+
+\begin{hint}
+\hintitem{1}{What norm inequality gives an upper bound?}
+\hintitem{2}{Prove the upper bound by the triangle inequality; then try a rank-one perturbation aligned with the residual and $x$.}
+\end{hint}
+
+\PartHeading{e}{Random matrix error}{15}
+
+If a random matrix $U$ satisfies $\mathbb EU=0$, expand $\mathbb E\|(A+U)x-b\|_2^2$ and identify the regularizer. Specialize to independent entries of common variance $\tau^2$. Compare this criterion with the worst-case criterion in (d), including the difference between an expectation and a guarantee for every perturbation.
+
+
+\begin{hint}
+\hintitem{1}{Which cross terms vanish under expectation?}
+\hintitem{2}{Expand the square before taking expectation; keep $x$ fixed while averaging over $U$.}
+\end{hint}
+
+\PartHeading{f}{Trace a tradeoff}{15}
+
+Let $F(x)=\tfrac12\|Ax-b\|_2^2$ and $G(x)=\|Tx\|_1$. If $x_\lambda$ minimizes $F+\lambda G$, prove that increasing $\lambda$ cannot increase $G(x_\lambda)$ or decrease $F(x_\lambda)$, even if minimizers are not unique. Relate a penalized optimum to the constraint $G(x)\le\gamma$ with $\gamma=G(x_\lambda)$. For $A=I_4$, explain the limits as $\lambda\downarrow0$ and $\lambda\to\infty$ for $b=(0,0,1,9)^T$, and find the smallest finite $\lambda$ for which the minimizer is constant.
+
+
+\begin{hint}
+\hintitem{1}{Compare optimality at two parameter values.}
+\hintitem{2}{Write optimality inequalities at two parameter values and add them. The null space of $T$ contains exactly constant vectors.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{6.1}{F18}
+
+\SolutionPart{a}
+
+\textbf{Calibration.} For a constant $t$, the $\ell_1$ minimizers are all medians $t\in[0,1]$, the $\ell_2$ minimizer is the mean $t=5/2$, and the $\ell_\infty$ minimizer is the midrange $t=9/2$. The midrange is also the maximum-likelihood location if a common uniform-error bound is estimated along with location; for a fixed known bound the likelihood may have many maximizers. For Huber at $M=1$, at $0<t<1$ the first three residuals are in the quadratic region and the last is linear. The derivative is $2t+2t+2(t-1)-2=6t-4$, so $t=2/3$. Outside this interval the monotone derivative cannot give a lower point; convexity proves global optimality.
+
+
+\textbf{Convex formulations.} For a general residual vector $r=Ax-b$, $\ell_1$ uses $\min\sum_i s_i$ subject to $-s_i\le r_i\le s_i$; $\ell_\infty$ uses $\min t$ subject to $-t\le r_i\le t$; squared $\ell_2$ uses the convex QP $\min\tfrac12\|r\|_2^2$, and unsquared $\ell_2$ uses $\min t$ subject to $\|r\|_2\le t$.
+
+
+\textbf{Huber splitting.} Huber has the exact infimal-convolution form $H_M(r)=\min_{r=v+w}\{v^2+2M|w|\}$: optimal $v$ is $r$ clipped to $[-M,M]$. Thus minimize $\sum_i(v_i^2+2M s_i)$ subject to $r_i=v_i+w_i$, $-s_i\le w_i\le s_i$, $s_i\ge0$, a convex QP.
+
+
+\textbf{Statistical interpretation.} Squared loss is Gaussian negative log likelihood with equal variances; absolute loss is Laplace negative log likelihood with equal scales. Huber limits each residual's derivative magnitude to $2M$, reducing outlier influence, but does not identify an outlier with certainty.
+
+
+\SolutionPart{b}
+
+The normal equations are $(A^TA+\lambda I)x=A^Tb$, invertible for $\lambda>0$. In singular coordinates, the unique solution is $x_\lambda=\sum_{i=1}^r\frac{\sigma_i}{\sigma_i^2+\lambda}(u_i^Tb)v_i$; null-space coefficients vanish. With $A^TA=I$, let $z=A^Tb$. Up to a constant, the second objective is $\sum_j\{\tfrac12(x_j-z_j)^2+\lambda|x_j|\}$. The subgradient condition gives $x_j=\operatorname{sign}(z_j)(|z_j|-\lambda)_+$, with $\operatorname{sign}(0)=0$. At $A=I_4$, $\lambda=2$, ridge gives $(0,0,1/3,3)^T$ and LASSO gives $(0,0,0,7)^T$. The latter's zero is a consequence of the nonsmooth penalty, not a claim that all correlated-design solutions are unique.
+
+
+\SolutionPart{c}
+
+$Tx=(0,2,0)$, so $\|Tx\|_1=2$ and $\|Tx\|_2^2=4$. The ramp has $T\tilde x=(2/3,2/3,2/3)$, so its TV is also $2$ but its squared-difference penalty is $4/3$. Quadratic smoothing prefers spreading the rise; TV assigns the same cost to every monotone redistribution with the same endpoints and can retain a sharp jump when data fit demands it. Basis pursuit is $\min_x\|x\|_1$ subject to $Cx=d$; minimum energy is $\min_x\tfrac12\|x\|_2^2$ subject to $Cx=d$. When $C$ has full row rank, the latter's unique solution is $C^T(CC^T)^{-1}d$; the former often favors sparse coordinates but no exact-recovery guarantee follows without assumptions on $C$.
+
+
+\SolutionPart{d}
+
+For every admissible $\Delta$, $\|r+\Delta x\|_2\le\|r\|_2+\|\Delta\|_2\|x\|_2\le\|r\|_2+\rho\|x\|_2$. If $r,x\ne0$, choose $\Delta=\rho(r/\|r\|_2)(x/\|x\|_2)^T$, which has operator norm $\rho$ and sends $x$ to $\rho\|x\|_2r/\|r\|_2$. If $r=0$ and $x\ne0$, replace $r/\|r\|_2$ by any unit output vector. If $x=0$, the perturbation has no effect and every $\Delta$ attains $\|b\|_2$. Thus the exact robust program is $\min_x\{\|Ax-b\|_2+\rho\|x\|_2\}$, representable with two SOC epigraphs.
+
+
+\SolutionPart{e}
+
+Expanding gives $\|r\|_2^2+2r^T(\mathbb EU)x+x^T\mathbb E(U^TU)x=\|r\|_2^2+x^TQx$, where $Q=\mathbb E(U^TU)\succeq0$. If the $m\times n$ entries are independent, mean zero, and each has variance $\tau^2$, then $Q=m\tau^2I_n$; uncorrelated columns suffice for this matrix identity. The stochastic criterion is a quadratic regularizer. The worst-case criterion from (d) is a sum of norms, whose square contains a cross term $2\rho\|r\|\|x\|$. An expectation describes average squared error under a specified law; the supremum bounds every matrix in a norm ball.
+
+
+\SolutionPart{f}
+
+\textbf{Monotonicity.} For $0<\lambda_1<\lambda_2$ and any selected minimizers $x_1,x_2$, optimality gives $F_1+\lambda_1G_1\le F_2+\lambda_1G_2$ and $F_2+\lambda_2G_2\le F_1+\lambda_2G_1$. Adding yields $(\lambda_2-\lambda_1)(G_2-G_1)\le0$; substituting back gives $F_1\le F_2$. The penalized $x_\lambda$ minimizes $F$ over $G\le G(x_\lambda)$, since a feasible point with smaller $F$ would lower the penalized objective. The converse for an arbitrary constraint level needs a supporting multiplier and can fail at unsupported or degenerate points. For $A=I_4$, $F$ is strictly convex and coercive.
+
+
+\textbf{Limits.} As $\lambda\downarrow0$, the unique minimizers converge to $b$. As $\lambda\to\infty$, comparison with the best constant forces $G(x_\lambda)\to0$; boundedness and strict convexity show convergence to the constant mean $(5/2)\mathbf1_4$. The limit is not an $\ell_1$ median, because the data-fit term is squared error.
+
+
+\textbf{Finite threshold.} Constancy actually occurs at a finite threshold. At $x=\bar b\mathbf1$ with $\bar b=5/2$, stationarity is $b-\bar b\mathbf1=\lambda T^Ts$ for some $\|s\|_\infty\le1$. Successive partial sums give
+
+
+\[
+\lambda s=(5/2,5,13/2),\qquad \|s\|_\infty\le1.
+\]
+
+Such $s$ exists exactly when $\lambda\ge13/2$. Strict convexity of $F$ makes this constant minimizer unique. For $\lambda<13/2$ it fails stationarity.
+
+
+\ReflectionHeading{F18}
+
+\ReflectionSub{Central insight}
+
+A penalty or uncertainty set is a mathematical statement about the errors and structure one is willing to tolerate.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Derive the noise or structure model before choosing its penalty.
+  \item \textbf{Recognition signals:} One data set admits several loss, smoothness or uncertainty interpretations.
+  \item \textbf{Action:} Use norm epigraphs, singular coordinates, subgradients and exact expectation expansions; distinguish average from worst-case error.
+  \item \textbf{Mechanism:} Noise laws determine residual losses; spectral or coordinate structure separates regularizers; uncertainty support determines robust terms.
+  \item \textbf{Assumptions:} Fixed parameters during expectation, finite second moments, a stated perturbation set, and the rank assumptions for least-norm formulas.
+  \item \textbf{Transfer:} Noise-augmented linear regression, ridge/LASSO, TV denoising and robust least squares.
+  \item \textbf{Failure modes:} Bounded residual influence does not control leverage; correlated noise may produce an anisotropic penalty; TV can staircase; nonlinear predictions need a new expansion.
+\end{itemize}
+
+\ReflectionSub{AI relevance (direct)}
+
+Noise augmentation and robust training optimize different mathematical risks. Parts (a)–(c) establish how that choice changes fitted statistics and structural penalties. Part (d) then gives the exact worst-case criterion $\|Ax-b\|_2+\rho\|x\|_2$ for the specified full operator-norm uncertainty ball, while (e) gives the exact expected squared loss $\|Ax-b\|_2^2+x^TQx$, $Q=\mathbb E(U^TU)$. Correlated mean-zero noise still gives this identity; it changes $Q$ rather than invalidating it. Part (f)'s finite TV threshold contrasts exact removal of slope changes with ridge's gradual shrinkage.
+
+
+These are concrete instances of the noise-as-regularization and robust-least-squares research programs. \href{https://www.microsoft.com/en-us/research/publication/training-with-noise-is-equivalent-to-tikhonov-regularization/}{Bishop (1995)}, \href{https://people.eecs.berkeley.edu/~elghaoui/Pubs/rob-ls.pdf}{El Ghaoui and Lebret (1997)}.
+
+
+For a nonlinear scalar predictor $f$, small mean-zero input noise with covariance $\Sigma$ gives the second-order approximation
+
+
+\[
+\mathbb E(f(z+\delta)-y)^2\approx(f(z)-y)^2+
+\nabla f(z)^T\Sigma\nabla f(z)+(f(z)-y)\operatorname{tr}(\Sigma\nabla^2 f(z)).
+\]
+
+The last residual-curvature term is why one cannot generally replace nonlinear noise training by only a Jacobian penalty. Validity also requires control of the Taylor remainder and noise moments. The exact linear identity is a benchmark against which such approximations can be tested, not a global neural-network theorem.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Gaussian/Laplace interpretations require noise assumptions; TV can staircase; worst-case uncertainty may be conservative; sparse recovery needs conditions on the sensing matrix.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Choose correlated mean-zero matrix noise whose $Q$ is not a multiple of the identity. Which directions does the induced penalty suppress most?
+  \item For $f(z)=z^2$, compute the leading change in expected squared loss under small symmetric input noise. When does a Jacobian-only approximation miss a nonzero term?
+  \item Compare the finite TV threshold with the identity-design ridge fit. Why can one reach a constant vector at finite strength while the other never does for these data?
+\end{enumerate}
+
+\ExtensionHeading{}{F18}
+
+For the same constant calibration $b=(0,0,1,9)$, use the deadzone loss $\psi(r)=(|r|-1)_+$ and, separately, the barrier loss $\chi(r)=-\log(1-r^2/25)$ on $|r|<5$, with value $+\infty$ otherwise. Formulate minimizing $\sum_i\psi(t-b_i)$ and $\sum_i\chi(t-b_i)$, give their finite domains, and characterize their minimizers by subgradient or derivative conditions. No external exercise statement is needed.
+
+
+\begin{hint}
+\hintitem{}{For the deadzone, inspect derivative changes at each $b_i\pm1$. For the barrier, intersect the four open residual intervals first, then use strict convexity and divergence at the two ends of that common interval.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{TEXTBOOK:} \path{cvxbook_solutions.pdf}, TB-6.2 PDF p. 183 (constant norm fit), TB-6.3 pp. 183–185 (penalty formulations; Huber in (c), p. 184), TB-6.6 pp. 186–189 (robust penalty/conjugate context), TB-6.7 pp. 189–190 (SVD regularization; full problem pp. 189–192). \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 6, PDF pp. 193–217, slides 6.1–6.24. \textbf{ORIGINAL modifications:} The four-observation calibration, exact Huber value, first-difference comparison, full operator-norm counterpart and stochastic matrix calculation are new. The source's sphere-equality tradeoff is replaced by a convex TV constraint and its correctly qualified penalized relation.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{6.2}{Learning an additive response curve}{F19}{Research investigation}{Tier A}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Tier A research; adapted and extended. \textbf{Difficulty and time} — Level 4, 110 minutes. \textbf{Prerequisites} — F18 and F04. \textbf{Priority} — High. \textbf{Concepts} — Fixed-knot piecewise-affine geometry, sparse slope changes, convex regression, identifiability and shape constraints.
+\end{exmeta}
+
+\ProblemHeading
+
+Fit $F(x)=\alpha+\sum_{j=1}^n f_j(x_j)$, where each $f_j(0)=0$ and is continuous and affine between fixed ordered knots $p_1<\cdots<p_K$, including the two exterior rays. Penalize the sum $C$ of absolute changes in slope at every knot. From samples $(x^{(i)},y_i)$, minimize $N^{-1}\sum_i(y_i-F(x^{(i)}))^2+\lambda C$, $\lambda>0$. Do not assume the $f_j$ are convex. For part (d), use $n=1$, knots $(-1,0,1)$, inputs $u=(-2,-1,0,1,2)$, target curve $g(u)=u+(u)_+$ and observations $y=(-2,-1,0,2,6)$: the final observation is $g(2)+2$. Set $\lambda=1/5$.
+
+
+\PartHeading{a}{Count and represent}{25}
+
+Count the free parameters of one normalized curve and construct a complete linear basis for it. Prove both that each basis function is admissible and that every admissible curve has a unique coefficient vector.
+
+
+\begin{hint}
+\hintitem{1}{Which data describe a continuous piecewise-affine function vanishing at zero?}
+\hintitem{2}{Start with the slope on the far-left ray; each knot changes that slope. Use the value at zero to remove the remaining intercept.}
+\end{hint}
+
+\PartHeading{b}{Convert geometry to sparsity}{25}
+
+Express the slope on each interval through the coefficients from (a), then write $C$ as a coefficient penalty. Explain the meaning of $C=0$ and which coefficient is unpenalized.
+
+
+\begin{hint}
+\hintitem{1}{What does a slope change measure at a knot?}
+\hintitem{2}{Compare one-sided derivatives immediately before and after a knot.}
+\end{hint}
+
+\PartHeading{c}{Build the finite fit}{20}
+
+Define the complete design matrix for arbitrary samples, prove the finite optimization problem is convex, and state a condition for a unique fitted coefficient vector. Distinguish uniqueness of fitted values from uniqueness of coefficients.
+
+
+\begin{hint}
+\hintitem{1}{Which columns of the design are unpenalized?}
+\hintitem{2}{Put the offset, baseline slopes and knot features into columns; inspect the quadratic Hessian's null space.}
+\end{hint}
+
+\PartHeading{d}{Solve a small contaminated fit}{25}
+
+For the supplied five data points, write the design matrix, verify its rank, and find a minimizer by a subgradient certificate. Report its coefficients, residual vector and objective. Give a reproducible check that uses the KKT residual rather than relying solely on a solver's reported status.
+
+
+\begin{hint}
+\hintitem{1}{Which active coefficients could be zero?}
+\hintitem{2}{The unpenalized columns require zero gradient. Try one zero slope-change coefficient and inspect whether its gradient lies inside the penalty subgradient interval.}
+\end{hint}
+
+\PartHeading{e}{Shape and model boundary}{15}
+
+Give necessary and sufficient linear coefficient constraints for each $f_j$ to be convex. Explain why allowing knot positions to vary freely destroys the fixed-design convex formulation; give a one-parameter counterexample to joint convexity in a coefficient and a movable knot.
+
+
+\begin{hint}
+\hintitem{1}{What sign must each slope change have?}
+\hintitem{2}{Convexity means slopes never decrease. For the second claim, inspect $c(u-p)_+$ as a function of $(c,p)$ at fixed $u$.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{6.2}{F19}
+
+\SolutionPart{a}
+
+Let $h_k(u)=(u-p_k)_+-(-p_k)_+$. Every $h_k(0)=0$, is continuous, and changes slope by one at $p_k$. The function $u$ has constant slope one and vanishes at zero. Thus $f_j(u)=a_j u+\sum_{k=1}^K c_{jk}h_k(u)$ is admissible and has $K+1$ coefficients. Conversely, given a normalized continuous piecewise-affine curve, take $a_j$ as its far-left slope and $c_{jk}$ as the slope jump at $p_k$. Subtracting the displayed representation leaves a continuous function with zero slope on every interval, hence a constant; normalization at zero makes that constant zero. The slope and jumps are intrinsic, proving uniqueness.
+
+
+\SolutionPart{b}
+
+On an interval after knots $p_1,\ldots,p_\ell$, the slope is $a_j+\sum_{k\le\ell}c_{jk}$. Its jump at $p_k$ is exactly $c_{jk}$, so $C=\sum_{j,k}|c_{jk}|$. If $C=0$, every curve is $a_j u$ and the model is ordinary linear regression with offset. Baseline slopes $a_j$ and offset $\alpha$ are unpenalized; the $\ell_1$ penalty selects a small number of slope changes.
+
+
+\SolutionPart{c}
+
+Let row $i$ of $D$ be $[1,\ x_1^{(i)},h_1(x_1^{(i)}),\ldots,h_K(x_1^{(i)}),\ldots,x_n^{(i)},h_1(x_n^{(i)}),\ldots,h_K(x_n^{(i)})]$. With coefficient vector $\beta=(\alpha,a_1,c_{11},\ldots,c_{1K},\ldots,a_n,c_{n1},\ldots,c_{nK})$, solve $\min_\beta N^{-1}\|y-D\beta\|_2^2+\lambda\sum_{j,k}|c_{jk}|$. This is a convex quadratic plus a convex norm of selected coordinates. If $D$ has full column rank, the quadratic is strictly convex, so the coefficient minimizer is unique. If $D$ is rank deficient, coefficients can be nonunique; the fitted vector $D\beta$ is nevertheless unique at every optimum because the squared loss is strictly convex in that vector and a convex combination of two different fitted vectors would strictly improve the objective while not increasing the penalty.
+
+
+\SolutionPart{d}
+
+With columns $1,u,h_{-1},h_0,h_1$, the matrix is
+
+
+\[
+D=\begin{pmatrix}1&-2&-1&0&0\\1&-1&-1&0&0\\1&0&0&0&0\\1&1&1&1&0\\1&2&2&2&1\end{pmatrix},\qquad\det D=1.
+\]
+
+The secant slopes of the observations are $(1,1,2,4)$, with jumps $(0,1,2)$. Before solving anything, these suggest leaving the first knot inactive and testing positive jumps at the other two. This motivates, but does not certify, the active set $c_{-1}=0$ and $c_0,c_1>0$. With $U=(1,2,4,5)$ indexing the remaining columns, the smooth stationarity equations are $D_U^T(y-D_U\beta_U)=(0,0,1/2,1/2)^T$, since $N\lambda/2=1/2$. Solving this four-by-four system gives $\beta_U=(1/4,5/4,1,3/4)^T$. The candidate $\beta=(1/4,5/4,0,1,3/4)^T$ gives residual $r=y-D\beta=(1/4,0,-1/4,-1/2,1/2)^T$. Writing $L(\beta)=\|y-D\beta\|_2^2/5$ for the smooth loss, the verification separates into the following checks:
+
+
+\[
+-2D^Tr/5=(0,0,-1/10,-1/5,-1/5)^T,\quad
+\nabla_{\alpha,a}L=0,\quad
+\nabla_{c_0,c_1}L=-\lambda(1,1),\quad
+|\nabla_{c_{-1}}L|\le\lambda.
+\]
+
+The first two entries vanish. The active positive hinge coefficients have gradient $-\lambda$, and the zero coefficient's gradient $-1/10$ lies in $[-\lambda,\lambda]$. These are the complete convex subgradient conditions, hence the candidate is globally optimal and, since $D$ is invertible, unique. Its squared residual sum is $5/8$; dividing by five and adding $\lambda(1+3/4)=7/20$ gives $1/8+7/20=19/40=0.475$. A reproducible numerical check is to form $r$, evaluate $D^Tr$, and test zero gradient in the first two columns, sign equality on nonzero hinges and interval inclusion on zero hinges; a small solver objective alone cannot certify this.
+
+
+\SolutionPart{e}
+
+A continuous piecewise-affine function is convex exactly when its successive slopes do not decrease, so $c_{jk}\ge0$ for all $j,k$; $a_j$ is unrestricted. Fixed knots make $D$ constant. For movable $p$ and amplitude $c\ge0$, take $u=1$ and $F(c,p)=c(1-p)_+$. On the region $p<1$, this is $c-cp$, whose Hessian in $(c,p)$ is $\begin{pmatrix}0&-1\\-1&0\end{pmatrix}$ and has a negative eigenvalue. Thus even this feature is not jointly convex in its amplitude and position; freely learning knots requires a different analysis.
+
+
+\ReflectionHeading{F19}
+
+\ReflectionSub{Central insight}
+
+The geometry of a continuous curve can be encoded by its far-left slope and sparse slope jumps.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Encode functional complexity by derivative jumps in a fixed dictionary.
+  \item \textbf{Recognition signals:} A continuous piecewise-affine response has fixed possible knots and a total slope-change penalty.
+  \item \textbf{Action:} Integrate the slope jumps into normalized basis functions, assemble a linear design, and certify active coefficients by subgradients.
+  \item \textbf{Mechanism:} The distributional second derivative is a sum of atoms; its total variation is the sum of absolute slope jumps.
+  \item \textbf{Assumptions:} Fixed knots, additive structure, explicit normalization and treatment of unpenalized affine terms.
+  \item \textbf{Transfer:} Sparse splines, trend filtering, fixed-feature ReLU models and shape-constrained additive regression.
+  \item \textbf{Failure modes:} Movable knots destroy the fixed-design proof; unpenalized baseline slopes distinguish this model from some network weight-decay norms; design rank and prediction uniqueness are different questions; additivity misses interactions.
+\end{itemize}
+
+\ReflectionSub{AI relevance (direct)}
+
+An interpretable learner may need flexible one-dimensional response curves without fitting a separate value at every input. A large spline dictionary risks overfitting, while quadratic roughness penalties can spread a sharp change over many knots. The exercise asks whether functional complexity can become an ordinary sparse regression penalty that still admits a global certificate.
+
+
+Part (a) discovers the right coordinate system: far-left slope plus integrated slope jumps. Part (b) then proves, rather than assumes, that the variation penalty is $C=\sum_{j,k}|c_{jk}|$. Part (c) uses the resulting fixed design to establish convexity and to distinguish component coefficients from fitted predictions. Part (d) makes the method executable through an active-set calculation and a complete KKT audit. Its extra jump at knot one illustrates how squared loss responds to a contaminated endpoint. Part (e) gives both a useful shape restriction, $c_{jk}\ge0$ for convex components, and an explicit boundary of the convex-parameter argument when knots move.
+
+
+The representation is also a shallow ReLU model. For one curve,
+
+
+\[
+f(u)=a u+\sum_k c_k\bigl((u-p_k)_+-(-p_k)_+\bigr),\qquad
+f''=\sum_k c_k\delta_{p_k},\qquad \operatorname{TV}(f')=\sum_k|c_k|.
+\]
+
+Here $f''$ is a signed atomic measure; writing an ordinary integral of a pointwise second derivative would miss the knots. This makes a rigorous connection to function-space analyses of bounded-norm ReLU networks in one dimension (\href{https://proceedings.mlr.press/v99/savarese19a.html}{Savarese, Evron, Soudry and Srebro (2019)}) and their multivariate Radon-domain total-variation characterization on $\mathbb R^d$ (Ongie, Willett, Soudry and Srebro, 2020), which likewise reflects an $\ell_1$-type bounded-variation inductive bias rather than a smooth $\ell_2$ RKHS norm.
+
+
+The exact relationship depends on what the architecture penalizes. Give the network a free affine skip $a u+\alpha$ and penalize hidden input and output weights by $\frac12\sum_j(v_j^2+w_j^2)$, leaving biases unpenalized. A unit $v(wu+b)_+$ contributes a slope jump of magnitude $|vw|$, and AM–GM bounds its weight cost below by that amount. After aggregating coincident knots, total variation is at most the total representation cost. Conversely a right-facing atom with jump $c$ can be balanced using $w=\sqrt{|c|}$, $v=\operatorname{sign}(c)\sqrt{|c|}$ and $b=-wp$, attaining cost $|c|$. The free affine term absorbs normalization. Thus for these piecewise-affine functions and this explicitly specified skip architecture the minimum representation cost is exactly $C$.
+
+
+Without a free slope skip this conclusion changes: the nonzero linear function $f(u)=au$ has $C=0$ but requires positive hidden-weight cost. General bounded-norm network theorems must account for asymptotic slopes. Nor does a representation-cost identity prove that SGD on movable knots finds a global minimum or sparse knots. F19(e) already warns why the parameters are nonconvex.
+
+
+On an equally spaced grid of spacing $h$, the jump between successive secant slopes is $(f_{i+1}-2f_i+f_{i-1})/h$. Penalizing their absolute values gives the piecewise-linear trend-filtering principle, with the spacing factor absorbed into the regularization parameter. Irregular grids require the corresponding divided differences. \href{https://arxiv.org/abs/1304.2986}{Tibshirani (2014)}. The statistical results in that work require their own assumptions and tuning; they are not consequences of our five-point KKT check.
+
+
+A dense additive design has $1+n(K+1)$ columns, so matrix-vector passes scale as $O(NnK)$ for positive $n,K$, with storage costs unless features are computed on demand. Additivity avoids a tensor-product dictionary but cannot fit arbitrary interactions. The existing Huber-loss extension tests a focused improvement: reduce outlier-induced knot selection while retaining the fixed-design convexity and explicit coefficient certificates.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Additive models miss interactions; rank-deficient designs obscure individual curves; movable knots make the parameterization nonconvex.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Use the linear function $f(u)=u$ to compare $C$ with hidden-weight cost in an architecture with, and without, a free affine skip. Which equality needs the architectural qualification?
+  \item Change only the last observation to $4+M$. Which KKT inequality would tell you that the first inactive knot has become active as $M$ grows?
+  \item On an irregular input grid, derive the slope-jump penalty from neighboring divided differences. Why is an unweighted second-difference formula no longer the same functional model?
+\end{enumerate}
+
+\ExtensionHeading{}{F19}
+
+Replace the squared loss by $N^{-1}\sum_iH_1(y_i-D_i\beta)$ with Huber normalization from F18, keep $\lambda=1/5$, and replace the final observation by $4+M$, $M\ge0$. Compare the selected knot changes as $M$ grows. Derive the modified KKT conditions before doing any numerical experiment; do not assume the Huber fit has unique coefficients.
+
+
+\begin{hint}
+\hintitem{}{The coefficient gradient uses the clipped residual score $H_1'(r)=2\operatorname{clip}(r,-1,1)$. Keep zero gradient on unpenalized columns and the same sign/interval conditions on penalized coefficients.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-6.18, printed/PDF p. 85, original fixed-knot generalized additive regression model. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 6 fitting and regularization, PDF pp. 193–217. \textbf{ORIGINAL modifications:} The source's supplied numerical data file and plots are replaced with a fully specified five-point fit and an analytic KKT certificate. The source provides a hinge-basis hint; the student statement here leaves the basis to be discovered. Added rank and movable-knot boundary checks. The exercise remains an additive model, with no multivariate max-affine digression.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{6.3}{A classifier under feature uncertainty}{F20}{Extended research}{Tier B}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Tier B research; adapted and extended. \textbf{Difficulty and time} — Level 4, 120 minutes. \textbf{Prerequisites} — F18 and F23. \textbf{Priority} — Extended. \textbf{Concepts} — Pointwise supremum, dual norms, DCP modeling, regularizer comparison, optimality at zero and nonattainment.
+\end{exmeta}
+
+\ProblemHeading
+
+Given binary samples $(x_i,y_i)$ with $x_i\in\mathbb R^d$, $y_i\in\{-1,1\}$, fit an \textbf{intercept-free} linear score $\theta^Tx$. For $\ell(s)=\log(1+e^s)$, define
+
+
+\[
+R_\epsilon(\theta)=\sum_{i=1}^N\sup_{\|\delta_i\|_p\le\epsilon}\ell\bigl(-y_i\theta^T(x_i+\delta_i)\bigr),\qquad \epsilon>0.
+\]
+
+The perturbations are chosen independently for each sample; the intercept is fixed at zero and is not perturbed. Let $q$ be dual to $p$, so $1/p+1/q=1$ with the usual endpoint conventions.
+
+
+\PartHeading{a}{Convexity before calculation}{20}
+
+Prove $R_\epsilon$ is convex in $\theta$ directly from its definition. State why independent uncertainty balls permit the supremum to be taken term by term.
+
+
+\begin{hint}
+\hintitem{1}{What is convex for each fixed perturbation?}
+\hintitem{2}{For fixed perturbations, logistic loss is a convex function of an affine score.}
+\end{hint}
+
+\PartHeading{b}{Resolve the adversary}{30}
+
+Evaluate each supremum exactly. For $p=\infty$, construct an attaining perturbation in every coordinate when $\theta_j\ne0$. State the general equality condition through a dual-norm maximizer.
+
+
+\begin{hint}
+\hintitem{1}{How does increasing logistic loss interact with the worst margin?}
+\hintitem{2}{The loss is increasing in its scalar argument; first maximize the negative margin over the norm ball.}
+\end{hint}
+
+\PartHeading{c}{Implementable epigraph}{20}
+
+Form a convex epigraph/DCP program using one auxiliary variable for $\|\theta\|_q$. Prove its optimum equals $\min_\theta R_\epsilon(\theta)$, and specialize the norm constraint for $p=\infty$.
+
+
+\begin{hint}
+\hintitem{1}{Can one norm variable serve all samples?}
+\hintitem{2}{Put the same norm upper bound into every increasing logistic term.}
+\end{hint}
+
+\PartHeading{d}{Is it ordinary regularization?}{25}
+
+Compare $R_\epsilon(\theta)$ with nominal logistic loss plus $\lambda\|\theta\|_q$. Differentiate away from $\theta=0$ where the norm is smooth, and give a one-sample example that rules out equality for any fixed $\lambda$.
+
+
+\begin{hint}
+\hintitem{1}{Compare the dependence on each margin.}
+\hintitem{2}{The derivative of logistic loss multiplies the norm contribution, and that derivative depends on the margin.}
+\end{hint}
+
+\PartHeading{e}{Zero solution and existence}{25}
+
+Find a necessary and sufficient condition on $\epsilon$ for $\theta=0$ to minimize $R_\epsilon$. Check the norm in the condition. Then give a robustly separable one-dimensional example whose infimum is not attained, and explain why a general existence claim would be false without an additional assumption.
+
+
+\begin{hint}
+\hintitem{1}{What subgradient condition holds at the origin?}
+\hintitem{2}{Use the subgradient at zero and the dual norm of the signed feature sum. For nonattainment, send a robustly positive margin to infinity.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{6.3}{F20}
+
+\SolutionPart{a}
+
+For each fixed $\delta_i$, $\ell(-y_i\theta^T(x_i+\delta_i))$ is convex because $\ell$ is convex and its argument is affine in $\theta$. A pointwise supremum of convex functions is convex, so each summand and their sum are convex. Since each $\delta_i$ ranges over its own compact ball and affects only its own summand, the supremum of the sum over the Cartesian product equals the sum of the separate suprema. Compactness and continuity also give an attaining perturbation for every fixed $\theta$.
+
+
+\SolutionPart{b}
+
+As $\ell$ is strictly increasing, the adversary maximizes $-y_i\theta^T\delta_i$. Hölder's inequality gives maximum $\epsilon\|\theta\|_q$, attained by a norm-ball support maximizer (or by every perturbation if $\theta=0$). Thus
+
+
+\[
+R_\epsilon(\theta)=\sum_i\ell\bigl(-y_i\theta^Tx_i+\epsilon\|\theta\|_q\bigr).
+\]
+
+For $p=\infty$, one choice is $(\delta_i)_j=-\epsilon y_i\operatorname{sign}(\theta_j)$ for nonzero $\theta_j$, with arbitrary allowed values at zero coordinates. More generally, choose $v$ with $\|v\|_p\le1$ and $\theta^Tv=\|\theta\|_q$, then $\delta_i=-\epsilon y_i v$.
+
+
+\SolutionPart{c}
+
+Minimize $\sum_i\ell(-y_i\theta^Tx_i+\epsilon t)$ over $\theta,t$ subject to $t\ge\|\theta\|_q$. The constraint is convex. Each loss has a convex argument and is convex nondecreasing, so the objective is convex by composition. For fixed $\theta$, taking $t=\|\theta\|_q$ is feasible and gives the exact robust value; any larger $t$ cannot improve it. For $p=\infty$, $q=1$ and $t\ge\|\theta\|_1$ can be represented by $s_j\ge\pm\theta_j$ and $t\ge\sum_js_j$.
+
+
+\SolutionPart{d}
+
+Where the norm is differentiable, put $m_i=-y_i\theta^Tx_i$ and $h=\|\theta\|_q$. Then
+
+
+\[
+\nabla R_\epsilon(\theta)=\sum_i\ell'(m_i+\epsilon h)\bigl(-y_i x_i+\epsilon\nabla h\bigr).
+\]
+
+The norm term has coefficient $\epsilon\sum_i\ell'(m_i+\epsilon h)$, which depends on $\theta$ and the margins. A fixed additive penalty has coefficient $\lambda$ and leaves the nominal loss derivatives at $m_i$. For a concrete counterexample, take one sample with $x_1=0$, $y_1=1$ in one dimension. Robust loss is $\ell(\epsilon|\theta|)$, while nominal-plus-penalty is $\log2+\lambda|\theta|$. On $\theta>0$ the robust second derivative is $\epsilon^2\ell''(\epsilon\theta)>0$, whereas the latter's is zero. No constant $\lambda$ makes them identical for $\epsilon>0$. This disproves objective equality, not equality of every particular pair of minimizers: here both objectives can still minimize at zero. For hinge loss, an inside-loss shift becomes additive only while the affected hinge terms stay on their linear branches; an independent per-sample perturbation does not imply a universal fixed additive-regularization identity across changing active sets.
+
+
+\SolutionPart{e}
+
+At zero, $\ell'(0)=1/2$. The subdifferential of $R_\epsilon$ is
+
+
+\[
+\partial R_\epsilon(0)=\tfrac12\left(-\sum_i y_i x_i+N\epsilon\,\partial\|\cdot\|_q(0)\right).
+\]
+
+The subdifferential of $\|\cdot\|_q$ at zero is the unit $p$-norm ball. Convex optimality is therefore equivalent to $\|\sum_i y_i x_i\|_p\le N\epsilon$, or $\epsilon\ge\|N^{-1}\sum_i y_i x_i\|_p$. This is necessary and sufficient, including equality; no intercept term is present. For nonattainment, take $N=d=1$, $x_1=y_1=1$ and $0<\epsilon<1$. For $\theta>0$, $R_\epsilon(\theta)=\ell(-(1-\epsilon)\theta)\downarrow0$ as $\theta\to\infty$, but every finite logistic loss is positive. A general attainment theorem needs a condition excluding such robust separation or another coercive regularizer.
+
+
+\ReflectionHeading{F20}
+
+\ReflectionSub{Central insight}
+
+An adversarial feature ball shifts every linear margin by the support function of that ball, producing a dual norm exactly.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Resolve an adversary through support values, then test the origin.
+  \item \textbf{Recognition signals:} A monotone convex loss is applied to an affine classifier under independent per-sample perturbations.
+  \item \textbf{Action:} Prove convexity as a supremum, evaluate the threat support, introduce a shared norm epigraph, and compute the origin subdifferential.
+  \item \textbf{Mechanism:} Linearity and monotonicity reduce each inner maximum to a dual norm; convex optimality gives an exact zero-weight threshold.
+  \item \textbf{Assumptions:} Intercept fixed at zero for the stated threshold; specified independent balls; affine score; continuity and compactness for attained attacks.
+  \item \textbf{Transfer:} Exact linear adversarial training, dual-norm sensitivity and auditing approximation errors in FGSM/PGD.
+  \item \textbf{Failure modes:} Inside-loss shifts are not generally fixed weight decay; shared attacks break separability; equality at the zero threshold need not give uniqueness; robust separation can cause nonattainment.
+\end{itemize}
+
+\ReflectionSub{AI relevance (direct)}
+
+Adversarial training minimizes a prediction loss evaluated at the worst allowed perturbation, not merely at a noisy sample. F02 provides the support-function calculus; F20 turns it into an implementable classifier and asks what that training criterion actually favors. Part (a) establishes convexity before computing the attack. Part (b) uses the monotone logistic margin and a norm-ball support to eliminate the adversary exactly. Part (c) turns the result into a convex program with one common norm variable. Part (d) prevents confusing that objective with a fixed additive regularizer, and (e) diagnoses both a trivial optimum and failure of finite attainment.
+
+
+The connection to FGSM is exact in this specified model. At an unperturbed input,
+
+
+\[
+\nabla_{x_i}\ell(-y_i\theta^Tx_i)=-y_i\ell'(-y_i\theta^Tx_i)\theta.
+\]
+
+The logistic derivative is positive, so an infinity-ball sign step is $\delta_i=-\epsilon y_i\operatorname{sign}\theta$, exactly the attaining attack from (b), with arbitrary feasible choices on zero coordinates. This is a special case where a first-order attack maximizes the \emph{actual} nonlinear scalar loss, because its only input dependence is an affine margin and the loss is monotone. \href{https://arxiv.org/abs/1412.6572}{Goodfellow, Shlens and Szegedy (2015)}.
+
+
+For neural classifiers the input score is nonlinear, so the sign step is only a local linearized attack. Projected-gradient attacks repeatedly search the constrained input space, but the attack loss remains a feasible lower bound on the true maximum, not a robustness certificate. Robust optimization motivates such inner searches, while exact evaluation here removes that inner-loop approximation entirely. \href{https://arxiv.org/abs/1706.06083}{Madry et al. (2018)}.
+
+
+The regularization distinction in (d) is also operational. The coefficient multiplying the norm derivative is $\epsilon\sum_i\ell'(m_i+\epsilon\|\theta\|_q)$, and nominal score derivatives also change. It depends on current margins and parameters. Even with hinge loss, the per-sample robust expression is $[1-y_i\theta^Tx_i+\epsilon\|\theta\|_q]_+$, which is not globally the nominal hinge plus one fixed norm coefficient when active sets change. Exact robust-SVM/regularization equivalences in the literature use particular uncertainty constructions and assumptions. \href{https://jmlr.org/papers/v10/xu09b.html}{Xu, Caramanis and Mannor (2009)}. The zero-feature example proves objective nonequivalence but can still share minimizers, so claims about regularization paths require another argument.
+
+
+Let $\bar z=N^{-1}\sum_i y_ix_i$. Part (e) says zero is an optimum exactly when $\epsilon\ge\|\bar z\|_p$. For strict inequality it is unique: the logistic tangent bound gives
+
+
+\[
+R_\epsilon(\theta)\ge N\log2+\tfrac N2\left(\epsilon\|\theta\|_q-\bar z^T\theta\right)
+\ge N\log2+\tfrac N2(\epsilon-\|\bar z\|_p)\|\theta\|_q.
+\]
+
+At equality uniqueness can fail: one sample with $x=y=1$ and $\epsilon=1$ has loss $\log2$ for every $\theta\ge0$. A zero score gives probability one-half for the two labels, but its classification accuracy depends on tie handling and class balance. This deterministic large-radius effect is not the same as robust overfitting during training, nor does it establish a TRADES accuracy–robustness tradeoff theorem (Zhang et al., 2019).
+
+
+In the opposite regime, robust separation can drive parameter norms to infinity while loss decreases, as (e) proves. A finite solver output then need not represent an attained optimum. The extension adds an intercept to test how much the threshold depends on the model specification: with an unperturbed free intercept, class imbalance changes the weights in the origin condition. Study that change before transferring the threshold to a deployed classifier.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The threat model is per-sample and norm bounded; it does not model correlated perturbations or nonlinear feature maps. Robust separability may prevent finite attainment.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Derive the strict-radius uniqueness bound above and test the equality example. Why is nonzero attack radius alone insufficient to ensure a unique optimizer?
+  \item Replace logistic loss by hinge loss for one sample. Find parameters on different active branches to disprove a universal fixed additive-norm identity under these independent attacks.
+  \item For one shared perturbation across samples, give a pair of samples whose separately maximizing attacks conflict. Does the exact sum of supports still describe that threat model?
+\end{enumerate}
+
+\ExtensionHeading{}{F20}
+
+Add a free unperturbed intercept $b$ to $\theta^Tx+b$. Assuming both labels occur, derive the intercept minimizing the loss at $\theta=0$, then the necessary and sufficient condition for some zero-weight pair $(0,b)$ to be globally optimal. Give an imbalanced data set for which the threshold differs from (e).
+
+
+\begin{hint}
+\hintitem{}{At zero weights, the intercept solves $\sum_i-y_i\ell'(-y_ib)=0$. Use the resulting positive weights $s_i=\ell'(-y_ib)$ in the norm subdifferential condition, rather than replacing every score derivative by one-half.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-6.30, printed/PDF p. 95, original robust logistic regression with coordinatewise $\ell_\infty$ uncertainty. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 6 robust fitting and Ch. 7 logistic likelihood. \textbf{ORIGINAL modifications:} General $p$-ball uncertainty, the additive-penalty comparison, exact zero-solution threshold and robust-separation nonattainment example are new. The original's supplied data-file/test-error experiment is replaced by an analytic audit; the intercept-free condition is explicit.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{6.4}{Fitting observed pairwise distances}{F21}{Extended research}{Tier B}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Tier B research; adapted and extended. \textbf{Difficulty and time} — Level 4, 110 minutes. \textbf{Prerequisites} — F18 and F07. \textbf{Priority} — Extended. \textbf{Concepts} — Scalar convexity, PSD parameterization, exact conic epigraph, identifiability and domain sign.
+\end{exmeta}
+
+\ProblemHeading
+
+For observed pairs $x_i,y_i\in\mathbb R^n$, write $v_i=x_i-y_i$ and let supplied target distances satisfy $d_i>0$. Estimate \textbf{the original metric matrix} $P\in\mathbb S_+^n$ by minimizing
+
+
+\[
+J(P)=\sum_{i=1}^N\left(d_i-\sqrt{v_i^TPv_i}\right)^2.
+\]
+
+A singular $P$ defines a pseudometric; $P\succ0$ defines a metric. There is no lifted rank constraint in this exercise. For a small identifiability example use $n=2$ and a single observed direction $v_1=e_1$ with target $d_1=1$.
+
+
+\PartHeading{a}{Inspect one residual}{25}
+
+For $d>0$, analyze $g_d(q)=(d-\sqrt q)^2$ on $q\ge0$. Prove convexity and continuity including the endpoint, and compute its right derivative there. Explain why simply calling it a squared residual does not establish convexity in $P$.
+
+
+\begin{hint}
+\hintitem{1}{Is the scalar residual monotone? Is monotonicity needed for affine composition?}
+\hintitem{2}{Expand $(d-\sqrt q)^2$, then differentiate for $q>0$ and take a one-sided limit.}
+\end{hint}
+
+\PartHeading{b}{An exact conic fit}{30}
+
+Use $q_i=\operatorname{tr}(Pv_iv_i^T)$ to prove $J$ is convex in $P$. Give an exact SDP/SOC formulation with nonnegative auxiliary variables $t_i$ constrained by $t_i^2\le q_i$, and prove why the formulation does not introduce a relaxation gap even when $\sqrt{q_i}>d_i$.
+
+
+\begin{hint}
+\hintitem{1}{Which direction does the objective push $t_i$?}
+\hintitem{2}{Use the expansion from (a), keeping $t_i$ linear in the objective; its coefficient is negative for $d_i>0$.}
+\end{hint}
+
+\PartHeading{c}{Metric or pseudometric, identifiable or not?}{20}
+
+Prove the metric/pseudometric distinction. Give a necessary and sufficient linear-algebra condition for the measurements $q_i$ to identify every symmetric $P$, and show necessity even when attention is restricted to $P\succeq0$.
+
+
+\begin{hint}
+\hintitem{1}{What is the kernel of the measurement map?}
+\hintitem{2}{Consider the span of the rank-one matrices $v_iv_i^T$ and perturb a positive definite matrix along a missing symmetric direction.}
+\end{hint}
+
+\PartHeading{d}{Invisible directions}{20}
+
+Using the single observed direction in the setup, construct two PSD matrices with equal zero training error but different predictions on an unseen direction $e_2$. State what a test set can reveal that the training objective cannot.
+
+
+\begin{hint}
+\hintitem{1}{Which matrix entries are invisible to $e_1$?}
+\hintitem{2}{Fix the top-left entry and vary the bottom-right entry.}
+\end{hint}
+
+\PartHeading{e}{A sign boundary}{15}
+
+Repeat the scalar curvature check for $d=0$ and $d<0$. State exactly which positive-target proof fails for negative supplied distances, and whether zero targets are harmless for convexity.
+
+
+\begin{hint}
+\hintitem{1}{How does target sign enter scalar curvature?}
+\hintitem{2}{The sign of the coefficient of $\sqrt q$ controls the second derivative.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{6.4}{F21}
+
+\SolutionPart{a}
+
+For $q\ge0$, $g_d(q)=q-2d\sqrt q+d^2$, continuous at zero with value $d^2$. For $q>0$, $g_d'(q)=1-d/\sqrt q$ and $g_d''(q)=d/(2q^{3/2})>0$. Its right derivative at zero is $-\infty$; a finite tangent slope there does not exist, but convexity extends from the positive half-line to its endpoint by continuity: approximate an endpoint convex combination using positive arguments and pass to the limit. A square of a nonlinear residual is not automatically convex, so the expansion and the affine nature of $q_i(P)$ matter.
+
+
+\SolutionPart{b}
+
+Since $q_i(P)=\operatorname{tr}(Pv_iv_i^T)$ is affine and nonnegative for $P\succeq0$, each $g_{d_i}(q_i(P))$ is convex; no monotonicity of $g_{d_i}$ is needed for composition with an affine map. Introduce $t_i\ge0$ and solve
+
+
+\[
+\min_{P\succeq0,\,t\ge0}\ \sum_i\left(q_i-2d_it_i+d_i^2\right)\quad\text{subject to }t_i^2\le q_i=\operatorname{tr}(Pv_iv_i^T).
+\]
+
+Each scalar constraint is a rotated SOC (equivalently $\|(2t_i,q_i-1)\|_2\le q_i+1$ with $q_i\ge0$). For a fixed $P$, the coefficient $-2d_i<0$ forces $t_i$ to its greatest feasible value $\sqrt{q_i}$, regardless of whether that value is above $d_i$. The resulting objective is exactly $J(P)$. Squaring $d_i-t_i$ instead would incorrectly choose $t_i=d_i$ whenever $\sqrt{q_i}>d_i$.
+
+
+\SolutionPart{c}
+
+If $P\succ0$, $\sqrt{v^TPv}=0$ implies $v=0$, so the induced distance is definite and is a metric (triangle follows from the Euclidean norm of $P^{1/2}v$). If $P\succeq0$ is singular, a nonzero null vector has zero distance, giving only a pseudometric. The linear measurement map on $\mathbb S^n$ is injective exactly when $\operatorname{span}\{v_iv_i^T\}_{i=1}^N=\mathbb S^n$; equivalently, its design matrix in any symmetric basis has rank $n(n+1)/2$. If the span is proper, take a nonzero symmetric $H$ orthogonal to it. For sufficiently small $\eta>0$, $I+\eta H$ and $I-\eta H$ are both positive definite and give identical measurements, so PSD restriction alone cannot restore global injectivity.
+
+
+\SolutionPart{d}
+
+$P_0=\operatorname{diag}(1,0)$ and $P_1=\operatorname{diag}(1,4)$ are PSD. Both give $\sqrt{e_1^TPe_1}=1$, hence zero training error. On unseen $e_2$, they predict $0$ and $2$. A held-out direction probes whether the chosen $P$ generalizes beyond the observed rank-one measurement span; training loss alone cannot distinguish these matrices.
+
+
+\SolutionPart{e}
+
+For $d=0$, $g_0(q)=q$ is affine and convex, so a zero target is harmless for this convexity claim, though strict convexity is lost. For $d<0$, $g_d''(q)=d/(2q^{3/2})<0$ on $q>0$: the scalar function is concave there, so the positive-target convexity and SOC exactness argument fails. The estimator is intended for nonnegative physical distances; a negative recorded value should be treated as a data/model error rather than silently included under the same theorem.
+
+
+\ReflectionHeading{F21}
+
+\ReflectionSub{Central insight}
+
+A square-root residual can be convex in a PSD matrix even though the scalar loss is not monotone: the inside quantity is affine.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Expose hidden convexity by expansion and affine measurement coordinates.
+  \item \textbf{Recognition signals:} A nonlinear distance residual is a scalar function of a nonnegative PSD measurement.
+  \item \textbf{Action:} Expand the scalar square, check its endpoint curvature, use affine composition and a sign-driven tight SOC auxiliary, then audit the measurement kernel.
+  \item \textbf{Mechanism:} The negative square-root term is convex for positive targets; a negative auxiliary coefficient forces equality in its conic bound.
+  \item \textbf{Assumptions:} Original PSD metric variable, nonnegative targets for convexity, positive targets for forced auxiliary saturation, and explicit measurement-span assumptions for global identification.
+  \item \textbf{Transfer:} Convex Mahalanobis learning, metric priors, linear distance constraints and choosing factorized alternatives.
+  \item \textbf{Failure modes:} An auxiliary squared residual can silently create a gap; PSD does not imply global identifiability; low-rank or neural parameterization changes the convexity proof; good training fit does not control every unseen direction.
+\end{itemize}
+
+\ReflectionSub{AI relevance (direct for linear metric learning)}
+
+Nearest-neighbor or retrieval systems need a distance matching the task, not necessarily raw Euclidean distance. Pairwise supervision can estimate a Mahalanobis parameter $P$, but a square-root prediction inside a squared residual looks nonconvex. The obstacle is compounded by identifiability: fitting the observed distances may leave many matrix directions unseen.
+
+
+Part (a) supplies the hidden convexity by expanding $g_d(q)=q-2d\sqrt q+d^2$ for $d>0$, including its infinite right derivative at zero. Part (b) uses $q_i(P)=\langle v_iv_i^T,P\rangle$, an affine map of the \emph{original} metric variable. Its negative auxiliary coefficient forces $t_i=\sqrt{q_i}$ even when the prediction exceeds the target, avoiding a common conic-modeling gap. Parts (c)–(d) separate finding a global fit from identifying a unique metric, and (e) checks exactly where target signs enter the proof.
+
+
+This is a direct member of the convex Mahalanobis metric-learning family, although its residual loss differs from other methods. The founding PSD formulation of Xing, Ng, Jordan and Russell (2002) minimizes squared distances $\sum_{(i,j)\in\mathcal S}q_{ij}(P)$ over similar pairs subject to $\sum_{(i,j)\in\mathcal D}\sqrt{q_{ij}(P)}\ge 1$ and $P\succeq0$, relying on the same affine $q_{ij}(P)$ coordinates and concavity of $\sqrt{\cdot}$. Large-margin nearest-neighbor learning uses squared distances in a PSD matrix and penalizes violations of triplet inequalities. For example,
+
+
+\[
+q_{ij}(P)+1\le q_{ik}(P)+\xi_{ijk},\qquad \xi_{ijk}\ge0,
+\]
+
+is affine in $P$ and the slack. A linear distance objective plus slack costs gives a convex formulation. The exercise helps recognize the same measurement coordinates even though it fits target \emph{distances} rather than neighbor margins. \href{https://jmlr.org/papers/v10/weinberger09a.html}{Weinberger and Saul (2009)}.
+
+
+An alternative, Information-Theoretic Metric Learning, controls deviation from a positive definite reference $P_0$ using the LogDet divergence
+
+
+\[
+D_{\mathrm{ld}}(P,P_0)=\operatorname{tr}(PP_0^{-1})-\log\det(PP_0^{-1})-n,
+\qquad P\succ0.
+\]
+
+For fixed $P_0$, its line curvature is the positive curvature of $-\log\det P$ from F03. The reference regularizes unmeasured directions; Bregman projections onto distance constraints connect to F06. ITML's rank-one update structure is a different computational method from solving our complete cone program. \href{https://www.cs.utexas.edu/~inderjit/public_papers/itml_icml07.pdf}{Davis, Kulis, Jain, Sra and Dhillon (2007)}.
+
+
+There are $n(n+1)/2$ unrestricted symmetric parameters, so global identification on the full PSD cone needs at least that many independent pair measurements and the spanning condition in (c). This is not a sample-complexity theorem for predicting distances, nor a necessary condition for every specially constrained low-rank or boundary instance. A new direction whose outer product lies in the measured span can already have a determined squared distance; the danger in (d) is an unmeasured direction outside it. Regularization selects a solution but cannot turn missing measurements into evidence.
+
+
+Dense metric storage is $O(n^2)$ and dense spectral operations typically cost $O(n^3)$. Writing $P=L^TL$ with $L\in\mathbb R^{r\times n}$ reduces parameter storage to $O(nr)$ and automatically enforces PSD, but changes the optimization to nonlinear factor variables and can restrict rank. A neural embedding distance $\|\phi_\theta(x)-\phi_\theta(y)\|_2$ likewise lacks the affine-in-$P$ convexity argument. Neither convex $P$-fitting nor factorization alone gives a generalization theorem.
+
+
+The trace-penalty extension tests a precise modeling trade-off: control existence and invisible directions while measuring the shrinkage bias introduced in observed directions. Compare that with a LogDet reference prior and identify which solution properties come from data, which from the prior, and which from parameterization.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Singular solutions collapse directions; incomplete pair measurements cannot identify the metric; good training error need not predict unseen distances.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item In the one-pair example, determine which additional squared-distance directions are fixed by the observed measurement span and which remain variable. Does “not globally identifiable” mean every unseen distance is unknown?
+  \item Compare optimizing $P$ with optimizing a one-row factor $L$. Which possible fitted metrics are excluded, and which original affine constraints become quadratic in $L$?
+  \item If a strictly convex LogDet prior makes the estimate unique, has the data measurement map become injective? Explain the distinction using an unobserved matrix direction.
+\end{enumerate}
+
+\ExtensionHeading{}{F21}
+
+For $\eta>0$, add $\eta\operatorname{tr}P$ to $J(P)$. Prove existence of a minimizer, determine whether uniqueness follows in general, and solve the one-pair example in the statement to quantify both observed-direction bias and the choice on the unseen direction.
+
+
+\begin{hint}
+\hintitem{}{On the PSD cone, bounded trace bounds the Frobenius norm. In the two-dimensional example write $P_{11}=q$; minimizing trace favors $P_{22}=0$, and PSD then forces the off-diagonal entry to vanish. Optimize the remaining scalar expression using $z=\sqrt q$.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-6.16, printed/PDF p. 84, original quadratic pseudometric fitting objective and positive distance targets. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 6 fitting, PDF pp. 193–217, and Ch. 4 SDP/SOC forms. \textbf{ORIGINAL modifications:} The original external data file is replaced by explicit two-dimensional matrices. Added scalar endpoint proof, exact rotated-SOC representation, global identifiability condition and sign audit. $P$ remains the original metric variable, as in the source.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{6.5}{Quadratic measurements and a convex surrogate}{F22}{Advanced capstone}{Tier C}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Tier C capstone; adapted and extended. \textbf{Difficulty and time} — Level 5, 180 minutes. \textbf{Prerequisites} — F11, F18 and F10. \textbf{Priority} — Advanced. \textbf{Concepts} — Nonconvex duality, conjugates, semidefinite biduality, rank-one recovery, robust noise and a strict relaxation gap.
+\end{exmeta}
+
+\ProblemHeading
+
+Measurements satisfy $b_i=(a_i^Tx)^2+w_i$ for unknown $x\in\mathbb R^n$ with $\|x\|_2^2\le r^2$, $r>0$. Let $\phi:\mathbb R\to\mathbb R$ be finite, closed and convex, and define $Q_i=a_ia_i^T$. The original nonconvex problem minimizes $\sum_i\phi(w_i)$ subject to those equations and the radius bound. Use $\phi(w)=|w|$ or $w^2/2$ for all numerical or regularity checks. In part (e), take $n=2$, $a_1=e_1$, $a_2=e_2$, $a_3=e_1+e_2$, $a_4=e_1-e_2$, $b=(1,1,2,2)$ and $r^2\ge2$.
+
+
+\PartHeading{a}{First dual}{35}
+
+Using unrestricted equality multipliers $\nu_i$ and a nonnegative radius multiplier $\lambda$, derive the Lagrange dual by infimizing over both $w$ and free $x$. State its complete finite domain, including the PSD condition, and prove the bound direction.
+
+
+\begin{hint}
+\hintitem{1}{Which variables can be infimized independently?}
+\hintitem{2}{Use the equations in the form $b_i-(a_i^Tx)^2-w_i=0$; collect the quadratic terms in $x$.}
+\end{hint}
+
+\PartHeading{b}{Dualize the dual}{40}
+
+Introduce a PSD multiplier for the matrix constraint in (a), eliminate $\lambda$ and $\nu$, and derive a convex matrix problem with $X\succeq0$ and $\operatorname{tr}X\le r^2$. Explain a precise regularity condition under which this matrix problem and the first dual have the same value for $\phi=|\cdot|$ and $\phi(\cdot)=\cdot^2/2$.
+
+
+\begin{hint}
+\hintitem{1}{Which PSD slack appears in the first dual?}
+\hintitem{2}{In a maximization problem, a PSD matrix added against a feasible PSD slack produces an upper Lagrangian bound. Recognize the biconjugate of $\phi$.}
+\end{hint}
+
+\PartHeading{c}{What rank proves}{30}
+
+Map every feasible vector $x$ to a feasible matrix and prove the direction of the relaxation bound. If a matrix optimum has rank at most one, recover a vector and state exactly when original, first-dual and matrix values agree. Handle $X=0$, and explain why merely observing one high-rank optimizer does not prove a strict gap.
+
+
+\begin{hint}
+\hintitem{1}{What matrix corresponds to a vector?}
+\hintitem{2}{A nonzero rank-one PSD matrix has a square-root factor; zero has its own factor.}
+\end{hint}
+
+\PartHeading{d}{Compare noise laws}{25}
+
+Compute $\phi^*$ for absolute and half-squared penalties. Describe how the dual treats a large residual in each case, and distinguish this property from a rank-recovery guarantee.
+
+
+\begin{hint}
+\hintitem{1}{What does the effective domain of each conjugate mean?}
+\hintitem{2}{One conjugate has a bounded effective domain; the other is a quadratic.}
+\end{hint}
+
+\PartHeading{e}{A genuine gap}{50}
+
+For the supplied four measurements and half-squared penalty, prove that $X=I_2$ is a zero-cost matrix solution, while every feasible vector incurs cost at least $5/6$. Prove the latter bound analytically and exhibit a vector attaining it. Explain separately what follows for the absolute penalty and why a high-rank solution alone would have been inconclusive.
+
+
+\begin{hint}
+\hintitem{1}{Can the residual sum be bounded in terms of $x_1^2+x_2^2$?}
+\hintitem{2}{Write $a=x_1^2$, $b=x_2^2$, $s=a+b$ and $t=a-b$. The two mixed measurements isolate $x_1x_2$.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{6.5}{F22}
+
+\SolutionPart{a}
+
+The Lagrangian is
+
+
+\[
+L(x,w,\nu,\lambda)=\sum_i\phi(w_i)+\sum_i\nu_i[b_i-(a_i^Tx)^2-w_i]+\lambda(\|x\|_2^2-r^2).
+\]
+
+The infimum over each $w_i$ is $-\phi^*(\nu_i)$. The remaining quadratic is $x^T(\lambda I-\sum_i\nu_iQ_i)x$, whose infimum over $x\in\mathbb R^n$ is zero if the matrix is PSD and $-\infty$ otherwise. Thus the first dual is
+
+
+\[
+\max_{\nu\in\mathbb R^m,\,\lambda\ge0}\ \nu^Tb-\sum_i\phi^*(\nu_i)-\lambda r^2\quad\text{subject to }\lambda I-\sum_i\nu_iQ_i\succeq0,
+\]
+
+with the implicit requirement $\phi^*(\nu_i)<\infty$ for all $i$. For primal feasible $(x,w)$, $L=\sum_i\phi(w_i)+\lambda(\|x\|^2-r^2)\le\sum_i\phi(w_i)$, so every finite dual value is a lower bound. Strong duality is not asserted for this nonconvex original problem.
+
+
+\SolutionPart{b}
+
+Let $M=\lambda I-\sum_i\nu_iQ_i$ and add $\operatorname{tr}(XM)$, $X\succeq0$, to the concave maximization objective. It is an upper bound on the objective whenever $M\succeq0$. Taking the supremum over $\nu$ gives $\sum_i\phi(b_i-\operatorname{tr}(Q_iX))$ by $\phi^{**}=\phi$. Taking the supremum over $\lambda\ge0$ of $\lambda(\operatorname{tr}X-r^2)$ is zero if $\operatorname{tr}X\le r^2$ and $+\infty$ otherwise. The bidual matrix problem is therefore
+
+
+\[
+\min_{X\succeq0,\ \operatorname{tr}X\le r^2}\ \sum_i\phi\bigl(b_i-\operatorname{tr}(Q_iX)\bigr).
+\]
+
+It is convex, and its feasible set is compact. For the two specified finite convex penalties, $X_0=(r^2/(2n))I$ is positive definite, has trace $r^2/2<r^2$, and lies in the full domain of the objective. The Lagrange dual of this matrix problem, using an equality split $w_i=b_i-\operatorname{tr}(Q_iX)$ and a nonnegative trace multiplier, is exactly the first dual in (a). Conic Slater regularity, together with finite optimum, gives equality of the matrix and first-dual values and dual attainment. This equality is between the relaxation and first dual, not automatically with the original nonconvex value.
+
+
+\SolutionPart{c}
+
+Every original feasible $x$ gives $X=xx^T\succeq0$, $\operatorname{tr}X=\|x\|^2\le r^2$, and $\operatorname{tr}(Q_iX)=(a_i^Tx)^2$, so the matrix optimum is no larger than the original optimum. Conversely, the original value is attained because the radius ball is compact and the objective continuous. If it equals the matrix value, the outer product of an original minimizer is a rank-at-most-one matrix optimum. Thus values agree exactly when some matrix optimum has rank at most one. If an optimal $X$ has rank one, write $X=xx^T$ using its nonnegative eigenvalue and unit eigenvector; this $x$ is original feasible and has the matrix objective, proving equality of original and matrix optima. If $X=0$ (rank zero), choose $x=0$ with the same conclusion. Under (b)'s regularity, the first-dual value equals that common value too. A single high-rank matrix optimizer proves only that this optimizer is not directly factorable as $xx^T$; another rank-one optimizer could attain the same value.
+
+
+\SolutionPart{d}
+
+For $\phi(w)=|w|$, $\phi^*(\nu)=0$ when $|\nu|\le1$ and $+\infty$ otherwise. For $\phi(w)=w^2/2$, $\phi^*(\nu)=\nu^2/2$ for every real $\nu$. Thus absolute loss caps each equality dual price at magnitude one; beyond the cap, a larger residual does not increase its marginal penalty. Half-squared loss has an unbounded marginal price proportional to residual magnitude. This explains differing outlier sensitivity, but neither conjugate by itself ensures a rank-one matrix optimum.
+
+
+\SolutionPart{e}
+
+For $X=I_2$, the four predicted quadratic measurements are $(1,1,2,2)$, its trace is $2\le r^2$, and every residual is zero. Hence the matrix optimum and, by (b), the first-dual optimum are zero for either nonnegative penalty. For a vector set $a=x_1^2\ge0$, $b=x_2^2\ge0$, $s=a+b\le r^2$ and $t=a-b$ with $|t|\le s$. To see the polynomial structure before simplifying, write $z=x_1x_2$ and note $4z^2=s^2-t^2$. Then
+
+
+\[
+(1-a)^2+(1-b)^2=2-2s+\tfrac12(s^2+t^2),
+\]
+
+\[
+[2-(s+2z)]^2+[2-(s-2z)]^2=2(2-s)^2+8z^2
+=8-8s+2s^2+2(s^2-t^2).
+\]
+
+Adding gives the sum of four squared residuals:
+
+
+\[
+\begin{aligned}S&=(1-a)^2+(1-b)^2+[2-(x_1+x_2)^2]^2+[2-(x_1-x_2)^2]^2\\&=10-10s+\tfrac92s^2-\tfrac32t^2\\&\ge10-10s+3s^2=3(s-5/3)^2+5/3.\end{aligned}
+\]
+
+Therefore the original half-squared objective is at least $S/2\ge5/6$. Equality is attained by $x=(\sqrt{5/3},0)^T$ (or its coordinate-swapped/sign variants), whose squared norm $5/3$ obeys $r^2\ge2$. Thus the relaxation gap is exactly $5/6$. For absolute loss, $X=I_2$ again gives matrix value zero. No vector gives all four zero residuals: the first two would force $x_1^2=x_2^2=1$, while the last two would require both $(x_1+x_2)^2=(x_1-x_2)^2=2$, hence $x_1x_2=0$, a contradiction. The radius ball is compact and absolute loss continuous, so the original absolute optimum is strictly positive. These are actual value gaps, independent of which matrix optimizer a solver returns.
+
+
+\ReflectionHeading{F22}
+
+\ReflectionSub{Central insight}
+
+Dualizing twice systematically replaces the rank-one outer product $xx^T$ by a PSD matrix; exact vector recovery is an additional geometric question.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Generate a PSD relaxation by biduality and audit value exactness separately.
+  \item \textbf{Recognition signals:} A nonconvex quadratic measurement model has a convex residual penalty and a bounded signal domain.
+  \item \textbf{Action:} Form the first dual, track its PSD slack through a second dualization, then compare vector and matrix feasible points and values.
+  \item \textbf{Mechanism:} Conjugacy recovers the residual loss in a linear matrix measurement; dropping the rank-one relation gives a global lower bound.
+  \item \textbf{Assumptions:} Closed finite convex loss, conic regularity for matrix/first-dual equality, and compactness for the rank-at-most-one converse used here.
+  \item \textbf{Transfer:} PhaseLift-type sensing relaxations, quadratic inverse problems and benchmark certificates for nonconvex methods.
+  \item \textbf{Failure modes:} Strong duality of the relaxation does not prove recovery; a high-rank solver output alone does not prove a gap; low-rank theorems for linear SDPs need their own hypotheses; lifting costs quadratic storage.
+\end{itemize}
+
+\ReflectionSub{AI relevance (direct for quadratic sensing)}
+
+Intensity-only sensing loses the sign or phase of a signal: an optical or quadratic sensor records $b_i=(a_i^Tx)^2$ rather than the signed linear measurement. A quartic residual objective in $x$ is then nonconvex. The research problem is to obtain a computable global benchmark and determine whether it corresponds to any actual signal.
+
+
+F22 makes the relaxation systematic. Part (a) produces a PSD constraint by minimizing the quadratic Lagrangian over free $x$; weak duality supplies a lower bound even when original strong duality fails. Part (b) shows that the matrix variable arises as a multiplier of that PSD constraint, and conic Slater equates the matrix value with the first-dual value. More broadly, this biduality route acts as a systematic generator of SDP liftings for nonconvex quadratically constrained programs—from combinatorial relaxations to quadratic semidefinite bounds in neural-network verification—while always separating conic strong duality from vector-recovery exactness. Part (c) answers the separate recovery question: some rank-at-most-one matrix optimum is necessary and sufficient for equality with the compact original problem, with zero handled explicitly. Part (d) explains residual-price saturation, not rank recovery. Finally (e) proves an actual strict value gap; it does not infer one from the rank returned by a solver.
+
+
+The same matrix representation underlies PhaseLift. In the noiseless real model, one can seek
+
+
+\[
+\min_{X\succeq0}\operatorname{tr}X\quad\text{subject to}\quad
+\langle a_ia_i^T,X\rangle=b_i.
+\]
+
+Linear measurements replace the quadratic signal map, while trace minimization is a separate modeling choice from our hard trace budget and residual loss. PhaseLift recovery theorems concern specified random or structured measurement ensembles, enough measurements ($O(n\log n)$ in \href{https://arxiv.org/abs/1109.4499}{Candès, Strohmer and Voroninski (2013)}, tightened to order $O(n)$ in Candès and Li, 2014) and corresponding signal/noise assumptions; they do not guarantee rank-one recovery for arbitrary deterministic inconsistent observations. In the complex case the corresponding objects are Hermitian, with $X=xx^*$ and intensity $|a_i^*x|^2$.
+
+
+Our four data are deliberately not realizable by a noiseless vector. The first two equations require $x_1^2=x_2^2=1$ while the mixed equations require $x_1x_2=0$. Their matrix fit $I_2$ is therefore evidence of relaxed consistency, not vector recovery. The half-squared vector optimum is exactly $5/6$ while the matrix optimum is zero. For any heuristic vector with cost $U$, a valid first-dual value $L$ still gives $L\le p^\star_{\mathrm{original}}\le U$. A large gap can reflect relaxation weakness even if the heuristic has found the best vector.
+
+
+The computational alternative is to work in the signal variable. For the real half-squared objective
+
+
+\[
+F(x)=\tfrac12\sum_i((a_i^Tx)^2-b_i)^2,\qquad
+\nabla F(x)=2\sum_i((a_i^Tx)^2-b_i)(a_i^Tx)a_i.
+\]
+
+Dense evaluations cost $O(mn)$ arithmetic, and avoid maintaining an $n\times n$ optimization variable. Wirtinger Flow uses a related spectral initialization and gradient method, with a complex-gradient formulation and recovery guarantees under its measurement and initialization conditions. Its success is not a generic theorem that the quartic objective is convex near every signal or that gradient descent from any start works. \href{https://arxiv.org/abs/1407.1065}{Candès, Li and Soltanolkotabi (2015)}. Storage for a supplied dense sensing matrix still costs $O(mn)$; “working in $x$” does not remove the input-data cost.
+
+
+F10 supplies a useful but qualified bridge: extreme points of \emph{linear} SDPs have a constraint-count rank bound. A nonlinear residual objective need not attain its minimum at an extreme point of the bare trace ball, so that theorem cannot simply force rank one here. In the zero-residual slice of (e), three independent matrix measurement functionals already fix all entries of $I_2$, allowing a rank-two singleton. Factorizing $X$ as $RR^T$ may save storage, but preserves global value only when the rank capacity can represent an optimum; favorable local geometry requires additional analysis.
+
+
+The trace-penalty extension tests how stable the strict gap is under a modeling change. Compare original and matrix penalized values rather than treating smaller trace or more saturated dual prices as a recovery certificate. The central research skill is keeping representation, noise robustness, optimization accuracy and signal recovery as four separate questions.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+A high-rank optimum need not imply a gap, and a zero surrogate residual need not be realizable by any vector. Matrix lifting increases dimension from $n$ to $n(n+1)/2$.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item On the strict-gap instance, could a perfect nonconvex solver drive the original residual objective to zero? Which algebraic contradiction answers this without running a solver?
+  \item Why can F10's extreme-point theorem not be applied directly to a nonlinear residual minimum on the trace ball? What changes if one takes the zero-residual affine slice?
+  \item A signal iterate has small first-order gradient but a large primal–dual gap. List distinct mathematical explanations and identify what further computation would distinguish them.
+\end{enumerate}
+
+\ExtensionHeading{}{F22}
+
+Replace the hard radius bound by a trace penalty in both models: add $\gamma\|x\|_2^2$ to the original residual loss and $\gamma\operatorname{tr}X$ to the PSD residual loss, with $\gamma>0$. Use the half-squared residual penalty. For the four-measurement instance, determine a positive range of $\gamma$ for which a strict gap persists. Distinguish a sufficient range from a sharp threshold, and check existence without the radius bound.
+
+
+\begin{hint}
+\hintitem{}{The old vector residual lower bound holds for every $x$, and the candidate $X=I_2$ has trace two. Compare these bounds first; nonnegative losses plus the positive norm/trace penalties give compact sublevels in the respective domains.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-6.25, printed/PDF pp. 90–91, original real phase-retrieval variant, first dual, bidual and rank-one question. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 5 duality and Ch. 4 SDP forms. \textbf{ORIGINAL modifications:} The source's random-data numerical experiment is replaced by a hand-checkable four-measurement instance with a proved strict residual gap. Added rank-zero recovery, regularity qualification, comparison of two penalties and a proof that high rank alone is insufficient. The example is overdetermined, with $m=4$ and $n=2$; no false claim based only on $m<n$ is made.
+\end{sourcenote}
+
+\end{fullonly}
+
+\begin{fullonly}
+
+\ChapterEndSection{Chapter coverage and workload}
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Essential concept} & \textbf{Importance and lecture locator} & \textbf{Source seed} & \textbf{Actively tested} \\
+\midrule\endhead
+$\ell_1,\ell_2,\ell_\infty$ approximation and epigraphs & Essential; slides 6.2–6.3, PDF pp. 195–196 & TB-6.2, TB-6.3 & F18(a) \\
+Robust residual penalties & Important; slides 6.4–6.7, PDF pp. 197–200 & TB-6.3, TB-6.6 & F18(a), F20(d) \\
+Least norm, ridge, LASSO and TV & Essential; slides 6.8–6.18, PDF pp. 201–211 & TB-6.7 & F18(b,c,f), F19(b,c) \\
+Worst-case and stochastic uncertainty & Important; slides 6.20–6.24, PDF pp. 213–217 & Lecture and original & F18(d,e), F20(a–c) \\
+Additive fixed-knot fitting & Research & ADD-6.18 & F19(a–e) \\
+Robust logistic margins & Research & ADD-6.30 & F20(a–e) \\
+PSD metric fitting and identifiability & Research & ADD-6.16 & F21(a–e) \\
+Quadratic inverse surrogate and rank gap & Capstone & ADD-6.25 & F22(a–e) \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+F18 has six linked revision parts for 110 minutes; F19 has five for 110 minutes. F20 and F21 have five each for 120 and 110 minutes, and F22 has five for 180 minutes. The essential two-session workload is 220 minutes. Deadzone and log-barrier residual calculations, full sparse-recovery theory, and large-scale numerical algorithms remain outside required work. An optional deadzone/log-barrier question is supplied in F18 without increasing the required exercise count.
+
+
+\end{fullonly}

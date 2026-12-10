@@ -1,0 +1,93 @@
+% Shared chapter, exercise, hint, solution, and attribution styles.
+
+% ---------------------------------------------------------------- chapters
+\newcommand{\WorkbookChapter}[2]{%
+  \chapter{#2}\label{ch:#1}%
+  \ifnum\value{chapter}=#1\relax\else
+    \PackageError{workbook}{Chapter counter \arabic{chapter} does not match manuscript chapter #1}{}\fi}
+
+% ---------------------------------------------------------------- exercise header
+% #1 number  #2 title  #3 ID  #4 type  #5 tier  #6 first|next
+\newcommand{\ExerciseHeader}[6]{%
+  \ifthenelse{\equal{#6}{first}}{\par\bigskip}{\clearpage}%
+  \phantomsection\label{ex:#3}%
+  \addcontentsline{toc}{section}{\protect\numberline{#1}#2}%
+  \needspace{8\baselineskip}%
+  {\color{rulegray}\hrule height 0.6pt}\vspace{5pt}%
+  {\small\scshape\color{black!75}Exercise #1\enspace{\upshape\textperiodcentered}\enspace #4\enspace{\upshape\textperiodcentered}\enspace
+   #5\enspace{\upshape\textperiodcentered}\enspace #3\par}\vspace{1pt}%
+  {\Large\bfseries\color{accent} Exercise #1\quad #2\par}\vspace{5pt}%
+  {\color{rulegray}\hrule height 0.4pt}\vspace{2pt}\nopagebreak}
+
+\newenvironment{exmeta}{\par\small}{\par}
+
+% ---------------------------------------------------------------- question
+\newcommand{\ProblemHeading}{%
+  \par\needspace{4\baselineskip}\medskip
+  {\normalsize\bfseries Problem setup\par}\nopagebreak}
+
+% #1 letter  #2 title  #3 minutes
+\newcommand{\PartHeading}[3]{%
+  \par\needspace{7\baselineskip}\medskip
+  \noindent{\bfseries(#1)\enspace #2}\hfill{\small\itshape about #3 min}\par\nopagebreak[4]}
+
+\newtcolorbox{hint}{enhanced,
+  colback=hintback, colframe=hintback, boxrule=0pt, arc=0pt, outer arc=0pt,
+  borderline west={1.3pt}{0pt}{hintrule},
+  left=7pt, right=6pt, top=3pt, bottom=3pt, boxsep=0pt,
+  % Keep the end of the question on the same page as its hint.
+  before={\par\nopagebreak[4]\vskip 2pt\noindent}, after skip=8pt,
+  fontupper=\small, parbox=false,
+  before upper={\setlength{\parskip}{2pt}}}
+% #1 level (empty for a single hint)  #2 text
+\newcommand{\hintitem}[2]{%
+  \par\noindent{\bfseries\ifthenelse{\equal{#1}{}}{Hint}{Hint #1}}\enspace #2\par}
+
+% ---------------------------------------------------------------- solutions
+% #1 number  #2 ID
+\newcommand{\SolutionsHeading}[2]{%
+  \clearpage
+  \pdfbookmark[2]{Solutions to Exercise #1}{solbm:#2}%
+  \phantomsection\label{sol:#2}%
+  {\color{rulegray}\hrule height 0.6pt}\vspace{5pt}%
+  {\Large\bfseries\color{accent} Solutions to Exercise #1\par}\vspace{2pt}%
+  {\small\itshape\color{black!70} Attempt every part of \hyperref[ex:#2]{Exercise #1} before reading further.\par}\vspace{3pt}%
+  {\color{rulegray}\hrule height 0.4pt}\vspace{2pt}\nopagebreak}
+
+\newcommand{\SolutionPart}[1]{%
+  \par\needspace{4\baselineskip}\medskip
+  \noindent{\bfseries Solution (#1)}\par\nopagebreak}
+
+% ---------------------------------------------------------------- reflection
+\newcommand{\ReflectionHeading}[1]{%
+  \par\needspace{8\baselineskip}\bigskip
+  \phantomsection\label{refl:#1}%
+  {\color{rulegray}\hrule height 0.4pt}\vspace{5pt}%
+  {\large\bfseries\color{accent} Mathematical Insights and Research Reflection\par}\nopagebreak\vspace{2pt}}
+\newcommand{\ReflectionSub}[1]{%
+  \par\needspace{4\baselineskip}\smallskip
+  \noindent{\scshape\color{black!85} #1}\par\nopagebreak}
+% #1 title (may be empty)  #2 ID
+\newcommand{\ExtensionHeading}[2]{%
+  \par\needspace{4\baselineskip}\smallskip
+  \phantomsection\label{ext:#2}%
+  \noindent{\scshape\color{black!85} Optional research extension\ifthenelse{\equal{#1}{}}{}{ --- #1}}%
+  \enspace{\small\itshape(optional; not part of the time estimate)}\par\nopagebreak}
+
+% ---------------------------------------------------------------- attribution and chapter end
+\newcommand{\SourceHeading}{%
+  \par\needspace{4\baselineskip}\medskip
+  \noindent{\small\bfseries Source attribution}\par\nopagebreak}
+\newenvironment{sourcenote}{\par\small}{\par}
+\newcommand{\ChapterEndSection}[1]{%
+  \clearpage
+  \phantomsection
+  \addcontentsline{toc}{section}{#1}%
+  {\large\bfseries\color{accent} #1\par}\nopagebreak\vspace{4pt}}
+
+% ---------------------------------------------------------------- practice-edition extension list
+% #1 number  #2 ID  #3 title (may be empty)
+\newcommand{\ExtensionEntry}[3]{%
+  \par\needspace{6\baselineskip}\bigskip
+  \phantomsection\label{ext:#2}%
+  \noindent{\bfseries Exercise #1 (#2)\ifthenelse{\equal{#3}{}}{}{ --- #3}}\par\nopagebreak}

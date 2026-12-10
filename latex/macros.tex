@@ -1,0 +1,31 @@
+% macros.tex -- reusable mathematical notation.
+% The chapter files reproduce the verified Markdown mathematics verbatim (e.g. \operatorname{tr},
+% \mathbb R), so these commands are used by the hand-written front matter and are available for
+% future chapters. They never redefine a command used in the manuscript.
+
+\providecommand{\R}{\mathbb{R}}
+\providecommand{\Sym}{\mathbb{S}}
+\providecommand{\E}{\operatorname{\mathbb{E}}}
+\providecommand{\Prob}{\operatorname{\mathbb{P}}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\range}{range}
+\DeclareMathOperator{\nullsp}{null}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Diag}{Diag}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\relint}{relint}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiterX{\ip}[2]{\langle}{\rangle}{#1,#2}
+\providecommand{\grad}{\nabla}
+\providecommand{\hess}{\nabla^2}
+\providecommand{\psdge}{\succeq}
+\providecommand{\pdgt}{\succ}
+\providecommand{\Id}{I}
+\providecommand{\ones}{\mathbf 1}

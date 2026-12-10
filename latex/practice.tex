@@ -1,0 +1,10 @@
+% practice.tex -- PRACTICE EDITION: questions and hints only, from the same sources as main.tex.
+% Build:  latexmk -pdf practice.tex      (see ../README.md)
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\newif\ifpractice
+\practicetrue
+\input{preamble}
+\hypersetup{pdftitle={Convex Optimization: Mathematical Problem-Solving and Research Training for AI (Practice edition)},
+            pdfsubject={Convex optimization practice problems},
+            pdfkeywords={convex optimization, duality, exercises}}
+\input{body}

@@ -1,0 +1,636 @@
+
+\WorkbookChapter{5}{Linear programming, discrete relaxation and networks}
+
+Network conservation turns a physical model into linear equations. Dual node prices certify continuous optima; relaxation transfers some of those certificates to discrete decisions. The chapter ends with two research investigations: transport distances and exact convex relaxation of lossy flow.
+
+
+\textbf{Prerequisites} — F11 (weak and strong duality, KKT); elementary graph incidence matrices. F16 and F17 use F15. \textbf{Examination focus} — LP formulation, duality, Farkas alternatives, complementary slackness and Boolean relaxation. We use $\inf\varnothing=+\infty$ and distinguish a lower bound from a feasible upper bound.
+
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Exercise} & \textbf{Role} & \textbf{Level} & \textbf{Independent time} \\
+\midrule\endhead
+F15 & Tier A \textperiodcentered{} Comprehensive revision & 2 & 110 min \\
+F16 & Tier A \textperiodcentered{} Research & 4 & 120 min \\
+F17 & Tier B \textperiodcentered{} Extended research & 4 & 120 min \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+F15 and F16 take 230 minutes over two essential sessions. F17 is a separate extended session. Reading, reflection and optional work are extra.
+
+
+\ExerciseHeader{5.1}{Flow, binary decisions and relaxation bounds}{F15}{Comprehensive revision}{Tier A}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Comprehensive revision; synthesized and adapted. \textbf{Difficulty and time} — Level 2, 110 minutes. \textbf{Prerequisite} — F11. \textbf{Priority} — High. \textbf{Concepts tested} — Incidence equations, LP duality and attainment, Farkas, complementary slackness, Boolean and Lagrangian relaxation, rounding certificates.
+\end{exmeta}
+
+\ProblemHeading
+
+For a directed graph with $n$ nodes and $m$ arcs, let $B\in\mathbb R^{n\times m}$ have $+1$ at the tail and $-1$ at the head of each arc. Thus in $Bf=b$, $b_i>0$ is supply and $b_i<0$ is demand. Let $\mathbf1^Tb=0$, $0\le f\le u$, and let $c$ be the per-unit arc cost. Delete any one row of $B$ to obtain $\bar B$. Costs and bounds below are finite. For the numerical parts use two parallel arcs $s\to t$, supply $b=(1,-1)$, capacities $u=(2,2)$, and continuous costs $c=(1,2)$.
+
+
+For the switch variant, each arc has a binary activation $z_j$, flow satisfies $0\le f_j\le2z_j$, and activation costs one unit; there is no per-unit flow cost. Impose $z_1+z_2\le1$. Its relaxation permits $0\le z\le1$. Both variants use the same conservation equation.
+
+
+You may use this \textbf{Farkas alternative}: exactly one of (i) $Md\le0$ and $q^Td<0$, or (ii) $M^T\lambda=-q$ for some $\lambda\ge0$, holds. You may also use the elementary fact that a feasible LP with finite infimum attains it.
+
+
+\PartHeading{a}{Model and rank}{15}
+
+Write the general bounded min-cost flow LP, including dimensions. Show why one conservation equation is redundant and why $\bar Bf=\bar b$ is equivalent to $Bf=b$. Give the feasible flows and optimum for the numerical continuous network.
+
+
+\begin{hint}
+\hintitem{1}{What does conservation say about total supply and demand?}
+\hintitem{2}{Sum the node equations and use $\mathbf1^Tb=0$; then compare the two arc costs.}
+\end{hint}
+
+\PartHeading{b}{Dual prices}{20}
+
+Derive a dual using node potentials $\pi\in\mathbb R^n$ and upper-bound multipliers $\beta\ge0$. State its inequality constraints and complementary-slackness conditions, including the lower bounds. Exhibit matching primal and dual solutions for the numerical continuous network.
+
+
+\begin{hint}
+\hintitem{1}{Which variables are free when forming the Lagrangian?}
+\hintitem{2}{Give $Bf=b$ multiplier $-\pi$ and separate multipliers for $-f\le0$ and $f-u\le0$.}
+\end{hint}
+
+\PartHeading{c}{Why an LP certificate exists}{25}
+
+For a general LP $\min\{q^Tx:Mx\le h\}$ with a finite attained optimum $x^\star$, let $I$ be its active rows. Apply the supplied alternative to prove there are $\lambda_i\ge0$ on $I$ with $q+M_I^T\lambda_I=0$. Extend them by zero and prove strong duality and complementary slackness. Explain why this argument does not claim an optimum for an infeasible or unbounded-below primal.
+
+
+\begin{hint}
+\hintitem{1}{What would contradict optimality of the active set?}
+\hintitem{2}{If the multiplier does not exist, the alternative produces a direction that improves the objective while respecting active rows; inactive rows stay feasible for a sufficiently short step.}
+\end{hint}
+
+\PartHeading{d}{Switch relaxation}{15}
+
+Solve the switch LP relaxation and the binary problem. Explain why relaxation infeasibility implies binary infeasibility, and why an integral relaxed optimum proves exactness. Record a fractional optimum $z^r=(1/4,1/4)$ and its flow.
+
+
+\begin{hint}
+\hintitem{1}{What lower bound follows from total capacity?}
+\hintitem{2}{Sum $f_j\le2z_j$ and use $f_1+f_2=1$.}
+\end{hint}
+
+\PartHeading{e}{A second lower bound}{20}
+
+For the generic Boolean LP $\min\{d^Tz:Az\le h,\ z_i\in\{0,1\}\}$, write $z_i(1-z_i)=0$ with $z$ otherwise free. Dualize both $Az\le h$ and these quadratic equalities. Derive its finite dual and prove that maximizing it gives exactly the LP-relaxation value whenever that relaxation is feasible and finite. Apply the result to the switch model after projecting out the continuous flows to obtain linear inequalities in $z$ alone.
+
+
+\begin{hint}
+\hintitem{1}{What remains after fixing the inequality multipliers?}
+\hintitem{2}{For a fixed inequality multiplier, minimize each scalar quadratic, then maximize over its equality multiplier. Compare the result with minimizing a linear function over $[0,1]$.}
+\end{hint}
+
+\PartHeading{f}{Rounding and the gap}{15}
+
+Threshold both coordinates of $z^r$ at a common $t\in[0,1]$, setting $\hat z_j=1$ if $z^r_j\ge t$. Test feasibility for every threshold, including $t=1/4$. Find another relaxed optimum whose threshold rounding is feasible. Use that rounded point's cost $U$ and the relaxation value $L$ to certify an optimality gap, and explain why a rounded infeasible vector has no such certificate.
+
+
+\begin{hint}
+\hintitem{1}{Which binary patterns can equal coordinates round to?}
+\hintitem{2}{Thresholding equal fractional coordinates can produce only two binary patterns; inspect both against conservation and exclusivity.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{5.1}{F15}
+
+\SolutionPart{a}
+
+The LP is $\min_{f\in\mathbb R^m}c^Tf$ subject to $Bf=b$ and $0\le f\le u$. Every column of $B$ sums to zero, hence $\mathbf1^TBf=0$. Since $\mathbf1^Tb=0$, if $n-1$ equations hold, their missing residual is the negative sum of the other residuals and is zero. The reduced system has $n-1$ rows (though it need not have full row rank for a disconnected graph). In the two-node instance $f_1+f_2=1$ and $f\ge0$; the upper capacities do not bind. The objective is $f_1+2f_2=1+f_2$, so $f^\star=(1,0)$ and $p^\star=1$.
+
+
+\SolutionPart{b}
+
+With lower multipliers $\alpha\ge0$, the Lagrangian is $c^Tf-\pi^T(Bf-b)-\alpha^Tf+\beta^T(f-u)$. It has finite infimum over free $f$ exactly when $c-B^T\pi-\alpha+\beta=0$. Eliminating $\alpha$ gives
+
+
+\[
+\max_{\pi\in\mathbb R^n,\,\beta\ge0}\ \pi^Tb-\beta^Tu\quad\text{subject to}\quad c-B^T\pi+\beta\ge0.
+\]
+
+At optimal primal and dual points, $\alpha_jf_j=0$ and $\beta_j(f_j-u_j)=0$, where $\alpha=c-B^T\pi+\beta$. The difference $\pi_{\rm tail}-\pi_{\rm head}$ is the arc price. In the example, choose $\pi_s=1,\pi_t=0,\beta=(0,0)$, hence $\alpha=(0,1)$. The dual objective is $1$, matching $f=(1,0)$ and satisfying both complementarity conditions.
+
+
+\SolutionPart{c}
+
+If no nonnegative $\lambda_I$ solves $M_I^T\lambda_I=-q$, the alternative gives $d$ with $M_Id\le0$ and $q^Td<0$. At an active row, $M_i(x^\star+\epsilon d)\le h_i$ for $\epsilon\ge0$. Each inactive row has positive slack, so finitely many such rows remain feasible for some common sufficiently small $\epsilon>0$. This yields a feasible point of strictly smaller cost, a contradiction. Extend $\lambda_I$ by zero. The Lagrangian $q^Tx+\lambda^T(Mx-h)$ is constant in $x$ because $q+M^T\lambda=0$, and equals $-h^T\lambda$. Complementarity gives $-h^T\lambda=q^Tx^\star$, so weak duality is tight. The proof requires a finite attained primal optimum; an infeasible primal has no $x^\star$, while an unbounded-below primal has no finite optimum.
+
+
+\SolutionPart{d}
+
+Every feasible relaxation has $1=f_1+f_2\le2(z_1+z_2)$, so its cost is at least $L=1/2$. It is achieved by $f=(1/2,1/2)$, $z^r=(1/4,1/4)$; exclusivity holds. A binary feasible switch must have exactly one active arc, and can send its one unit there. Thus its optimal cost is $1$, a strict gap of $1/2$. In general the binary feasible set is contained in the relaxed set, so an infeasible relaxation rules out any binary feasible point. An integral optimal relaxed point is binary feasible and attains the lower bound, proving equality of values.
+
+
+\SolutionPart{e}
+
+Let $\mu\ge0$ multiply $Az-h$ and let unrestricted $\nu_i$ multiply $z_i^2-z_i$. Writing $a=d+A^T\mu$, the Lagrangian separates into $-h^T\mu+\sum_i[\nu_i z_i^2+(a_i-\nu_i)z_i]$. Its infimum is finite if $\nu_i>0$, or $\nu_i=0$ and $a_i=0$; negative $\nu_i$ gives $-\infty$. With the convention $0/0=0$, the dual is
+
+
+\[
+\sup_{\mu\ge0,\,\nu\ge0}\left\{-h^T\mu-\sum_i\frac{(a_i-\nu_i)^2}{4\nu_i}\right\}.
+\]
+
+For $\nu_i>0$, the identity
+
+
+\[
+-\frac{(a_i-\nu_i)^2}{4\nu_i}=\frac{a_i}{2}-\frac14\left(\frac{a_i^2}{\nu_i}+\nu_i\right)
+\le\frac{a_i-|a_i|}{2}
+\]
+
+follows from AM–GM. This shows why the maximizing choice below works. For each fixed $a_i$, the scalar supremum over $\nu_i\ge0$ equals $\min(0,a_i)$: for $a_i\ne0$, $\nu_i=|a_i|$ attains $[a_i-|a_i|]/2$, and the zero case follows by $\nu_i=0$ or a limit. Hence the dual becomes $\sup_{\mu\ge0}\{-h^T\mu+\sum_i\min(0,d_i+(A^T\mu)_i)\}$. This is precisely the Lagrange dual of $\min\{d^Tz:Az\le h,\ 0\le z\le1\}$, since $\inf_{0\le z_i\le1}a_i z_i=\min(0,a_i)$. Finite feasible LP strong duality from (c) equates their values. For the switch instance, project out the continuous flows first. Given $0\le z\le1$, flows with $f_1+f_2=1$ and $0\le f_j\le2z_j$ exist exactly when $2(z_1+z_2)\ge1$: summing capacities proves necessity, and the construction $f_1=\min\{1,2z_1\}$, $f_2=1-f_1$ proves sufficiency: if $2z_1<1$, the total-capacity inequality gives $f_2\le2z_2$; otherwise $f_2=0$. The projected Boolean model has inequalities $-2z_1-2z_2\le-1$ and $z_1+z_2\le1$. Its dual from the scalar calculation above is $\sup_{\mu_1,\mu_2\ge0}\{\mu_1-\mu_2+2\min(0,1-2\mu_1+\mu_2)\}$. At $(\mu_1,\mu_2)=(1/2,0)$ this is $1/2$. Weak duality and the relaxed point of value $1/2$ from (d) prove optimality. Projection justifies using the pure-Boolean result despite the continuous flow variables. This is equality of \emph{bounds}, not equality with the binary optimum.
+
+
+\SolutionPart{f}
+
+For $0\le t\le1/4$, thresholding gives $(1,1)$, which violates $z_1+z_2\le1$. For $1/4<t\le1$, it gives $(0,0)$, for which conservation and $f_j\le2z_j$ are incompatible. Another relaxed optimum is $z=(1/2,0)$ with $f=(1,0)$ and cost $1/2$. At any $0<t\le1/2$, its threshold is $(1,0)$, which admits flow $(1,0)$ and has cost $U=1$. Thus $L=1/2\le p^\star_{\rm binary}\le U=1$, and the rounded candidate is at most $U-L=1/2$ above the binary optimum (indeed it is optimal). Feasibility is necessary for $U$ to be an upper bound; a rounded but infeasible point supplies only a number, not a candidate solution.
+
+
+\ReflectionHeading{F15}
+
+\ReflectionSub{Central insight}
+
+A continuous dual certificate remains a valid lower bound when a discrete feasible set is nested inside the continuous one.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Use nested feasible sets to pair lower and upper certificates.
+  \item \textbf{Recognition signals:} A continuous relaxation is used to evaluate a discrete labeling or activation problem.
+  \item \textbf{Action:} Derive the LP dual, verify its signs, project out continuous variables before using a Boolean theorem, and check rounded feasibility.
+  \item \textbf{Mechanism:} Every dual feasible value bounds the relaxation below and hence the binary minimum below; only a feasible binary candidate bounds the minimum above.
+  \item \textbf{Assumptions:} An attained finite LP optimum for the active-set Farkas proof; correct projection and all original constraints in rounding.
+  \item \textbf{Transfer:} Network activation, graphical-model MAP relaxations and discrete optimization gap audits.
+  \item \textbf{Failure modes:} Fractional output need not imply a strict value gap; common-threshold rounding can fail at every threshold; removing one incidence row does not establish full row rank on a disconnected graph.
+\end{itemize}
+
+\ReflectionSub{AI relevance (foundational)}
+
+Discrete MAP inference can be written as minimizing an energy $E(z)$ over labelings. Indicator vectors for labelings generate a marginal polytope $\mathcal M$; optimizing the energy over their convex hull is exact but may be hard to represent. A tractable local-consistency polytope $\mathcal L\supseteq\mathcal M$ instead gives an LP lower bound in this minimization convention. Parts (a)–(c) supply the corresponding formulation and dual-certificate logic; (d)–(e) show why a different derivation can give the same continuous bound without solving the discrete problem; (f) makes feasible rounding indispensable for an upper bound. This is the foundational connection to message-passing/LP approaches to MAP, not an assertion that our two switches form a graphical model. \href{https://willsky.lids.mit.edu/publ_pdfs/179_pub_IEEE.pdf}{Wainwright, Jaakkola and Willsky (2005)}.
+
+
+An integral relaxed optimum proves tightness. A fractional optimum alone does not prove a strict gap: an integral optimum with equal value may coexist. F15(d) has a strict gap because both values are computed. Any heuristic labeling should likewise be checked against every discrete constraint before its energy is used as an upper bound. This distinction transfers to evaluating approximate structured-prediction solvers.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Relaxations can have a strict integrality gap; threshold rounding can fail every threshold. The proof here does not cover simplex, branch-and-bound, cuts or max-flow/min-cut.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Construct a linear program with both an integral and a fractional optimum. What evidence beyond solver fractionality is needed to prove a strict discrete gap?
+  \item Add a disconnected component with nonzero total demand. Which incidence redundancy argument survives, and which feasibility claim fails?
+  \item A relaxed solver's rounding has lower cost than its own lower-bound certificate. Which feasibility or sign checks would you perform first?
+\end{enumerate}
+
+\ExtensionHeading{}{F15}
+
+Keep the same unit demand and exclusivity constraint, but use positive capacities $c_1,c_2$ and positive activation costs $w_1,w_2$. Assume $\max(c_1,c_2)\ge1$ so a binary solution is feasible. Characterize when an integral relaxed optimum exists, and when every relaxed optimum is integral. Include tied cost-per-capacity ratios.
+
+
+\begin{hint}
+\hintitem{}{Project out the flows to get $c_1z_1+c_2z_2\ge1$, $z\ge0$, $z_1+z_2\le1$. Compare costs at all vertices of this polygon, and distinguish a unique cheapest integral vertex from an optimal edge containing fractional points.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{TEXTBOOK:} \path{cvxbook_solutions.pdf}, TB-4.12 PDF p. 88 (network flow), TB-4.15 p. 90 (Boolean LP relaxation), TB-5.13 pp. 151–152 (quadratic-equality Lagrangian bound), TB-5.23 pp. 160–161 (active-set LP strong duality). \textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-4.17 pp. 37–38 (threshold rounding and gap). \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 4 LP/relaxation and Ch. 5 duality/alternatives. \textbf{ORIGINAL modifications:} Two parallel arcs, finite capacities, activation/exclusivity data and the all-threshold failure are new; the textbook's generic conclusions are proved on these data. The source's numerical random 300-by-100 rounding experiment is replaced by a hand-solvable certificate.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{5.2}{Transporting two finite distributions}{F16}{Research investigation}{Tier A}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Tier A research; adapted and extended. \textbf{Difficulty and time} — Level 4, 120 minutes. \textbf{Prerequisites} — F11 and F15. \textbf{Priority} — High. \textbf{Concepts tested} — Transport LP, dual potentials, metric assumptions, a potential transformation, triangle inequality and assignment.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $p,q\in\mathbb R_+^n$ each sum to one. A matrix $S\ge0$ ships from source column $j$ to destination row $i$, so $S\mathbf1=q$ and $S^T\mathbf1=p$. Costs $C_{ij}$ are finite, symmetric, zero on the diagonal and strictly positive off it. Write $D_C(p,q)$ for the least cost $\sum_{ij}C_{ij}S_{ij}$. Assume $C$ satisfies the triangle inequality only where a part explicitly says so. For a separate assignment example, the source locations are $0,2$ and destination locations are $1,3$, each with mass $1/2$; use absolute distance cost. You may use the \textbf{Birkhoff lemma:} every doubly stochastic matrix is a convex combination of permutation matrices.
+
+
+\PartHeading{a}{Two prices}{25}
+
+Derive the transport dual using one unrestricted potential for source masses and one for destination masses. Prove the primal is feasible and attained, and justify equality of primal and dual optimal values without assuming strictly positive marginals.
+
+
+\begin{hint}
+\hintitem{1}{Can you exhibit one coupling without optimizing?}
+\hintitem{2}{The product coupling $S_{ij}=q_i p_j$ is feasible; apply finite LP duality from F15 after writing the nonnegativity constraints.}
+\end{hint}
+
+\PartHeading{b}{What is a distance?}{20}
+
+Prove nonnegativity, symmetry and definiteness. Give explicit symmetric costs on three nodes for which the triangle inequality for $D_C$ fails on point masses.
+
+
+\begin{hint}
+\hintitem{1}{What does a point mass force the coupling to do?}
+\hintitem{2}{Transport between two point masses has only one possible nonzero shipment.}
+\end{hint}
+
+\PartHeading{c}{A hidden single potential}{45}
+
+Now assume $C$ is a metric. Starting from \emph{any} feasible pair of dual potentials in (a), show that a dual solution described by a single vector has objective no smaller. Derive a formula for $D_C$ as a maximum over functions whose pairwise differences are bounded by $C$. Prove the transformation, including its behavior on zero-mass coordinates.
+
+
+\begin{hint}
+\hintitem{1}{Fix the destination potential. What is the best source potential?}
+\hintitem{2}{Hold the destination potential fixed and raise each source potential as far as all its pairwise constraints allow. Compare the resulting values at two source nodes using the triangle inequality.}
+\end{hint}
+
+\PartHeading{d}{Triangle and a computation}{20}
+
+Use (c) to prove the triangle inequality for $D_C$. On the three-node line with positions $0,1,2$, calculate $D_C((1,0,0),\allowbreak(0,0,1))$ using both a shipment and a dual function.
+
+
+\begin{hint}
+\hintitem{1}{What does the dual formula say for three distributions?}
+\hintitem{2}{Decompose $p-r=(p-q)+(q-r)$ inside the maximum.}
+\end{hint}
+
+\PartHeading{e}{Assignment rather than self-transport}{10}
+
+For the two separate point clouds in the setup, prove that an optimal uniform coupling may be chosen as a matching. Compute its cost and contrast it with transporting a uniform cloud to itself when the diagonal cost is zero.
+
+
+\begin{hint}
+\hintitem{1}{What is the feasible polytope after scaling the coupling?}
+\hintitem{2}{Multiplying a two-by-two coupling by two gives a doubly stochastic matrix; a linear objective attains its minimum at one permutation in a convex decomposition.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{5.2}{F16}
+
+\SolutionPart{a}
+
+Use source potential $a_j$ and destination potential $b_i$. Minimizing the Lagrangian over $S\ge0$ gives a finite infimum exactly if $a_j+b_i\le C_{ij}$ for all $i,j$. The dual is
+
+
+\[
+\max_{a,b\in\mathbb R^n}\ a^Tp+b^Tq\quad\text{subject to }a_j+b_i\le C_{ij}\quad(1\le i,j\le n).
+\]
+
+The product coupling proves feasibility, and all feasible $S$ have entries in $[0,1]$, so their set is compact and the finite linear cost attains its minimum. The zero pair is dual feasible. F15(c), applied to the finite LP with marginal equalities written as pairs of inequalities and nonnegativity included, gives a dual optimum with equal value; zero marginal entries do not require strict feasibility.
+
+
+\SolutionPart{b}
+
+Nonnegative entries and costs give $D_C\ge0$. Transposing a coupling swaps $p$ and $q$ without changing cost because $C$ is symmetric. The diagonal coupling $S_{ii}=p_i$ gives $D_C(p,p)=0$. Conversely, if an optimal coupling has zero cost, every positive entry lies on the diagonal, because all off-diagonal costs are positive; its two marginals coincide. For a failure, set $C_{12}=C_{21}=1$, $C_{23}=C_{32}=1$, $C_{13}=C_{31}=3$, and diagonal costs zero. Then $D_C(e_1,e_3)=3>1+1=D_C(e_1,e_2)+D_C(e_2,e_3)$.
+
+
+\SolutionPart{c}
+
+The dual constraints suggest a systematic tightening: hold $b$ fixed and choose the greatest admissible source potential,
+
+
+\[
+h_j=\min_i(C_{ij}-b_i)\ge a_j,\qquad h_j\le C_{jj}-b_j=-b_j.
+\]
+
+All values are finite. To compare two source nodes, the metric triangle inequality gives $C_{ij}\le C_{ik}+C_{kj}$. Taking minima over $i$ yields $h_j\le h_k+C_{kj}$; symmetry then gives
+
+
+\[
+|h_j-h_k|\le C_{jk}.
+\]
+
+Hence $(h,-h)$ is dual feasible. Both components dominate the respective original potentials, so nonnegative masses imply
+
+
+\[
+h^Tp-h^Tq\ge a^Tp+b^Tq.
+\]
+
+Zero masses do not affect this inequality. Conversely any potential with the displayed difference bounds gives a dual-feasible pair. Therefore
+
+
+\[
+D_C(p,q)=\max_{|h_i-h_j|\le C_{ij}}h^T(p-q).
+\]
+
+Although constants can be added to $h$, the objective is invariant because $\mathbf1^T(p-q)=0$; fixing one coordinate makes the feasible potential set compact, so the maximum exists.
+
+
+\SolutionPart{d}
+
+For every feasible $h$, $h^T(p-r)=h^T(p-q)+h^T(q-r)\le D_C(p,q)+D_C(q,r)$. Maximizing over $h$ proves the triangle inequality. On the line, the only shipment from node 1 to node 3 costs $2$. The potential $h=(2,1,0)$ is 1-Lipschitz in ground distance and gives $h^T(e_1-e_3)=2$, so primal and dual agree.
+
+
+\SolutionPart{e}
+
+For two uniform clouds, a coupling $S$ has every row and column sum $1/2$. Thus $2S$ is doubly stochastic. By the supplied lemma it is a convex combination of permutation matrices; linear cost is at least the least permutation cost, and the corresponding half-permutation coupling is feasible. Here the cost matrix (destination rows $1,3$; source columns $0,2$) is $\begin{pmatrix}1&1\\3&1\end{pmatrix}$. The matching $0\mapsto1$, $2\mapsto3$ costs $(1+1)/2=1$, while the other costs $(3+1)/2=2$. For one cloud transported to itself, the identity coupling costs zero and is optimal by nonnegativity; it says nothing about a nontrivial matching between separate clouds.
+
+
+\ReflectionHeading{F16}
+
+\ReflectionSub{Central insight}
+
+Metric triangle inequalities allow two transport prices to be collapsed into one Lipschitz function; that function certifies distributional distance.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Tighten dual prices until a structural constraint emerges.
+  \item \textbf{Recognition signals:} A dual has pairwise bounds coupling two potential vectors and a metric ground cost.
+  \item \textbf{Action:} Hold one potential fixed, replace the other by its greatest admissible value, and use the metric inequalities to relate the resulting coordinates.
+  \item \textbf{Mechanism:} The finite cost transform raises source prices and allows a dominating opposite destination price; nonnegative masses preserve the objective comparison.
+  \item \textbf{Assumptions:} Finite metric costs, zero diagonal, nonnegative equal total masses, and an explicit change of setup for cross-cloud assignment.
+  \item \textbf{Transfer:} Finite Wasserstein critics, WGAN modeling and entropy-smoothed transport potentials.
+  \item \textbf{Failure modes:} Nonmetric costs can break single-potential duality; a neural critic must actually be Lipschitz to retain the lower-bound interpretation; entropic transport changes the objective and can blur matchings.
+\end{itemize}
+
+\ReflectionSub{AI relevance (foundational)}
+
+Generative learning compares a data distribution with a model distribution. When their supports differ, a comparison that uses the cost of moving mass can provide a geometric signal. F16 sets up the finite empirical version: $p$ and $q$ are masses, $C$ measures ground displacement, and $S$ is a coupling. Part (a) supplies an exact primal–dual pair, including zero masses. Part (b) shows that the ground triangle inequality is a real modeling assumption. Part (c) then derives a single potential whose pairwise differences are bounded by distance. Part (d) proves the resulting distributional triangle inequality; (e) demonstrates how linear optimization can choose a sparse matching between uniform clouds.
+
+
+The formula from (c) is finite Kantorovich–Rubinstein duality for the Wasserstein-1 distance. It is the mathematical prototype of a Wasserstein GAN critic:
+
+
+\[
+\min_\phi\ \sup_{\operatorname{Lip}(f)\le1}
+\left(\mathbb E_{X\sim\mathbb P}f(X)-\mathbb E_{Z\sim\mathbb P_Z}f(G_\phi(Z))\right).
+\]
+
+Here the model distribution is the pushforward of latent noise by $G_\phi$. On empirical finite supports, the expectations reduce to the potential score proved in (c). The continuous-measure duality needs further measure and moment hypotheses; it is not established by a finite LP proof. WGAN uses this perspective to train a restricted neural critic. \href{https://proceedings.mlr.press/v70/arjovsky17a.html}{Arjovsky, Chintala and Bottou (2017)}.
+
+
+The lower-bound interpretation requires the restricted class to be contained in the 1-Lipschitz class. If each linear layer has an exactly certified operator norm bound—the idealization behind spectral normalization (Miyato et al., 2018)—and each intervening activation is 1-Lipschitz, composition bounds the product of layer constants. Approximate spectral estimates need an error bound. Ordinary weight clipping supplies some architecture-dependent Lipschitz bound, not automatically the number one. WGAN-GP instead penalizes $(\|\nabla f(\hat x)\|_2-1)^2$ on sampled interpolants. A soft sampled penalty does not establish a global Lipschitz constraint, so its raw critic difference can exceed the true Wasserstein value. \href{https://arxiv.org/abs/1704.00028}{Gulrajani et al. (2017)}.
+
+
+Finite transport also faces a computational obstacle: storing a dense $n\times n$ cost and coupling requires $O(n^2)$ entries, and solving the unregularized transport LP directly (for instance via network simplex) typically scales much more steeply, around $O(n^3\log n)$ in standard worst-case bounds. Entropic regularization replaces exact sparse LP optimization by a strictly convex problem
+
+
+\[
+\min_{S\mathbf1=q,\,S^T\mathbf1=p,\,S\ge0}
+\langle C,S\rangle+\varepsilon\sum_{ij}S_{ij}(\log S_{ij}-1).
+\]
+
+For positive marginal supports, stationarity gives $S_{ij}=u_i e^{-C_{ij}/\varepsilon}v_j$. Alternating row and column scaling seeks the required marginals, using dense matrix-vector products costing $O(n^2)$ per sweep. This is Sinkhorn's computational mechanism; the number of sweeps depends on additive accuracy, costs and regularization (with $\tilde O(n^2/\delta^2)$-type additive approximation analyses in Altschuler, Weed and Rigollet, 2017; Peyré and Cuturi, 2019), so per-sweep cost is not a universal complexity theorem. Zero-mass rows or columns must be removed or treated explicitly. \href{https://papers.neurips.cc/paper_files/paper/2013/hash/af21d0c97db2e27e13572cbf59eb343d-Abstract.html}{Cuturi (2013)}.
+
+
+The link back to the discovery is precise. In additive potentials, the source scaling takes the form
+
+
+\[
+a_j=\varepsilon\log p_j-\varepsilon\log\sum_i
+\exp((b_i-C_{ij})/\varepsilon).
+\]
+
+The second term is a soft minimum of the upper bounds used in (c), tending to their minimum as $\varepsilon\downarrow0$. Small regularization approaches the original cost model but can cause underflow; log-domain updates use log-sum-exp. Positive entropy produces dense couplings rather than the matching of (e), and the regularized objective generally has nonzero self-cost. As a research test, compare exact matching, regularized objective and unregularized cost evaluated at the regularized coupling. Record marginal errors separately; these are three different quantities, not interchangeable “transport distances.”
+
+
+\ReflectionSub{Limitations and failure modes}
+
+If ground costs lack the triangle inequality, the resulting quantity can fail to be a metric and the single-potential proof fails. The problem treats finite unregularized transport; computational and statistical behavior for large supports is not covered.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Take a critic $f(x)=2x$ on two point masses separated by one unit. Compare its score difference with the transport cost. What does this show about interpreting a softly penalized critic as a certificate?
+  \item Derive the log-domain source update from the marginal constraint. Which term tends to the c-transform, and how must zero source mass be handled?
+  \item For identical finite clouds, compare the exact OT cost with the entropy-regularized objective and the cost-only term at its optimizer. Which is forced to be zero?
+\end{enumerate}
+
+\ExtensionHeading{}{F16}
+
+If $C$ is symmetric with positive off-diagonal entries but is not necessarily metric, replace it by shortest-path distances on the complete weighted graph. Compare the resulting transport cost with the original and characterize when they agree for every pair of marginals.
+
+
+\begin{hint}
+\hintitem{}{Every direct edge is a candidate path, so compare costs entrywise first. To test equality for all marginals, use two point masses; then ask when each direct edge is already a shortest path.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-21.1, printed/PDF p. 292, original earth mover LP and two-potential dual. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 4 LP and Ch. 5 duality. \textbf{ORIGINAL modifications:} Finite costs are required; the three-node counterexample, metric-potential transformation and proof, line computation, and two-cloud assignment example extend the source. The Birkhoff lemma is supplied rather than assigned for proof. Source orientation $S\mathbf1=q$, $S^T\mathbf1=p$ is preserved.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{5.3}{Relaxing losses on a network}{F17}{Extended research}{Tier B}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Tier B extended research; adapted and extended. \textbf{Difficulty and time} — Level 4, 120 minutes. \textbf{Prerequisites} — F11 and F15. \textbf{Priority} — Extended. \textbf{Concepts tested} — Convex inequality relaxation, monotone value functions and domains, exactness versus every-optimum exactness, counterexamples and marginal prices.
+\end{exmeta}
+
+\ProblemHeading
+
+Each directed edge $j$ takes input $u_j\ge0$ at its tail and delivers output $v_j\ge0$ at its head. The physical law is $u_j=\phi_j(v_j)$, where $\phi_j$ is closed, convex and nondecreasing on $\mathbb R_+$, $\phi_j(0)=0$, and $\phi_j(v)\ge v$ wherever finite. Infinite values prohibit an output. Let $A_{\rm in}$ and $A_{\rm out}$ be the head and tail incidence matrices, so node balance is $A_{\rm in}v+s=A_{\rm out}u$. External injection $s_i\in\mathbb R$ has proper convex cost $f_i(s_i)$. Assume its extended-valued version is nondecreasing: if $r\le t$ and $f_i(t)<\infty$, then $f_i(r)<\infty$ and $f_i(r)\le f_i(t)$. Assume a relaxed optimum exists. No separate lower bound is imposed on $s$.
+
+
+\PartHeading{a}{Identify the convex model}{20}
+
+Explain why the physical equality need not define a convex set. Form a convex relaxation with the same node balances and objective $\sum_i f_i(s_i)$, stating domains and the loss inequality explicitly.
+
+
+\begin{hint}
+\hintitem{1}{Is the graph of a strictly convex function convex?}
+\hintitem{2}{Compare the graph of a nonlinear convex function with its epigraph.}
+\end{hint}
+
+\PartHeading{b}{Recover a physical flow}{30}
+
+Starting from any finite-cost relaxed feasible point, construct a physical feasible point with no larger cost. Specify exactly which node injection changes when one edge has artificial slack. Prove that the physical and relaxed optimal values agree.
+
+
+\begin{hint}
+\hintitem{1}{Which balance equations contain a given input $u_j$?}
+\hintitem{2}{Keep delivered flow and every other edge unchanged; locate the tail balance that must be restored.}
+\end{hint}
+
+\PartHeading{c}{Two meanings of exactness}{20}
+
+Under the given weak monotonicity, is every relaxed optimum physical? Give a counterexample if not. State an additional strict monotonicity condition sufficient to make every relaxed optimum physical, and prove it.
+
+
+\begin{hint}
+\hintitem{1}{Does equality of optimal values force every optimizer to be physical?}
+\hintitem{2}{Separate preservation of the optimal \emph{value} from properties of each optimizer.}
+\end{hint}
+
+\PartHeading{d}{Stress-test the assumptions}{25}
+
+Build a two-node, one-edge example with $\phi(v)=v$, a head-node indicator cost $f_2=\iota_{\{-1\}}$ fixing withdrawal $s_2=-1$, and a nonmonotone source cost, for which relaxation has a strictly smaller value. Then show how imposing a lower bound on source injection can invalidate the repair even if the cost is nondecreasing.
+
+
+\begin{hint}
+\hintitem{1}{Which assumption prevents lowering an injection?}
+\hintitem{2}{In the first example, prefer an input larger than the delivered unit. In the second, make the physical input equal to one but require the source injection to exceed one.}
+\end{hint}
+
+\PartHeading{e}{Marginal network prices}{25}
+
+Suppose functions are differentiable at an optimum, $u_j>0$, $v_j>0$, the loss constraint is active, and there are no other active constraints on these coordinates. Derive the relation between marginal source costs at the tail and head of edge $j$ from KKT. Explain the extra terms at zero flow and what an inactive loss inequality implies under the same interior-coordinate assumptions.
+
+
+\begin{hint}
+\hintitem{1}{Which stationarity equations involve one edge?}
+\hintitem{2}{Put a multiplier on each balance equation and a nonnegative multiplier on $\phi_j(v_j)-u_j\le0$; differentiate with respect to $s,u,v$.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{5.3}{F17}
+
+\SolutionPart{a}
+
+The graph $\{(v,u):u=\phi(v)\}$ of a nonaffine convex function is generally nonconvex: for $\phi(v)=v+v^2$, the midpoint of $(0,0)$ and $(2,6)$ is $(1,3)$, while $\phi(1)=2$. Replace equality by $u_j\ge\phi_j(v_j)$, with $u,v\ge0$ and $A_{\rm in}v+s=A_{\rm out}u$. Minimize $\sum_i f_i(s_i)$ over these variables. Each edge inequality is an epigraph constraint, balances are affine, and the extended-valued node objective is convex. Since $\phi_j(v_j)\ge v_j$, the relaxation also gives $u_j\ge v_j$.
+
+
+\SolutionPart{b}
+
+For one slack edge $j$ with tail $k$, replace $u_j$ by $\phi_j(v_j)\le u_j$ and set $s_k'=s_k-[u_j-\phi_j(v_j)]$. All other variables remain fixed. The tail balance $s_k+\sum_{\rm in}v=\sum_{\rm out}u$ loses the same amount on each side; all other balances remain unchanged. Nonnegativity is preserved because $u_j'=\phi_j(v_j)\ge v_j\ge0$. The reduced injection is in the domain and costs no more by the stated extended monotonicity. Repeat for each edge (or do all changes simultaneously, summing reductions at shared tails). The result satisfies every physical equality and costs no more than the relaxed point. Physical points are contained in the relaxation, so $p_{\rm relaxed}\le p_{\rm physical}$; the repair applied to a relaxed optimum gives the reverse inequality and physical attainment.
+
+
+\SolutionPart{c}
+
+Not every relaxed optimum must be physical. With one edge $1\to2$, $\phi(v)=v$, $f_1=f_2=0$ on all real injections, take $v=1,u=2,s=(2,-1)$. It is relaxed feasible and optimal at zero cost but has slack. If, for each tail node $k$, $f_k(s-\delta)<f_k(s)$ for every $s\in\operatorname{dom}f_k$ and $\delta>0$, a slack edge's repair strictly decreases the objective, contradicting relaxed optimality. Thus every relaxed optimum is physical under that stronger assumption. Strictness is sufficient, not necessary.
+
+
+\SolutionPart{d}
+
+Take $v=1$ enforced by the prescribed affine constraint $s_2=-1$ and $u=s_1$ by the two balances. Set $f_1(s_1)=(s_1-2)^2$ for $s_1\ge0$ (and $+\infty$ otherwise), and $f_2=\iota_{\{-1\}}$. The physical law $u=v=1$ yields value $1$; the relaxed choice $u=2,v=1,s=(2,-1)$ yields value $0$. The source quadratic is convex but not nondecreasing on its domain. For a domain failure, instead set $f_1(s)=s$ on $s\ge2$ and $+\infty$ below, retain $f_2=\iota_{\{-1\}}$. This source cost is nondecreasing wherever finite but not as an extended-valued function. The head indicator $f_2=\iota_{\{-1\}}$ is also nonmonotone, but repair never changes a head-only injection; the value-exactness argument needs monotonicity only at tails of edges. The relaxed point with $u=s_1=2,v=1$ is feasible, but repair would require $s_1=1$ outside the domain and the physical problem is infeasible. An explicit lower injection bound has the same effect. Thus extended-domain monotonicity, not merely monotonicity where finite, is essential.
+
+
+\SolutionPart{e}
+
+Let $\pi_i$ multiply the balance residual $(A_{\rm in}v+s-A_{\rm out}u)_i$ and $\eta_j\ge0$ multiply $\phi_j(v_j)-u_j$. For an interior active edge from tail $k$ to head $\ell$, stationarity gives $f_k'(s_k)+\pi_k=0$, $f_\ell'(s_\ell)+\pi_\ell=0$, $-\pi_k-\eta_j=0$, and $\pi_\ell+\eta_j\phi_j'(v_j)=0$. Hence $\eta_j=f_k'(s_k)\ge0$ and
+
+
+\[
+f_\ell'(s_\ell)=f_k'(s_k)\phi_j'(v_j).
+\]
+
+At zero flow, multipliers for $u_j\ge0$ or $v_j\ge0$ enter stationarity; at inactive loss inequality $\eta_j=0$ by complementarity. Under the same interior-coordinate assumptions, an inactive loss constraint has $\eta_j=0$, hence both endpoint marginal costs are zero and the displayed equality still holds, degenerately as $0=0$. Zero-flow bounds can instead add nonzero normal terms, so the simple equality need not hold there. The relation also requires a suitable constraint qualification for KKT multipliers to exist; it is a local price condition, not an independent proof of global exactness.
+
+
+\ReflectionHeading{F17}
+
+\ReflectionSub{Central insight}
+
+A convex epigraph relaxation can preserve the exact optimum even when its feasible set contains artificial losses, because a monotone node cost lets one repair slack without raising cost.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Prove exactness by repairing slack, rather than by inspecting solver output.
+  \item \textbf{Recognition signals:} A nonconvex equality is replaced by a convex epigraph inside affine conservation equations.
+  \item \textbf{Action:} Locate every occurrence of one slack variable; remove its slack, restore balance, and check every changed domain and objective term.
+  \item \textbf{Mechanism:} Extended-domain monotonicity lets the tail injection decrease without cost increase; strict decrease excludes slack at every optimum.
+  \item \textbf{Assumptions:} An attained relaxed optimum and feasible downward changes at every affected tail; additional coupling bounds must be checked separately.
+  \item \textbf{Transfer:} Lossy resource routing and the proof strategy behind some exact conic relaxations in power systems.
+  \item \textbf{Failure modes:} Injection lower bounds, nonmonotone costs or extra coupling constraints may block repair; weak exactness allows artificial-loss optima; KKT prices need regularity and the correct active bounds.
+\end{itemize}
+
+\ReflectionSub{AI relevance (adjacent field)}
+
+Energy-aware operation of computing infrastructure may require routing power through networks with losses. Before applying a convex optimizer, one needs to know whether a relaxed flow describes a physically realizable operating point. This is an adjacent systems application of optimization, rather than a theorem about training neural-network parameters.
+
+
+The mathematical obstacle is the equality graph $u_j=\phi_j(v_j)$: convex loss does not make its graph convex. Part (a) replaces the graph by an epigraph. Part (b) does the substantive work: lowering an artificial input by $\Delta_j=u_j-\phi_j(v_j)$ and lowering its tail injection by the same amount preserves balances. The proof checks nonnegativity and the \emph{extended} cost domain, not just the algebraic equations. Part (c) distinguishes equal optimal values from physicality of every relaxed optimizer. Part (d) shows how a source that prefers extra injection, or a lower injection bound, defeats the construction. Part (e) connects the geometry to local marginal prices under KKT regularity.
+
+
+A related research method is the DistFlow branch-flow conic relaxation of optimal power flow (Farivar and Low, 2013; cf. the semidefinite relaxation of Lavaei and Low, 2012). To avoid confusing our delivered-flow variable $v$ with voltage, write $V_i$ for squared bus voltage, $L_{ij}$ for squared line current, and $P_{ij},Q_{ij}$ for real and reactive power. One physical equality is
+
+
+\[
+V_iL_{ij}=P_{ij}^2+Q_{ij}^2.
+\]
+
+For nonnegative $V_i,L_{ij}$ its convex relaxation is the rotated cone
+
+
+\[
+\|(2P_{ij},2Q_{ij},V_i-L_{ij})\|_2\le V_i+L_{ij}.
+\]
+
+Squaring and cancelling yields $P_{ij}^2+Q_{ij}^2\le V_iL_{ij}$; the cone also enforces the required signs. As in the exercise, slack admits apparent extra dissipation. The analogy reflects a transferable principle—epigraph/inequality relaxation exactness proved via feasible slack-removing perturbations under objective monotonicity—but real branch-flow balances and voltage relations are coupled, so F17's one-tail repair cannot simply be copied. Exactness theorems for radial networks require their own sufficient conditions, sometimes a restricted feasible region, not just increasing costs. \href{https://arxiv.org/abs/1311.7170}{Gan, Li, Topcu and Low (2015)}.
+
+
+The advantage of an exact conic relaxation is access to global bounds and a recoverable physical optimum. With weak monotonicity a solver may return another optimum containing slack, as (c) proves; explicit postprocessing can be essential. There is no need to assume the solver always selects the analytic center of the optimal face to explain this. In full AC models, voltage limits, fixed injections and cycle-angle consistency can block a proposed repair or recovery. Radial topology removes some cycle issues but is not a blanket exactness guarantee.
+
+
+For a positive interior flow, the derived law $f_\ell'(s_\ell)=f_k'(s_k)\phi_j'(v_j)$ is a loss-adjusted marginal-price relation. Its multiplier is not automatically the same object as every electricity-market price in a full OPF formulation. Inactive loss constraints with the same interior assumptions give zero endpoint marginal prices, while zero-flow bounds add normal terms. This illustrates why active-set assumptions belong beside a price interpretation.
+
+
+Extend the toy network by upper and lower capacities as below, and then try a coupled two-edge budget. For each proposed relaxation, record exactly which changed inequality survives repair. The transferable research method is a constructive proof audit; a small relaxed residual alone cannot certify physical feasibility.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+A cost that rewards extra injection or a lower injection bound can break exactness. Weak monotonicity guarantees an exact optimizer exists but does not force every relaxed optimizer to be physical. Marginal price identities require differentiability and KKT regularity.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item A solver returns the weakly monotone example in (c) with slack. Construct the physical point it should return after repair and explain why the cost certificate survives.
+  \item Compare upper input capacities, lower input capacities, and a shared lower bound on total injection. Which inequalities move in the favorable direction under repair?
+  \item In the branch-flow cone, why is reducing current slack more complicated than changing one $u_j$ variable in this exercise? Identify additional equations that would need checking before asserting exactness.
+\end{enumerate}
+
+\ExtensionHeading{}{F17}
+
+Add an upper capacity on every $u_j$ and determine whether the repair still works. Then add a lower capacity and construct a two-node counterexample, allowing a prescribed head withdrawal encoded by an indicator cost as in (d).
+
+
+\begin{hint}
+\hintitem{}{Repair decreases $u_j$ and leaves delivered $v_j$ fixed, so compare the direction of each capacity inequality. For a lower-capacity counterexample, use $\phi(v)=v$, prescribed delivery one, and required input at least two.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-19.8, printed/PDF p. 268, original lossy-network model and monotone node-cost assumption. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 4 convex epigraphs and Ch. 5 KKT/duality. \textbf{ORIGINAL modifications:} The explicit slack-repair theorem, strict-versus-weak exactness distinction, two-node counterexamples and marginal-price derivation are constructed here. The source's extended-valued domain condition is stated explicitly and retained.
+\end{sourcenote}
+
+\end{fullonly}
+
+\begin{fullonly}
+
+\ChapterEndSection{Chapter coverage and workload}
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Essential concept} & \textbf{Importance and lecture locator} & \textbf{Source seed} & \textbf{Actively tested} \\
+\midrule\endhead
+Network LP and redundant balance & Essential; slides Ch. 4 LP, Ch. 10 network examples & TB-4.12 & F15(a), F17(a) \\
+LP dual, node prices, complementarity & Essential; slides Ch. 5 duality/KKT & TB-5.13, TB-5.23 & F15(b,c), F16(a), F17(e) \\
+Farkas and finite LP strong duality & Essential; slides 5.31–5.38 & TB-5.23 & F15(c), F16(a) \\
+Boolean/LP relaxation and integrality & Important; slides Ch. 4 & TB-4.15, TB-5.13 & F15(d,e,f), F16(e) \\
+Feasible upper and dual lower bounds & Essential; slides Ch. 5 & ADD-4.17 & F15(f), F16(d) \\
+Transport LP and metric structure & Research; slides Ch. 4–5 & ADD-21.1 & F16(a–e) \\
+Exact inequality relaxation & Research; slides Ch. 4–5 & ADD-19.8 & F17(a–e) \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+The six linked revision parts take 110 minutes; F16's five parts take 120 and F17's five take 120. F16's potential collapse and F17's repair remain genuine discoveries after the first hints. Full simplex mechanics, general integer-programming algorithms and general optimal-transport algorithms are outside this chapter. \textbf{Optional supplement:} On nodes $s,a,b,t$, use directed arcs $s\to a,s\to b,a\to t,a\to b,b\to t$ with capacities $2,1,1,1,2$, respectively. Find a maximum $s$–$t$ flow and a cut of matching capacity. This is outside the required exercises.
+
+
+\textbf{Supplement hint:} First bound the value by the total capacity leaving $s$, then try to route that amount while respecting the intermediate balances.
+
+
+\end{fullonly}

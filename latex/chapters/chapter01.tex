@@ -1,0 +1,555 @@
+
+\WorkbookChapter{1}{Sets, cones and separation}
+
+This chapter develops the geometry behind feasible sets and infeasibility certificates. You will describe a set in its affine hull, recognize convex constraints under changes of representation, work with cone orders, and build a separating hyperplane from a projection. The research exercise studies what can be inferred when the only information available about a set comes from optimizing linear objectives over it.
+
+
+\textbf{Prerequisites} — Finite-dimensional linear algebra, the Euclidean norm, Cauchy–Schwarz, and the spectral theorem for real symmetric matrices. A one-sided derivative along a segment is used in F01. No prior study of Lagrange duality is required.
+
+
+\textbf{Examination focus} — Giving an explicit set description, distinguishing ambient from relative interior, deriving dual cones, and checking the hypotheses of projection and separation arguments.
+
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Exercise} & \textbf{Type} & \textbf{Level} & \textbf{Independent solving time} \\
+\midrule\endhead
+F01 & Comprehensive revision & 2 — Standard & 100 min \\
+F02 & Research & 4 — Challenging & 110 min \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+Times are approximate and exclude optional extensions and solution review. Both exercises are Tier A essentials. If you are behind, prioritize F01 before attempting F02.
+
+
+\ExerciseHeader{1.1}{Geometry of a feasible allocation set}{F01}{Comprehensive revision}{Tier A}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Comprehensive revision, synthesized from standard textbook exercises and lecture material. \textbf{Difficulty and time} — Level 2, about 100 minutes. \textbf{Prerequisites} — Chapter prerequisites. \textbf{Priority} — High, as the chapter-opening revision and preparation for F02.
+\end{exmeta}
+
+\textbf{Learning objectives} — Move among descriptions of a feasible allocation set. Translate an uncertainty bound into vector and matrix constraints. Compare cone order with weighted optimization. Certify infeasibility and identify when a strict separation argument fails. One capped mixture serves as a common setting for these standard tools.
+
+
+\ProblemHeading
+
+Three model components receive mixture weights $x=(x_1,x_2,x_3)^T$. The first component can receive at most half the total weight. Write $e_i$ for the $i$th coordinate vector and $\mathbf 1=(1,1,1)^T$. The feasible allocations are
+
+
+\[
+C=\{x\in\mathbb R^3:x_i\ge 0,\ \mathbf 1^Tx=1,\ x_1\le \tfrac12\}.
+\]
+
+For a set $S$, $\operatorname{aff}S$ consists of its affine combinations, $\operatorname{conv}S$ of its finite convex combinations, and $\operatorname{cone}S$ of its finite nonnegative linear combinations (including $0$). The relative interior $\operatorname{relint}S$ is the interior in $\operatorname{aff}S$. All vector inner products are Euclidean. On the real symmetric matrices $\mathbb S^m$, use $\langle Y,X\rangle=\operatorname{tr}(YX)$, and write $X\succeq 0$ if $v^TXv\ge 0$ for all $v\in\mathbb R^m$.
+
+
+\PartHeading{a}{The feasible weights}{15}
+
+Find the affine hull, its dimension, and the relative interior of $C$. Explain why the ambient interior is empty. Express $C$ as the convex hull of four points and describe $\operatorname{cone}C$ by explicit linear inequalities.
+
+
+\begin{hint}
+\hintitem{1}{Inspect the sections at the smallest and largest permitted values of $x_1$.}
+\hintitem{2}{Normalize any candidate nonzero conic combination by its total weight.}
+\end{hint}
+
+\PartHeading{b}{Two descriptions of an uncertainty bound}{15}
+
+Set $u(x)=(x_2-x_3,x_1)^T$. Show that $u(C)$ is convex. With $t\in\mathbb R$, consider
+
+
+\[
+\|u(x)\|_2\le t,
+\qquad
+M(x,t)=\begin{pmatrix}t+x_2-x_3 & x_1\\ x_1 & t-(x_2-x_3)\end{pmatrix}\succeq 0.
+\]
+
+Prove the two constraints are equivalent and that imposing this bound together with $x\in C$ gives a convex feasible set of pairs $(x,t)$. At $t=1$, decide whether additionally imposing $\operatorname{rank}M(x,1)=1$ preserves convexity. Finally, replace unit total weight by a scale $s>0$ by imposing $z/s\in C$. Express the resulting set of $(z,s)$ by affine equalities and inequalities, including one strict inequality, and check its convexity.
+
+
+\begin{hint}
+\hintitem{1}{Compare the eigenvalues of $M$ with the norm of $u(x)$.}
+\hintitem{2}{For the rank test, seek vertices where the matrix is diagonal and singular, then test their midpoint. Use the sign of $s$ when clearing denominators.}
+\end{hint}
+
+\PartHeading{c}{Dual cones}{20}
+
+Use $K^*=\{y:\langle y,x\rangle\ge 0\text{ for all }x\in K\}$, with the pairing appropriate to the ambient space. Compute $K^*$ for the nonnegative orthant $\mathbb R_+^m$, the second-order cone $\mathcal Q=\{(t,u)\in\mathbb R\times\mathbb R^2:t\ge\|u\|_2\}$, and $\mathbb S_+^2=\{X\in\mathbb S^2:X\succeq 0\}$. State the conditions for a cone to be proper and check them for $\mathcal Q$.
+
+
+\begin{hint}
+\hintitem{1}{For each cone, prove the proposed dual inclusion and then rule out a point outside it.}
+\hintitem{2}{Try a coordinate vector, a point on the boundary of $\mathcal Q$ with an opposing direction, and a matrix $vv^T$, respectively.}
+\end{hint}
+
+\PartHeading{d}{Two costs and one order}{15}
+
+The costs of a feasible allocation are $(u,v)=(x_2,x_3)$, and both costs are to be minimized. Define $z\preceq_K z'$ by $z'-z\in K$ and take $K=\mathbb R_+^2$. A cost pair is \emph{minimal} if no distinct feasible pair is $\preceq_K$ it. It is a \emph{minimum} if it is $\preceq_K$ every feasible pair. Describe the feasible cost pairs, determine the minimal pairs, and decide whether a minimum exists. Show that for positive $w_1,w_2$, every optimizer of $w_1u+w_2v$ is minimal, and determine which pairs are selected as the relative weights vary.
+
+
+\begin{hint}
+\hintitem{1}{Eliminate $x_1$ to get one lower and one upper bound on $u+v$.}
+\hintitem{2}{Restrict the weighted objective to the edge with the smallest total cost.}
+\end{hint}
+
+\PartHeading{e}{Project, support, separate}{20}
+
+A proposed allocation is $p=e_1$. Compute its Euclidean projection $q$ onto $C$ and justify existence and uniqueness. By considering a segment from $q$ to any $x\in C$, prove $(p-q)^T(x-q)\le 0$. Use the resulting normal to give a supporting hyperplane at $q$ and a parallel hyperplane strictly separating $p$ from $C$. Show that the midpoint level of the two normal scores is the equal-distance hyperplane of $p$ and $q$. Explain where closedness is used in the projection argument.
+
+
+\begin{hint}
+\hintitem{1}{At fixed $x_1$, symmetry and the fixed sum of $x_2,x_3$ simplify the distance minimization.}
+\hintitem{2}{Differentiate $\|q+\tau(x-q)-p\|_2^2$ at $\tau=0$ from the right.}
+\end{hint}
+
+\PartHeading{f}{A stress test for strict separation}{15}
+
+In $\mathbb R^2$, let $A=\{(r,s):r>0,\ s\ge 1/r\}$ and $B=\{(r,0):r\in\mathbb R\}$. Verify that the sets are disjoint, closed and convex. Give a weak separating line and prove there is no nonzero normal $a$ and threshold $b$ for which $a^Tx<b<a^Ty$ for all $x\in B$, $y\in A$. Also show that their Euclidean distance as sets is zero. Identify the missing compactness hypothesis in the sufficient strict separation theorem for two disjoint closed convex sets when one is compact.
+
+
+\begin{hint}
+\hintitem{1}{Find a closed description of $A$ using a product constraint and two sign constraints.}
+\hintitem{2}{A normal bounded above on the entire line $B$ must have zero first coordinate.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{1.1}{F01}
+
+\SolutionPart{a}
+
+The vector $(1/3,1/3,1/3)^T$ satisfies every inequality strictly. A sufficiently small ball about it within $H=\{x:\mathbf 1^Tx=1\}$ is therefore contained in $C$. This gives $\operatorname{aff}C=H$, of dimension $2$, and $C$ has empty interior in $\mathbb R^3$. In $H$, each inequality restricts a nonconstant affine function, so a point at equality can be perturbed within $H$ to violate that inequality. Hence
+
+
+\[
+\operatorname{relint}C=\{x:\mathbf 1^Tx=1,\ x_i>0\ (i=1,2,3),\ x_1<\tfrac12\}.
+\]
+
+Two independent active inequalities in the two-dimensional affine hull locate the vertices at the ends of the two extreme sections. The four generating points are $e_2,e_3,(e_1+e_2)/2,(e_1+e_3)/2$. They belong to $C$, which is convex as an intersection of halfspaces and a hyperplane. For the reverse inclusion, let $s=x_1$ and $\theta=x_2/(1-s)\in[0,1]$; the denominator is at least $1/2$. The point $(0,\theta,1-\theta)^T$ is on the $x_1=0$ edge and $(1/2,\theta/2,(1-\theta)/2)^T$ is on the $x_1=1/2$ edge. Each edge point is a convex combination of its two endpoints: $(0,\theta,1-\theta)=\theta e_2+(1-\theta)e_3$, with the analogous formula on the capped edge. Combining the first edge point with weight $1-2s$ and the second with weight $2s$ yields $x$.
+
+
+The homogeneous description is
+
+
+\[
+\operatorname{cone}C=\{z\in\mathbb R_+^3:2z_1\le\mathbf 1^Tz\}.
+\]
+
+Every conic combination satisfies those homogeneous inequalities. Conversely, a nonzero $z$ on the right has $\mathbf 1^Tz>0$ and $z/(\mathbf 1^Tz)\in C$. The zero vector also belongs to the cone.
+
+
+\SolutionPart{b}
+
+For $x,y\in C$ and $\lambda\in[0,1]$, $\lambda u(x)+(1-\lambda)u(y)=u(\lambda x+(1-\lambda)y)\in u(C)$. Write $u=(u_1,u_2)^T$. The characteristic polynomial of $M$ at a candidate eigenvalue $\eta$ is $(t-\eta)^2-u_1^2-u_2^2$. Thus the eigenvalues are $t\pm\|u\|_2$ and their simultaneous nonnegativity is equivalent to the norm bound. The norm bound gives the inverse image of $\mathcal Q$ under $(x,t)\mapsto(t,u(x))$. The triangle inequality proves convexity of $\mathcal Q$, so intersecting this inverse image with $C\times\mathbb R$ is convex.
+
+
+The spectral calculation is especially short in dimension two. In any dimension, the same norm constraint has the representation
+
+
+\[
+\begin{pmatrix}t&u^T\\u&tI_d\end{pmatrix}\succeq0
+\quad\Longleftrightarrow\quad t\ge\|u\|_2.
+\]
+
+For $t>0$, completing the square in the block quadratic form leaves the scalar Schur complement $t-\|u\|_2^2/t$. At $t=0$, each principal $2\times2$ minor forces $u_i=0$; at $t<0$ a diagonal entry is negative. This supplies the dimension-independent bridge used in F07(c).
+
+
+At $t=1$, the matrices for $e_2$ and $e_3$ are $\operatorname{diag}(2,0)$ and $\operatorname{diag}(0,2)$, respectively. They both have rank one. The feasible allocation at their midpoint has matrix $I_2$, of rank two. The rank restriction therefore breaks convexity.
+
+
+The perspective constraint is equivalent to $s>0$, $z\ge 0$, $\mathbf 1^Tz=s$, and $2z_1\le s$. Each constraint is affine, with one strict inequality, and their intersection is convex. This description uses the positivity of $s$ to preserve the inequality directions.
+
+
+\SolutionPart{c}
+
+\begin{itemize}
+  \item \textbf{Orthant.} Vectors in $\mathbb R_+^m$ have nonnegative pairing with each other. If $y_i<0$, its pairing with the $i$th coordinate vector is negative. Thus $(\mathbb R_+^m)^*=\mathbb R_+^m$.
+  \item \textbf{Second-order cone.} For $(s,v),\allowbreak(t,u)\in\mathcal Q$, Cauchy–Schwarz gives $st+v^Tu\ge st-\|v\|_2\|u\|_2\ge 0$. Conversely, if $v\ne 0$ and $s<\|v\|_2$, the test point $(1,-v/\|v\|_2)$ has negative pairing with $(s,v)$. If $v=0$ and $s<0$, $(1,0)$ suffices. Hence $\mathcal Q^*=\mathcal Q$.
+  \item \textbf{PSD cone.} For $Y,X\succeq 0$, write $X=\sum_i\lambda_i v_iv_i^T$ with $\lambda_i\ge 0$ by the spectral theorem. Then $\operatorname{tr}(YX)=\sum_i\lambda_i v_i^TYv_i\ge 0$. Conversely, testing $X=vv^T$ for all $v$ forces $v^TYv\ge 0$ for all $v$, so $Y\succeq 0$. This gives $(\mathbb S_+^2)^*=\mathbb S_+^2$ in the trace pairing.
+\end{itemize}
+
+A proper cone is convex, closed, solid (has nonempty ambient interior), and pointed (its intersection with its negative is $\{0\}$). The triangle inequality and nonnegative scaling show $\mathcal Q$ is a convex cone. Continuity of the norm gives closedness, and points sufficiently near $(1,0)$ satisfy the norm inequality strictly. If both $(t,u)$ and $(-t,-u)$ belong to $\mathcal Q$, then $t\ge\|u\|_2$ and $-t\ge\|u\|_2$, forcing $t=0$ and $u=0$.
+
+
+\SolutionPart{d}
+
+Substituting $x_1=1-u-v$ gives exactly $u,v\ge 0$ and $1/2\le u+v\le 1$. If $u+v>1/2$, multiplying both coordinates by $1/(2(u+v))$ yields a distinct feasible pair with neither coordinate larger. If $u+v=1/2$, decreasing either coordinate without increasing the other violates the lower bound. The minimal pairs are precisely the segment $u+v=1/2$ in the orthant. A minimum would have to be no larger than both $(0,1/2)$ and $(1/2,0)$ and hence would be $(0,0)$, which is infeasible.
+
+
+A feasible pair strictly improved in at least one coordinate and worsened in neither would have strictly smaller objective because both weights are positive. Thus any weighted optimizer is minimal. On the minimal segment the cost equals $w_2/2+(w_1-w_2)u$, where $0\le u\le 1/2$. For $w_1>w_2$ the unique optimizer is $(0,1/2)$, for $w_1<w_2$ it is $(1/2,0)$, and for $w_1=w_2$ the whole segment is optimal.
+
+
+With the boundary weight $w=(1,0)$, every $(0,v)$ with $1/2\le v\le1$ minimizes the weighted cost. The point $(0,1)$ is not minimal. Strict positivity of both weights is doing real work.
+
+
+\SolutionPart{e}
+
+The set $C$ is nonempty, closed and bounded, so the continuous squared distance attains a minimum. Strict convexity of the squared distance on the convex set $C$ gives uniqueness. At fixed $x_1=s\in[0,1/2]$, we have $x_2+x_3=1-s$. The identity $x_2^2+x_3^2=((x_2+x_3)^2+(x_2-x_3)^2)/2$ gives $x_2=x_3=(1-s)/2$ at the minimum. The remaining squared distance is $3(1-s)^2/2$, minimized at $s=1/2$. Thus $q=(1/2,1/4,1/4)^T$.
+
+
+For any $x\in C$, the segment $q+\tau(x-q)$ lies in $C$ for $0\le\tau\le 1$. The squared distance along it has a minimum at $\tau=0$, so its right derivative $2(q-p)^T(x-q)$ is nonnegative. With $a=p-q=(1/2,-1/4,-1/4)^T$ this gives $a^Tx\le a^Tq=1/8$, while $a^Tp=1/2$. The plane $a^Tx=1/8$ supports $C$ at $q$. The plane $a^Tx=5/16$ strictly separates it from $p$. Expanding squared distances,
+
+
+\[
+\|x-q\|_2^2=\|x-p\|_2^2
+\quad\Longleftrightarrow\quad
+ a^Tx=\frac{\|p\|_2^2-\|q\|_2^2}{2}
+      =\frac{a^Tp+a^Tq}{2}.
+\]
+
+Closedness alone suffices for distance attainment: intersect a sufficiently large closed ball about $p$ with $C$ and minimize on that compact nonempty set. Boundedness of $C$ is convenient here but unnecessary. Once a minimizer exists, the derivative argument uses the availability of feasible segments. For instance, in the open interval $(0,1)$, the distance to $0$ has infimum $0$ with no closest point.
+
+
+\SolutionPart{f}
+
+The set $A$ can also be written $\{(r,s):r\ge 0,\ s\ge 0,\ rs\ge 1\}$. This description is closed by continuity. The original description is the epigraph of $r\mapsto 1/r$ on $(0,\infty)$, which is convex since its second derivative is $2/r^3>0$. The set $B$ is a closed affine line. They are disjoint since every point in $A$ has $s>0$. The weak separating line is $s=0$.
+
+
+If $a^Tx<b$ for every $x\in B$, then $a_1=0$ and $0<b$. But for $k\to\infty$ the points $(k,1/k)$ belong to $A$ and have score $a_2/k\to 0$, contradicting $b<a^Ty$ for all $y\in A$. The distance of $(k,1/k)$ to $(k,0)\in B$ equals $1/k$, so the distance between the sets is zero. Both sets admit translation in the positive horizontal direction, a common recession ray. Both are unbounded and therefore neither is compact. The sufficient theorem with one compact set is inapplicable. By contrast, part (e) strictly separated a single point $\{p\}$ (which is compact) from $C$, an argument that remains valid even when the closed convex set is unbounded.
+
+
+\ReflectionHeading{F01}
+
+\ReflectionSub{Central insight}
+
+The same allocation model supports several geometric descriptions. Affine coordinates expose the feasible tradeoff, a norm bound gives an equivalent matrix inequality, and the nearest feasible point supplies a linear inequality certifying that a proposed allocation is infeasible.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Feasible geometry before optimization.
+  \item \textbf{Recognition signals:} Equalities constrain the ambient dimension; a proposed update violates a convex constraint.
+  \item \textbf{Action:} Find the affine hull, choose a suitable cone representation, and differentiate distance along feasible segments.
+  \item \textbf{Mechanism:} The projection derivative bounds every feasible score by the score of the closest point; a positive squared distance supplies the strict gap.
+  \item \textbf{Assumptions:} Nonempty closed convex set for a unique Euclidean projection; positive scalar when clearing a perspective denominator.
+  \item \textbf{Transfer:} Capped ensemble weights, conic compilation in F07, and Bregman projection in F06.
+  \item \textbf{Failure modes:} Rank constraints defeat convexity; nonattainment prevents a projection certificate; a zero scalarization weight can ignore a strict improvement.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+For fixed ensemble components, $x$ is a vector of prediction weights. Part (a) describes feasible mixtures, (b) permits a norm budget on fixed linear sensitivity scores, (c) supplies dual certificates, and (d) distinguishes competing costs from a single minimum. Part (e) gives a way to repair an infeasible weight update and a linear certificate of its violation; (f) explains why the existence argument cannot be copied to arbitrary pairs of unbounded sets. None of these steps proves predictive accuracy when the components are trained jointly.
+
+
+There is also a direct risk-modeling bridge to F02. For component losses $\ell=(\ell_1,\ell_2,\ell_3)$, maximizing $\ell^Tx$ over this particular $C$ gives
+
+
+\[
+\sigma_C(\ell)=\max\{\ell_2,\ell_3,(\ell_1+\ell_2)/2,(\ell_1+\ell_3)/2\},
+\]
+
+by the four vertices in (a). The cap prevents putting all adversarial mass on component 1, but permits it on either other component. A symmetric capped simplex $\{x\in\mathbb R_+^3:\mathbf 1^Tx=1,\ x_i\le1/2\text{ for all }i\}$ instead gives the average of the two largest losses—the discrete Conditional Value-at-Risk (CVaR / superquantile) objective averaging the worst two-thirds of losses in distributionally robust optimization (Rockafellar and Uryasev, 2000; Levy, Carmon, Duchi and Sidford, 2020) and capacity-capped Mixture-of-Experts routing. These are different robust objectives: designing the ambiguity set is a modeling decision with statistical consequences, not merely a representation change.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+A rank restriction changes the feasible set even when the underlying PSD constraint has an equivalent norm form. Relative interior can be nonempty in an affine slice with empty ambient interior. A closest-point certificate needs attainment. Two disjoint closed convex sets can approach each other at infinity. Positive objective weights guarantee minimality, and ties can leave an entire segment optimal.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Replace the cap by $x_1\le0$. Recompute the affine dimension and explain why merely making all the old inequalities strict cannot describe the new relative interior.
+  \item For weights $(1,0)$, construct both a minimal and a nonminimal optimizer. What extra condition on the chosen optimizer could restore a Pareto claim?
+  \item Replace Euclidean projection by an SPD metric. Which object is the separating normal: the displacement or its metric-weighted image? Justify your answer before attempting the extension.
+\end{enumerate}
+
+\ExtensionHeading{Changing the projection metric}{F01}
+
+For a symmetric positive definite matrix $W$, define $\|z\|_W^2=z^TWz$. Derive a separating normal from a minimizer of $\|x-p\|_W^2$ over $C$. Compute the projection for $W=\operatorname{diag}(1,1,4)$ and compare its supporting hyperplane with part (e). This is a finite-dimensional extension of the same certificate construction.
+
+
+\begin{hint}
+\hintitem{}{Differentiate the weighted squared distance along a feasible segment. At fixed $x_1$, eliminate $x_3$ using the total weight constraint.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+LECTURE & \path{bv_cvxslides.pdf}, Ch. 2, slides 2.2–2.10 (PDF pp. 22–30), 2.12–2.17 (pp. 32–37), 2.19–2.20 (pp. 39–40), and 2.22–2.23 (pp. 42–43) & Affine and convex sets, cone constraints, perspective, proper cones, generalized order and separation. The mixture data are newly constructed. \\
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-2.15, PDF p. 12 & The probability-simplex setting becomes a capped mixture. The requested hulls, perspective and cost tradeoff replace the moment and quantile checks. \\
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-2.31, PDF p. 23 & The dual-cone definition motivates explicit self-duality computations in part (c). \\
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-2.7, PDF p. 5 & The equal-distance halfspace is derived for the computed projection and rejected allocation, alongside a distinct supporting plane. \\
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-2.23, PDF p. 18 & The source requests a strict-separation counterexample. Part (f) supplies a variant of the manual's example, using the boundary line in place of the lower halfspace, and asks for a full assumption audit. \\
+ORIGINAL & Parts (a), (b), (d) and (e) numerical model, and optional extension & Capped mixture, equivalent uncertainty descriptions and rank counterexample, cost frontier, projection values and weighted geometry. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}
+
+\ExerciseHeader{1.2}{What linear probes reveal about a set}{F02}{Research investigation}{Tier A}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Research, adapted from the set-polar and dual-cone exercises with a new reconstruction investigation. \textbf{Difficulty and time} — Level 4, about 110 minutes. \textbf{Prerequisite} — F01, especially its projection inequality. \textbf{Priority} — Essential Tier A. Finish the revision before this investigation if study time is tight.
+\end{exmeta}
+
+\textbf{Learning objectives} — Derive rules for linear optimization over geometric sets. Determine which conclusions can be drawn from complete directional data and test the boundaries of those conclusions. The same framework applies to bounded sets and to cones with infinite probe values.
+
+
+\ProblemHeading
+
+For a nonempty set $C\subseteq\mathbb R^n$, suppose a probe in direction $a$ returns the support value
+
+
+\[
+\sigma_C(a)=\sup_{x\in C}a^Tx\in\mathbb R\cup\{+\infty\}.
+\]
+
+In this exercise, a cone is closed under multiplication by every scalar $\theta\ge0$, so a nonempty cone contains the origin. Here $\operatorname{cl}S$ denotes closure, and $\operatorname{conv}S$ denotes the set of finite convex combinations of elements of $S$. For sets $C,D$ in the same space, define $C+D=\{x+y:x\in C,\ y\in D\}$.
+
+
+\PartHeading{a}{Calibrate the probes}{25}
+
+Find $\sigma_C(a)$ for a Euclidean ball $C=\{c+y:\|y\|_2\le r\}$ with $r\ge 0$, and for a linear image of a ball $C=\{c+Bu:\|u\|_2\le 1\}$ with $B\in\mathbb R^{n\times m}$. Allow $B$ to be rank deficient. Give a maximizing point in each case, including a valid choice when the direction in the inner maximization is zero. Define the dual norm by $\|a\|_*=\sup_{\|x\|\le1}a^Tx$ and compute this support value for the unit $\ell_1$ and $\ell_\infty$ balls. For the second model evaluate the probe numerically in exact form when $c=(1,-1)^T$, $B=\operatorname{diag}(2,1)$, and $a=(1,2)^T$. Then determine the finite-value directions and support values for a nonempty convex cone $K$ and express that direction set using $K^*$ from F01.
+
+
+\begin{hint}
+\hintitem{1}{Move the affine map onto the probing vector in the inner product.}
+\hintitem{2}{On a ball use Cauchy–Schwarz and its equality case. On a cone, try scaling a single point.}
+\end{hint}
+
+\PartHeading{b}{Combine probe responses}{20}
+
+For arbitrary nonempty $C,D$, prove that $\sigma_C$ is convex and positively homogeneous for positive scalars, and give its value at $0$. Derive the subadditivity inequality for probing directions. Express $\sigma_{C+D}$ and $\sigma_{C\cup D}$ in terms of $\sigma_C$ and $\sigma_D$. Justify your rules when a supremum is infinite or finite but unattained.
+
+
+\begin{hint}
+\hintitem{1}{For subadditivity, compare the score of one point with two separate direction-wise suprema.}
+\hintitem{2}{For $C+D$, choose the two points independently and use approximating sequences where needed.}
+\end{hint}
+
+\PartHeading{c}{Invert the measurements}{30}
+
+Suppose every direction has been queried. Consider the consistency set
+
+
+\[
+R(C)=\{z\in\mathbb R^n:a^Tz\le\sigma_C(a)\text{ for every }a\in\mathbb R^n\}.
+\]
+
+Give an exact geometric description of $R(C)$ in terms of $C$, without using probe values in your final description. Prove a necessary and sufficient geometric condition for two nonempty sets to return identical probe values in every direction. Your argument must also apply to unbounded sets.
+
+
+\begin{hint}
+\hintitem{1}{Which operations on feasible points preserve a valid linear inequality?}
+\hintitem{2}{Try to rule out an extra point with the closest-point argument from F01(e), applied to a suitable comparison set.}
+\end{hint}
+
+\PartHeading{d}{Change the threshold}{25}
+
+Define the set polar and the nonpositive cone polar by
+
+
+\[
+C^\circ=\{a:a^Tx\le 1\text{ for all }x\in C\},
+\qquad
+K^{\ominus}=\{a:a^Tx\le 0\text{ for all }x\in K\}.
+\]
+
+Show that $C^\circ$ is closed and convex, and determine $(C^\circ)^\circ$ for general nonempty $C$, including when $C$ does not contain $0$. Explain when $(C^\circ)^\circ=C$. For a convex cone $K$, relate $K^\circ$, $K^{\ominus}$ and $K^*$, and derive a formula for $(K^*)^*$ without assuming $K$ is closed. You may use the reconstruction result from part (c) after attempting its proof.
+
+
+\begin{hint}
+\hintitem{1}{Compare the information in the thresholds $1$ and $0$.}
+\hintitem{2}{A strictly separating direction for an exterior point can be rescaled. Handle zero and positive finite support levels separately.}
+\end{hint}
+
+\PartHeading{e}{Two indistinguishable alternatives}{10}
+
+Find three distinct nonempty subsets of $\mathbb R^2$, one open and convex, one nonconvex, and one closed and convex, with identical probe values for every direction. Give a point whose membership cannot be inferred from those values. Explain why even allowing adaptive queries cannot solve membership for all three sets using just the support values.
+
+
+\begin{hint}
+\hintitem{1}{Use the equivalence criterion from (c). Which changes to a set leave all its linear suprema unchanged?}
+\hintitem{2}{Choose a simple closed convex body; compare deleting its boundary with retaining only its boundary. Verify the hulls rather than guessing the probe values.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{1.2}{F02}
+
+\SolutionPart{a}
+
+For the ball of radius $r$, Cauchy–Schwarz gives $\sigma_C(a)=a^Tc+r\|a\|_2$. For $a\ne 0$ a maximizing point is $c+ra/\|a\|_2$, and for $a=0$ the center is one choice. For the affine image, $a^T(c+Bu)=a^Tc+(B^Ta)^Tu$, so
+
+
+\[
+\sigma_C(a)=a^Tc+\|B^Ta\|_2.
+\]
+
+When $B^Ta\ne 0$, a maximizing point is $c+B(B^Ta)/\|B^Ta\|_2$. When $B^Ta=0$, $u=0$ gives $c$, and every point of $C$ has the same score. The calculation needs no inverse of $B$ or rank assumption. In the numerical case the linear contribution is $-1$ and $B^Ta=(2,2)^T$. The value is $-1+2\sqrt{2}$, attained at $(1+\sqrt{2},-1+1/\sqrt{2})^T$.
+
+
+For a general norm ball the support value is its dual norm by definition. For $\|x\|_1\le1$, $a^Tx\le\|a\|_\infty\|x\|_1$, with equality at a signed coordinate of largest $|a_i|$; hence its support is $\|a\|_\infty$. For $\|x\|_\infty\le1$, the coordinates maximize independently at $x_i=\operatorname{sign}(a_i)$, giving $\sum_i|a_i|=\|a\|_1$. Any choice $x_i\in[-1,1]$ maximizes when $a_i=0$ (for example, taking $\operatorname{sign}(0)=0$, or $\pm1$ to pick a corner of the cube). These formulas also cover $a=0$.
+
+
+Here a cone is closed under scaling by $\theta\ge0$, so a nonempty cone contains $0$. For $a\in-K^*$ the probe is $0$, since all scores are nonpositive and $0$ attains that value. For $a\notin-K^*$ some $x\in K$ has $a^Tx>0$, so the scores of its positive multiples are unbounded above. Hence the finite-value directions are exactly $-K^*$. This uses only the origin and ray scaling, not convexity; convexity will be needed for the cone bidual conclusion in (d).
+
+
+\SolutionPart{b}
+
+For $t>0$ we have $\sigma_C(ta)=t\sigma_C(a)$ by taking the supremum after scaling each score. Nonemptiness gives $\sigma_C(0)=0$ separately, avoiding a convention for $0\cdot\infty$. Each $x\in C$ satisfies $(a+b)^Tx\le\sigma_C(a)+\sigma_C(b)$, hence $\sigma_C(a+b)\le\sigma_C(a)+\sigma_C(b)$. Combining the two properties yields convexity for coefficients strictly between $0$ and $1$, and the endpoint inequalities are identities.
+
+
+The two rules are
+
+
+\[
+\sigma_{C+D}(a)=\sigma_C(a)+\sigma_D(a),
+\qquad
+\sigma_{C\cup D}(a)=\max\{\sigma_C(a),\sigma_D(a)\}.
+\]
+
+For the sum, every $(x,y)\in C\times D$ gives a score at most the right-hand sum. If both individual suprema are finite, we can choose $x,y$ with their respective scores within any $\varepsilon>0$ of their suprema, giving the reverse inequality in the limit. If either supremum is infinite, fix any point in the other set and take a sequence of arbitrarily large scores in the first set. The union contains each individual set and every point of the union belongs to at least one of them, giving both inequalities in its formula. No $-\infty$ value occurs here because each set contains a point with finite score.
+
+
+\SolutionPart{c}
+
+Every finite measurement defines a closed convex halfspace containing $C$. Such bounds survive finite convex combinations and then limits. This suggests the smallest closed convex container, rather than the original set, as the reconstruction candidate. Put $H=\operatorname{cl}(\operatorname{conv}C)$ (taking closure after the convex hull, since $\operatorname{conv}(\operatorname{cl}C)$ can fail to be closed when $C$ is unbounded). Every halfspace given by a finite probe contains $C$ and is closed and convex. It therefore contains $H$. Infinite probes impose no condition. This proves $H\subseteq R(C)$ and also yields $\sigma_H=\sigma_C$ because $H$ contains $C$ and satisfies all its finite probe bounds.
+
+
+For sharpness we need a separating direction, not just a candidate set. Projecting directly onto $C$ could fail through nonattainment or the absence of feasible segments; closure and convexity remove these two obstacles for $H$. For the reverse inclusion, take $z\notin H$. A closest point $q\in H$ exists even when $H$ is unbounded. Choose $h_0\in H$ and minimize the squared distance over $H\cap\{x:\|x-z\|_2\le\|h_0-z\|_2\}$. This set is nonempty and compact, and any point of $H$ outside it is farther away than $h_0$. The projection argument in F01(e), applied to $H$, gives $a^T(x-q)\le 0$ for all $x\in H$, where $a=z-q\ne 0$. The variational inequality gives $\sigma_H(a)\le a^Tq$, while $q\in H$ gives $\sigma_H(a)\ge a^Tq$. Thus the support is finite and attained at $q$, even for unbounded $H$. Together these give
+
+
+\[
+\sigma_C(a)=\sigma_H(a)=a^Tq<a^Tq+\|z-q\|_2^2=a^Tz.
+\]
+
+Thus $z\notin R(C)$, proving $R(C)=H$. If $C$ and $D$ have identical support values, they have identical consistency sets and hence identical closed convex hulls. Conversely, identical closed convex hulls imply identical support values by $\sigma_H=\sigma_C$.
+
+
+\SolutionPart{d}
+
+The set $C^\circ$ is an intersection of closed halfspaces, so it is closed and convex and contains $0$. Unlike the variable thresholds in (c), every halfspace with threshold $1$ contains the origin. Intersections of these halfspaces are therefore closed, convex, and contain both $C$ and $0$, which determines the smallest possible candidate. Let $H_0=\operatorname{cl}(\operatorname{conv}(C\cup\{0\}))$. For any $a\in C^\circ$, the halfspace $\{x:a^Tx\le 1\}$ contains both $C$ and $0$, and hence $H_0$. Thus $H_0\subseteq(C^\circ)^\circ$.
+
+
+Take $z\notin H_0$. Part (c) gives a direction $a$ with $a^Tz>\sigma_{H_0}(a)$ and $\sigma_{H_0}(a)$ finite. Denote the latter by $s$. Since $0\in H_0$, $s\ge 0$. If $s>0$, the rescaled direction $a/s$ has score at most $1$ on $H_0$ and score strictly greater than $1$ at $z$. If $s=0$, the supporting hyperplane passes through the origin: every nonnegative multiple of $a$ remains feasible in $C^\circ$ (the positive ray $\{\lambda a:\lambda\ge0\}$ is a recession ray of $C^\circ$). We can amplify the exterior score without violating any polar inequality. Here $a^Tz>0$ and any multiplier $\lambda>1/(a^Tz)$ gives the same two conclusions for $\lambda a$. In either case the rescaled direction belongs to $C^\circ$ and excludes $z$ from $(C^\circ)^\circ$. Therefore
+
+
+\[
+(C^\circ)^\circ=\operatorname{cl}(\operatorname{conv}(C\cup\{0\})).
+\]
+
+In particular, equality with $C$ holds exactly when $C$ is closed, convex and contains $0$. For a cone, the threshold $1$ forces all scores to be nonpositive, since a positive score could be scaled arbitrarily. Consequently $K^\circ=K^{\ominus}=-K^*$. Since $K^{\ominus}$ is itself a cone, its unit-threshold polar equals its nonpositive polar, giving $(K^{\ominus})^\circ=\{x:x^T(-y)\le 0\text{ for all }y\in K^*\}=(K^*)^*$. The set bipolar formula now gives $(K^*)^*=\operatorname{cl}K$ because $K$ is convex and contains $0$ under this convention.
+
+
+\SolutionPart{e}
+
+Take the open Euclidean unit disk, its boundary circle, and the closed Euclidean unit disk. Their common support function is $\|a\|_2$. For $a\ne 0$, the sphere and the closed disk attain the value at $a/\|a\|_2$. The open disk approaches that value along $(1-1/k)a/\|a\|_2$ for integers $k\ge 2$. For $a=0$, all three suprema are zero.
+
+
+For example, $(1,0)^T$ is excluded by the open disk and included by the other two sets. The origin is excluded by the circle and included by both disks. The circle is nonconvex because the midpoint of antipodal points is not on it. Any adaptive querying rule receives the same value from all three sets at its first direction and consequently faces the same information at every subsequent query. Even the complete support function leaves the demonstrated membership questions ambiguous.
+
+
+\ReflectionHeading{F02}
+
+\ReflectionSub{Central insight}
+
+Every linear probe gives a valid halfspace, and the entire collection retains exactly the closed convex hull. The converse follows from projection: a point outside the hull has a direction in which its score beats every feasible score. This explains why a support value may be insensitive to missing boundary points or gaps between feasible points.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Reconstruct the invariant envelope of an oracle.
+  \item \textbf{Recognition signals:} Only linear objective values are observable, or a set is specified by all directional inequalities.
+  \item \textbf{Action:} Identify operations preserving every observation; prove the candidate envelope satisfies all bounds; exclude exterior points using projection.
+  \item \textbf{Mechanism:} Closed halfspaces retain limits and convex combinations. Projection onto the closed convex envelope produces a direction with an attained support gap.
+  \item \textbf{Assumptions:} Nonempty finite-dimensional sets and exact directional suprema, including $+\infty$; unit-threshold polarity additionally retains the origin.
+  \item \textbf{Transfer:} Robust margins, convex outer verification sets, and the analogous supporting-affine-function reasoning behind biconjugacy.
+  \item \textbf{Failure modes:} Finite queries need not identify the hull; support values do not identify original membership, attainment, or nonlinear downstream behavior.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+A robustness certificate must bound the strongest allowed attack, rather than only the attacks found by a search procedure (Madry, Makelov, Schmidt, Tsipras and Vladu, 2018). For a binary affine classifier with labels $y_i\in\{-1,1\}$, parameters $(w,b)$, and perturbations $\delta\in C$, the uncertain negative margin is $-y_i(w^T(x_i+\delta)+b)$. Take a continuous nondecreasing convex loss $\ell$ such as $\log(1+e^t)$. If the support is finite, monotonicity and an approximating sequence for the supremum give
+
+
+\[
+\sup_{\delta\in C}\ell(-y_i(w^T(x_i+\delta)+b))
+=\ell(-y_i(w^Tx_i+b)+\sigma_C(-y_iw)).
+\]
+
+For infinite support use the limit of $\ell(t)$ as $t\to+\infty$. Thus robust empirical training minimizes the average of the right-hand side. Part (a) makes this operational: an $\ell_\infty$ perturbation ball of radius $\varepsilon$ contributes $\varepsilon\|w\|_1$; an affine subspace ball contributes $-y_iw^Tc+\|B^Tw\|_2$. The latter requires a matrix-vector product, not an inverse, and remains valid for rank-deficient $B$. For dense $B\in\mathbb R^{n\times m}$ it costs $O(nm)$ per direction. A hypercube's $2^n$ corners need only $O(n)$ arithmetic for their linear support.
+
+
+Part (b) explains how to build composite attacks without a new inner solver. For example, a centered subspace ball $\{Bu:\|u\|_2\le1\}$ plus the union of $\varepsilon_1$-radius $\ell_1$ and $\varepsilon_\infty$-radius $\ell_\infty$ balls contributes
+
+
+\[
+\|B^Tw\|_2+\max\{\varepsilon_1\|w\|_\infty,\varepsilon_\infty\|w\|_1\}.
+\]
+
+It also proves that the support term is convex in $w$, even for nonconvex $C$; monotone convex composition then proves convexity of this affine-classifier training problem. Part (c) supplies exactness: replacing $C$ by its closed convex hull changes none of these margins. Part (d) supplies the dual feasible weight sets $\{a:\sigma_C(a)\le1\}=C^\circ$ and explains why unit-threshold reconstruction inserts a no-perturbation origin. For example the polar of the unit $\ell_\infty$ ball is the unit $\ell_1$ ball. This is why learning both support calculus and polarity was useful.
+
+
+For a fixed nonlinear classifier $F$, let $\mathcal Z=\{F(x+\delta):\delta\in C\}$ be the reachable logit set. Rival class $k$ has worst contrast $\sigma_{\mathcal Z}(e_k-e_y)$. A strictly negative upper bound for every rival certifies a unique winning class; equality requires an explicit tie convention. Computing this support exactly is difficult. Wong and Kolter replace ReLU graphs with convex outer bounds and optimize a linear contrast over the resulting polytope. For a neuron with $l<0<u$, the graph hull is
+
+
+\[
+h\ge0,\qquad h\ge z,\qquad h\le\frac{u}{u-l}(z-l).
+\]
+
+The secant is an upper bound because ReLU is convex; the three graph vertices $(l,0),\allowbreak(0,0),\allowbreak(u,u)$ show these inequalities describe its hull. A convex outer logit set $\mathcal P\supseteq\mathcal Z$ gives $\sigma_{\mathcal Z}(a)\le\sigma_{\mathcal P}(a)$, hence a sound upper certificate. An attack supplies the opposite, lower bound on the maximum. \href{https://proceedings.mlr.press/v80/wong18a.html}{Wong and Kolter (2018)}.
+
+
+Part (e) pinpoints information loss before a later nonlinearity. Its circle and disk share every support value, yet the four-ReLU function $\Psi(z)=1-|z_1|-|z_2|$ has supremum $0$ on the unit circle and $1$ on the disk: on the circle $\|z\|_1\ge\|z\|_2=1$, with equality on the axes, while the disk contains $0$. This is an abstract intermediate-set example, not a claim that a finite ReLU network maps a convex input ball exactly onto a circle. Importantly, convexifying the \emph{final} reachable logits would still be exact for linear contrasts; tractable layerwise approximations may be larger. The distinction motivates research on coupling constraints beyond independent neuron hulls. \href{https://proceedings.neurips.cc/paper/2019/hash/246a3c5544feb054f3ea718f61adfa16-Abstract.html}{Salman, Yang, Zhang, Hsieh and Zhang (2019)}.
+
+
+A useful next investigation is to add quadratic information to this example via semidefinite lifting (Raghunathan, Steinhardt and Liang, 2018). Knowing both extrema of $\|z\|_2^2$ distinguishes circle from disk. But after lifting $Z=zz^T$, linear conditions on $(z,Z)$ with $Z\succeq zz^T$ can still admit $z=0,\operatorname{tr}Z=1$: the missing rank relation matters. Compare the cost and tightness of a small number of coupled constraints rather than assuming quadratic lifting solves verification.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The reconstruction theorem uses exact values in every direction. A finite collection of queries generally produces an outer approximation. Support values may be infinite, and even finite suprema need not be attained. Recovering the closed convex hull does not reveal the membership, topology, or probability distribution of the original set. The unit threshold in polarity also incorporates the origin when taking the bipolar.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item With only $k\ge3$ equally spaced unit directions on the disk, show the consistency set is a circumscribed regular polygon. Derive its largest excess radius and the query count needed for excess at most $\varepsilon$ as $\varepsilon\downarrow0$.
+  \item For the circle/disk example, identify the exact step that would be invalid if you replaced a \emph{linear} downstream score by $1-\|z\|_1$. Can more linear probes fix that step?
+  \item What attainment information distinguishes the open disk from the closed disk? Does it distinguish the circle from the closed disk? Construct a richer query that resolves the second ambiguity.
+\end{enumerate}
+
+\ExtensionHeading{Quantify inconsistency}{F02}
+
+For a nonempty closed convex set $H\subseteq\mathbb R^n$ and any $z\in\mathbb R^n$, prove the distance formula
+
+
+\[
+\inf_{x\in H}\|z-x\|_2
+=\max_{\|a\|_2\le 1}\bigl(a^Tz-\sigma_H(a)\bigr),
+\]
+
+where the expression is interpreted as $-\infty$ if the support value is infinite. What does the formula report for a point outside an open disk but on its boundary, if the supplied probe values come from the open disk?
+
+
+\begin{hint}
+\hintitem{}{Bound each linear violation by the distance to a closest point, then test the normalized separating direction when the distance is positive. For a point in $H$, also try $a=0$.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+ADDITIONAL & \path{additional_exercises.pdf}, ADD-2.15, printed and PDF p. 7 & Source for the unit-threshold polar and the bipolar of a closed convex set containing zero. F02 builds the support calculus and reconstruction first, extends the bipolar statement to arbitrary nonempty sets, and distinguishes the two polar thresholds. \\
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-2.31(f), PDF p. 23 & Source for the closure of a convex cone as its double dual. The proof here comes through reconstruction and gives an explicit sign conversion. \\
+LECTURE & \path{bv_cvxslides.pdf}, slides 2.7–2.8 (PDF pp. 27–28) and 2.22–2.23 (pp. 42–43) & Ball/ellipsoid geometry and separation background. The proof uses the projection inequality already derived in F01. \\
+ORIGINAL & F02(a) numerical probe, (b) probe calculus, (c) reconstruction, (e) indistinguishability, and optional extension & New sequence and proofs. The affine-image probe permits rank deficiency, the reconstruction handles unbounded sets, and the examples distinguish exact set recovery from information available in values alone. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}

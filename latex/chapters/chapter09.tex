@@ -1,0 +1,471 @@
+
+\WorkbookChapter{9}{Equality constrained Newton methods}
+
+Equality constraints change which directions matter. Curvature need only be positive along feasible directions, and the equality matrix often turns a large Newton equation into a smaller structured solve. This chapter first rehearses the standard vector methods in a flow model, then discovers a matrix version whose reduced system has only one unknown per diagonal constraint.
+
+
+\textbf{Prerequisites} — F11 (KKT and duality), F15 (network incidence), F27 (Newton methods), and F31 before F32. \textbf{Examination focus} — Reduced-space optimality, feasible and infeasible Newton equations, residual line search, Schur complements, domain preservation and the distinction between a Newton decrement and actual objective error.
+
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Exercise} & \textbf{Role} & \textbf{Level} & \textbf{Independent time} \\
+\midrule\endhead
+F31 & Tier A \textperiodcentered{} Comprehensive revision & 2 & 120 min \\
+F32 & Tier A \textperiodcentered{} Research & 4 & 120 min \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+The essential Chapter 9 path is 240 minutes across two sessions. Solution review and optional extensions are additional.
+
+
+\ExerciseHeader{9.1}{Feasible and infeasible Newton steps in a flow model}{F31}{Comprehensive revision}{Tier A}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Comprehensive revision, synthesized. \textbf{Difficulty and time} — Level 2, 120 minutes. \textbf{Prerequisites} — F11, F15, F27. \textbf{Priority} — High. \textbf{Concepts} — KKT invertibility, reduced curvature, null-space Newton, graph Laplacians, infeasible-start residuals, augmentation and sublevel assumptions. \textbf{Reason for selection} — One incidence model connects the chapter's standard derivations; a short entropy variant tests the domain assumption that a quadratic model cannot expose.
+\end{exmeta}
+
+\ProblemHeading
+
+Let a connected directed graph have $v$ vertices and $m>v-1$ edges. Let $A\in\mathbb R^{(v-1)\times m}$ be its node-edge incidence matrix with one node row deleted, so $A$ has full row rank. The edge flow $x\in\mathbb R^m$ must satisfy $Ax=b$. For the main model, let
+
+
+\[
+f(x)=\sum_{e=1}^m\phi_e(x_e),\qquad g=\nabla f(x),\qquad H=\nabla^2 f(x)=\operatorname{diag}(\phi_e''(x_e)),
+\]
+
+where each $\phi_e$ is convex and twice continuously differentiable on an open interval, and the current point is in the product domain. For parts (b)–(d), suppose $H\succ0$ at the current point. For the singular quadratic variant in (a) and (e), allow $H\succeq0$. The local Newton equations use a multiplier $w$; at an infeasible primal-dual iterate $(x,\nu)$, $\Delta\nu$ is the multiplier \textbf{increment}, which need not equal $w$.
+
+
+\PartHeading{a}{KKT geometry}{25}
+
+State the first-order optimality conditions for a feasible minimizer of the convex model. For symmetric $H\succeq0$, prove that
+
+
+\[
+K=\begin{bmatrix}H&A^T\\A&0\end{bmatrix}
+\]
+
+is nonsingular exactly when $\ker H\cap\ker A=\{0\}$, equivalently $F^THF\succ0$ for any full-column-rank matrix $F$ spanning $\ker A$. Check this criterion for the three-edge triangle with reduced incidence
+
+
+\[
+A=\begin{bmatrix}-1&0&-1\\1&-1&0\end{bmatrix},\qquad H=\operatorname{diag}(1,0,0).
+\]
+
+\begin{hint}
+\hintitem{1}{Test the homogeneous KKT equations against their flow component; a cycle basis for this triangle has one column.}
+\hintitem{2}{From $K(d,w)=0$ derive $Ad=0$ and $d^THd=0$, and use $H\succeq0$ to conclude $Hd=0$. For the triangle, find the cycle vector in $\ker A$ and evaluate $d^THd$ on it.}
+\end{hint}
+
+\PartHeading{b}{Feasible Newton and decrement}{20}
+
+At a feasible $x$, write the constrained quadratic model. Put $d=Fz$ and derive the reduced Newton system, the full KKT equations, and the constrained decrement $\lambda^2$. Give the predicted model reduction and explain why it is not generally the actual objective decrease.
+
+
+\begin{hint}
+\hintitem{1}{Minimize the quadratic only over $\ker A$ and multiply its stationarity equation by $z^T$.}
+\hintitem{2}{The reduced system is $(F^THF)z=-F^Tg$. Lift it back: $Hd+g$ must be orthogonal to $\ker A$, that is, lie in $\operatorname{range}A^T$.}
+\end{hint}
+
+\PartHeading{c}{The flow Schur system}{20}
+
+For $H\succ0$, solve the equations $Hd+A^Tw=-g$, $Ad=-h$ by eliminating $d$, where $h=Ax-b$ and $h=0$ at a feasible start. Identify $AH^{-1}A^T$ as a grounded weighted graph Laplacian, including its edge weights. Explain what changes if the deleted incidence row is restored.
+
+
+\begin{hint}
+\hintitem{1}{Substitute $d=-H^{-1}(g+A^Tw)$; each incidence column contributes one weighted outer product.}
+\hintitem{2}{Write $AH^{-1}A^T=\sum_eq_e^{-1}a_ea_e^T$. Ask which vector the full incidence matrix sends to zero, and what deleting one row does to it.}
+\end{hint}
+
+\PartHeading{d}{Infeasible-start Newton}{25}
+
+For $r_d=g+A^T\nu$ and $r_p=Ax-b$, derive the primal-dual Newton equations for $(d,\Delta\nu)$ and relate $w$ in part (c) to $\nu+\Delta\nu$. Prove the exact formula for $r_p(x+td)$. Specify a domain-first residual backtracking rule with $0<\alpha<1/2$, $0<\beta<1$, including an update of both $x$ and $\nu$. What does an accepted full step guarantee about feasibility, and what does it \textbf{not} guarantee about optimality or per-step objective descent?
+
+
+\begin{hint}
+\hintitem{1}{Which block is already affine, and which one must be linearized?}
+\hintitem{2}{Compare the first block of the residual Newton system with the equation in (c) to identify $w$. For termination of backtracking, expand $r$ to first order along the step.}
+\end{hint}
+
+\PartHeading{e}{Augmentation without changing the flow}{15}
+
+Assume the criterion in (a), set $H_\rho=H+\rho A^TA$ with $\rho>0$, and start from $Hd+A^Tw=-g$, $Ad=-h$. Derive an equivalent augmented system that retains the same pair $(d,w)$, and explain how its positive definite top-left block permits a Schur solve. If one instead solves $H_\rho d+A^T\widetilde w=-g$, $Ad=-h$, determine whether the primal step changes and how the multiplier changes.
+
+
+\begin{hint}
+\hintitem{1}{Use $A^TAd=-A^Th$ inside the first equation; also try absorbing this term into the multiplier.}
+\hintitem{2}{For $z\ne0$, $z^TH_\rho z=z^THz+\rho\|Az\|^2$; use (a) to show it is positive. For the unshifted system, test the same $d$ with a multiplier of the form $w+\rho h$.}
+\end{hint}
+
+\PartHeading{f}{A boundary sublevel audit}{15}
+
+For a separate entropy example, minimize $E(u)=u_1\log u_1+u_2\log u_2$ on $u_1,u_2>0$ subject to $u_1+2u_2=1$. Take $u^{(0)}=(9/10,1/20)$. Show that the feasible starting sublevel set is not closed in $\mathbb R^2$, even though the problem has a unique interior minimizer. Explain precisely what this says about a convergence theorem requiring closed starting sublevels, and what it does not say about the actual Newton iterates.
+
+
+\begin{hint}
+\hintitem{1}{Compare $E(u^{(0)})$ with the limit at $(0,1/2)$; inspect the derivative of $E(1-2s,s)$ at both endpoints.}
+\hintitem{2}{$E(0,1/2)=-(\log2)/2$. For $\psi(s)=E(1-2s,s)$, compute $\psi''$ and the limits of $\psi'$ at $s\downarrow0$ and $s\uparrow1/2$.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{9.1}{F31}
+
+\SolutionPart{a}
+
+For differentiable convex $f$ on an open convex domain, a feasible $x^\star$ is optimal iff $Ax^\star=b$ and $g(x^\star)+A^T\nu^\star=0$ for some $\nu^\star$: the gradient must be orthogonal to every feasible direction. Full row rank makes the multiplier unique. Suppose $K(d,w)=0$. Then $Ad=0$ and $d^THd=-d^TA^Tw=0$. As $H\succeq0$, $d^THd=0$ implies $Hd=0$. If $\ker H\cap\ker A=\{0\}$, then $d=0$, and injectivity of $A^T$ gives $w=0$. Conversely any nonzero common null vector gives $K(d,0)=0$. Since $\operatorname{range}F=\ker A$, positive definiteness of $F^THF$ is exactly positivity of $d^THd$ for every nonzero $d\in\ker A$, equivalent to the null-intersection criterion for $H\succeq0$. In the triangle, $\ker A=\operatorname{span}\{(1,1,-1)^T\}$ and its reduced curvature is $1>0$, although $H$ is singular. The KKT matrix is therefore nonsingular.
+
+
+\SolutionPart{b}
+
+The local model is $m_x(d)=f(x)+g^Td+\tfrac12d^THd$ with $Ad=0$. Writing $d=Fz$ gives $(F^THF)z=-F^Tg$. Its stationarity lifted to all of $\mathbb R^m$ says $Hd+g\in\operatorname{range}A^T$, so $Hd+A^Tw=-g$, $Ad=0$ for a unique local $w$ when $K$ is nonsingular. Multiply the first equation by $d^T$: $g^Td=-d^THd$. Thus $\lambda^2=d^THd=-g^Td\ge0$ and $m_x(0)-m_x(d)=\lambda^2/2$. Changing the basis $F$ changes $z$ but not $d$ or $\lambda$. The latter is a quadratic-model prediction, not an identity for nonlinear $f(x+d)$; a line search may also choose $t<1$.
+
+
+\SolutionPart{c}
+
+Substitution gives
+
+
+\[
+S w=h-AH^{-1}g,\qquad S=AH^{-1}A^T,\qquad d=-H^{-1}(g+A^Tw).
+\]
+
+For nonzero $y$, $y^TSy=\|H^{-1/2}A^Ty\|^2>0$, so $S$ is positive definite. If $a_e$ is reduced incidence column $e$ and $H_{ee}=q_e>0$, then $S=\sum_e q_e^{-1}a_ea_e^T$: a grounded graph Laplacian with conductance $q_e^{-1}$ on edge $e$. For diagonal $H$, $w$ is the vector of grounded node potentials in the KKT sign convention, and $d_e=-q_e^{-1}(g_e+a_e^Tw)$ is the corresponding edge correction. The full ungrounded incidence matrix yields a Laplacian whose constant vector is in its kernel; deleting one node row fixes this gauge and gives an SPD system for a connected graph. In computation, solve systems with $H$ and $S$ rather than forming inverse matrices.
+
+
+\SolutionPart{d}
+
+Linearizing $r=(r_d,r_p)$ gives
+
+
+\[
+\begin{bmatrix}H&A^T\\A&0\end{bmatrix}\begin{bmatrix}d\\\Delta\nu\end{bmatrix}=-\begin{bmatrix}g+A^T\nu\\h\end{bmatrix}.
+\]
+
+Thus $Hd+A^T(\nu+\Delta\nu)=-g$, so the part (c) local multiplier is $w=\nu+\Delta\nu$. Since $r_p$ is affine and $Ad=-h$, $r_p(x+td)=(1-t)h$ exactly; at $t=1$, the next primal point is feasible. Starting at $t=1$, test $x+td$ against every open edge domain before evaluating $g$ or $\|r\|_2$; if it fails, replace $t$ by $\beta t$. Otherwise accept only if $\|r(x+td,\nu+t\Delta\nu)\|_2\le(1-\alpha t)\|r(x,\nu)\|_2$, again shrinking $t$ by $\beta$ on failure. At an interior iterate with nonzero residual, a nonsingular KKT matrix as in (a) defines the Newton direction. Differentiability of $r$ at the iterate gives $r(x+td,\nu+t\Delta\nu)=(1-t)r(x,\nu)+o(t)$. For small $t>0$, the trial remains in the open domain and the remainder has norm at most $(1-\alpha)t\|r(x,\nu)\|$, which proves acceptance. A full step gives exact primal feasibility but need not give stationarity because $g$ is nonlinear. Residual decrease is not a per-step decrease guarantee for $f$.
+
+
+\SolutionPart{e}
+
+Because $Ad=-h$, adding $\rho A^TAd=-\rho A^Th$ to the first equation gives the \textbf{same} $(d,w)$ from
+
+
+\[
+H_\rho d+A^Tw=-g-\rho A^Th,\qquad Ad=-h.
+\]
+
+For $z\ne0$, $z^TH_\rho z=z^THz+\rho\|Az\|^2>0$ by the criterion in (a), so $H_\rho\succ0$ and the elimination in (c) applies with the shifted right-hand side. If the right-hand side is left at $-g$, the same $d$ still solves the system with $\widetilde w=w+\rho h$, because $H_\rho d+A^T\widetilde w=Hd+A^Tw+\rho A^T(Ad+h)=-g$. Uniqueness then proves the primal step is unchanged. The matching shifted right-hand side is needed to preserve the \emph{same multiplier}, not merely the primal step.
+
+
+\SolutionPart{f}
+
+At the boundary point $(0,1/2)$, extending $t\log t$ continuously by $0$ gives $E(0,1/2)=-(\log2)/2\approx-0.34657$. At $u^{(0)}$, $E=0.9\log0.9+0.05\log0.05\approx-0.24461$, which is higher. Interior feasible points approaching $(0,1/2)$ therefore eventually belong to the starting sublevel, but their limit is excluded by the strict domain; the sublevel is not closed in $\mathbb R^2$. To establish the interior optimum, put $s=u_2\in(0,1/2)$ and $\psi(s)=E(1-2s,s)$. Then $\psi''(s)=4/(1-2s)+1/s>0$, while $\psi'(s)=\log s-2\log(1-2s)-1$ tends to $-\infty$ at $0$ and $+\infty$ at $1/2$. Hence there is one interior root and one unique minimizer. Failure of the closed-sublevel hypothesis means that a theorem requiring it cannot be invoked from this start. It does not prove failure, divergence or inferiority of feasible-start Newton in this instance.
+
+
+\ReflectionHeading{F31}
+
+\ReflectionSub{Central insight}
+
+The equality matrix chooses the directions in which curvature matters; its graph structure also determines a smaller linear solve.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Solve an equality-constrained Newton step by restricting curvature to the feasible subspace or by eliminating through a Schur complement.
+  \item \textbf{Recognition signals:} A KKT matrix with a separable Hessian; constraints given by an incidence matrix or another sparse full-row-rank matrix; a singular Hessian that may still be positive on $\ker A$.
+  \item \textbf{Action:} Check $\ker H\cap\ker A=\{0\}$; choose null-space elimination (order $m-v+1$) or the Schur system $AH^{-1}A^T$ (order $v-1$); augment with $\rho A^TA$ when $H$ is singular; backtrack on the residual from an infeasible start.
+  \item \textbf{Mechanism:} For diagonal $H$ and incidence $A$, the Schur complement is a weighted graph Laplacian with conductances $1/\phi_e''$; deleting a node row grounds it and removes the constant null vector.
+  \item \textbf{Assumptions:} A connected graph; $H\succ0$ for direct Schur elimination, or the null-intersection condition with augmentation; points kept in the open domain.
+  \item \textbf{Transfer:} Flow and transport problems, graph-based learning, and interior-point methods whose steps reduce to Laplacian solves.
+  \item \textbf{Failure modes:} Using $H^{-1}$ when $H$ is singular; restoring the deleted row and losing invertibility; reading residual decrease as objective decrease; applying a closed-sublevel theorem without checking its hypothesis.
+\end{itemize}
+
+\ReflectionSub{AI relevance (foundational)}
+
+The grounded Laplacian of (c) is the system behind graph-based semi-supervised learning: the harmonic label propagation of Zhu, Ghahramani and Lafferty fixes the labels on some vertices and solves a Laplacian system grounded at those vertices for the rest. \href{https://www.aaai.org/Papers/ICML/2003/ICML03-118.pdf}{Zhu, Ghahramani and Lafferty (2003)}. In network-flow optimization each Newton or interior-point step has the same node-potential form—the same incidence elimination that expresses minimum-energy electrical flow as $b^TL^\dagger b$ in S42(f). Replacing dense factorization of $S$ by fast Laplacian solvers is the idea behind the electrical-flow algorithms for approximate maximum flow. \href{https://doi.org/10.1145/1993636.1993674}{Christiano et al. (2011)}. The choice between (b) and (c) is a sparsity decision: null-space elimination solves a system of order $m-v+1$, the number of independent cycles, which is small for near-tree graphs; Schur elimination solves one of order $v-1$, which is small for dense graphs and keeps the graph's sparsity pattern.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+A reduced-positive singular Hessian is allowed, but Schur elimination with $H^{-1}$ requires $H\succ0$ or augmentation. An accepted residual step need not lower the objective. Strict-domain problems need a domain test, and closed-sublevel convergence assumptions must be checked rather than presumed.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item For the triangle in (a), compute the reduced Newton step through the one-dimensional null space for a general gradient $g$. Then compute the same step by augmentation with $\rho=1$ and confirm that they agree.
+  \item For a connected graph with $v$ vertices and $m$ edges, give the orders of the null-space and Schur systems. For which edge counts is each smaller?
+  \item On a path graph with three vertices and unit edge weights, ground one end vertex, fix its potential to $1$ and the other end to $0$, and solve for the middle potential. Which system of (c) did you solve?
+\end{enumerate}
+
+\ExtensionHeading{}{F31}
+
+For the triangle, derive the one-dimensional reduced Newton solve and compare its arithmetic and conditioning with a grounded-Laplacian solve for increasingly unequal edge curvatures.
+
+
+\begin{hint}
+\hintitem{}{Write $q_1,q_2,q_3$ for the edge curvatures. The reduced matrix is the scalar $F^THF$ with $F=(1,1,-1)^T$; the grounded Laplacian is $2\times2$ with entries built from $1/q_e$. Track how each condition number behaves as one $q_e$ tends to zero or infinity.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{TEXTBOOK:} \path{cvxbook_solutions.pdf}, TB-10.1 PDF pp. 269–270 (KKT nonsingularity on p. 269), TB-10.2 PDF pp. 270–271 (projected/null-space direction), TB-10.6 PDF p. 273 (quadratic decrement identity), TB-10.9 PDF pp. 274–275 (entropy sublevel audit). \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 10 PDF pp. 327–352, especially 10.2–10.13 and 10.15–10.25. \textbf{ORIGINAL modifications:} The flow scenario, triangle data, grounded-Laplacian interpretation, and weighted two-coordinate entropy example are constructed for this chapter. The entropy weights and constraint differ from TB-10.9 so that a boundary point genuinely lies below the selected interior starting level. The unchanged-primal-step conclusion for an unshifted augmented equation is made explicit.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{9.2}{Newton computation on correlation matrices}{F32}{Research investigation}{Tier A}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Research, adapted and extended. \textbf{Difficulty and time} — Level 4, 120 minutes. \textbf{Prerequisites} — F31 and basic symmetric-matrix calculus. \textbf{Priority} — High. \textbf{Concepts} — Log determinant derivatives, matrix KKT equations, Schur elimination, positive definiteness, line search, operation counts and dual Newton. \textbf{Reason for selection} — Diagonal constraints collapse a matrix Newton system to one scalar unknown per constraint; the dual makes the same curvature structure appear from a second direction.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $C\in\mathbb S^n$ and consider
+
+
+\[
+\min_{X\in\mathbb S^n_{++}}\ f(X)=\operatorname{tr}(CX)-\log\det X\quad\text{subject to }\operatorname{diag}(X)=\mathbf1.
+\]
+
+Here $\mathbb S^n$ denotes symmetric matrices, $\mathbb S^n_{++}$ positive definite matrices, $\langle U,V\rangle=\operatorname{tr}(UV)$, $\operatorname{Diag}(w)$ the diagonal matrix formed from $w$, and $\operatorname{diag}(X)$ its diagonal vector. Start feasible Newton at $X=I$. For a hand check in part (d), use $n=3$, $C_{12}=C_{21}=1/2$, with all other entries zero, and Armijo parameter $\alpha=1/4$. Assume exact arithmetic in the derivations.
+
+
+\PartHeading{a}{Recall matrix calculus and stationarity}{12}
+
+Recall and derive the log-det differential and Hessian; this is a standard calculation, budgeted as a short warm-up. Include the linear term in $Df$ and state how it affects the Hessian. Prove that a feasible $X$ is optimal exactly when $C-X^{-1}$ is diagonal. Explain why the optimizer is unique.
+
+
+\begin{hint}
+\hintitem{1}{Differentiate $X^{-1}X=I$ and test stationarity only against symmetric matrices with zero diagonal.}
+\hintitem{2}{The orthogonal complement of the zero-diagonal symmetric matrices is the diagonal matrices. For uniqueness, compute $D^2f(X)[V,V]$ as a squared Frobenius norm.}
+\end{hint}
+
+\PartHeading{b}{Recall elimination on the diagonal slice}{10}
+
+Use the constraint matrices $A_i=e_ie_i^T$, so that the constraint operator is $\mathcal A(D)=\operatorname{diag}(D)$. At a feasible $X$, write the Newton equations for a symmetric direction $D$ and local diagonal multiplier $w$. Eliminate $D$ to obtain an $n\times n$ linear system for $w$; give each coefficient and its right-hand side using $\operatorname{diag}(X)=\mathbf1$. Then recover $D$. Do not assume the form of the reduced matrix before carrying out the elimination.
+
+
+\begin{hint}
+\hintitem{1}{Left- and right-multiply the matrix Newton equation by $X$, then take $\operatorname{diag}(\cdot)$.}
+\hintitem{2}{$\operatorname{diag}(X\operatorname{Diag}(w)X)_i=\sum_jX_{ij}^2w_j$, and $\operatorname{diag}(X)=\mathbf1$ simplifies the remaining terms.}
+\end{hint}
+
+\PartHeading{c}{Recall why the reduced solve is unique}{8}
+
+Prove the coefficient matrix from (b) is positive definite for every $X\succ0$, without citing a Schur-product theorem. Relate its quadratic form to the matrix Hessian applied to a direction generated by a diagonal multiplier.
+
+
+\begin{hint}
+\hintitem{1}{Express $v^T(X\circ X)v$ as $\operatorname{tr}(VXVX)$ for $V=\operatorname{Diag}(v)$.}
+\hintitem{2}{Write $\operatorname{tr}(VXVX)$ as a squared Frobenius norm using $X^{1/2}$, and decide when it can vanish.}
+\end{hint}
+
+\PartHeading{d}{A feasible step and an exact benchmark}{35}
+
+Give a factor-based feasible Newton iteration with domain-first backtracking and Armijo decrease. Define its decrement and a stopping test $\lambda^2/2\le10^{-6}$, making clear what that number certifies locally. Give leading dense arithmetic cost per step and compare with unstructured dense factorization of a vectorized Newton KKT system on $n(n+1)/2$ scalar variables. For the supplied $3\times3$ example, compute $w,D,\lambda^2$, check positive definiteness and Armijo acceptance of the full step. Then solve the $n=2$ problem in closed form as a function of $C_{12}$, including $C_{12}=0$, and use it to assess the off-diagonal trial value in the supplied $3\times3$ example.
+
+
+\begin{hint}
+\hintitem{1}{For the exact benchmark, parameterize a two-by-two correlation matrix by its single off-diagonal entry.}
+\hintitem{2}{Factor $X$ and the reduced system; evaluate log determinant from Cholesky. In the example, the only nontrivial eigenvalues of $I+D$ are those of its upper $2\times2$ block.}
+\end{hint}
+
+\PartHeading{e}{The diagonal dual and its Newton step}{55}
+
+Derive the Lagrange dual in diagonal multipliers $\nu$, including its domain, gradient, and Hessian. For the supplied $3\times3$ example, compare the domain at $\nu=0$ and $\nu=\mathbf1$. Start dual Newton at $\nu=\mathbf1$, compute its direction, and check whether a full step stays in the dual domain. Compare the dual reduced matrix and feasibility of its inverse-slack matrix with the feasible primal step from (d). State a sufficient condition for the reduced matrices to coincide and distinguish it from the entrywise condition for equality.
+
+
+\begin{hint}
+\hintitem{1}{When does a symmetric matrix $S$ make $\operatorname{tr}(SX)-\log\det X$ bounded below on $X\succ0$? In the example, only a two-by-two block is coupled.}
+\hintitem{2}{Minimize the Lagrangian over $X$ first. Differentiate $S^{-1}$ with respect to a diagonal perturbation. For the example, symmetry lets you solve the two coupled dual equations with equal components.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{9.2}{F32}
+
+\SolutionPart{a}
+
+The inverse differential is $D(X^{-1})[V]=-X^{-1}VX^{-1}$. Thus
+
+
+\[
+Df(X)[V]=\operatorname{tr}((C-X^{-1})V),\quad D^2f(X)[U,V]=\operatorname{tr}(X^{-1}UX^{-1}V),\quad \mathcal H_X[V]=X^{-1}VX^{-1}.
+\]
+
+For nonzero symmetric $V$, $D^2f(X)[V,V]=\|X^{-1/2}VX^{-1/2}\|_F^2>0$. The feasible tangent space is $\{V\in\mathbb S^n:\operatorname{diag}V=0\}$, whose orthogonal complement is the diagonal matrices. Therefore stationarity says $C-X^{-1}+\operatorname{Diag}(\nu)=0$ for some $\nu$, equivalently $C-X^{-1}$ is diagonal. Convexity makes this sufficient. Strict convexity makes any optimizer unique. Existence follows as well: the feasible positive semidefinite closure is compact because a unit-diagonal PSD matrix has $|X_{ij}|\le1$; $-\log\det X$ diverges at its singular boundary while the linear term stays bounded.
+
+
+\SolutionPart{b}
+
+The feasible Newton equations are
+
+
+\[
+X^{-1}DX^{-1}+\operatorname{Diag}(w)=X^{-1}-C,\qquad\operatorname{diag}(D)=0.
+\]
+
+Multiplying on left and right by $X$ gives $D=X-XCX-X\operatorname{Diag}(w)X$. Taking diagonals and using $\operatorname{diag}X=\mathbf1$ yields
+
+
+\[
+\sum_{j=1}^n X_{ij}^{2}w_j=1-(XCX)_{ii},\qquad i=1,\ldots,n.
+\]
+
+Hence the reduced matrix is $M=X\circ X$, the entrywise square (Hadamard product), and the right-hand side is $q=\mathbf1-\operatorname{diag}(XCX)$. Solve $Mw=q$ and recover $D$ from the preceding expression. This elimination reduces the linear-system order from $n(n+1)/2+n$ to $n$, while matrix products remain necessary.
+
+
+\SolutionPart{c}
+
+For $v\in\mathbb R^n$ and $V=\operatorname{Diag}(v)$,
+
+
+\[
+v^TMv=\operatorname{tr}(VXVX)=\|X^{1/2}VX^{1/2}\|_F^2.
+\]
+
+Since $X^{1/2}$ is invertible, this is positive for $v\ne0$. Thus $M\succ0$. Equivalently, the diagonal constraint operator $\mathcal A(D)=\operatorname{diag}D$ and Hessian inverse $\mathcal H_X^{-1}(Y)=XYX$ give $M=\mathcal A\mathcal H_X^{-1}\mathcal A^*$; the displayed norm proves its positive definiteness directly.
+
+
+\SolutionPart{d}
+
+At each feasible $X\succ0$, factor $X=LL^T$, compute $X^{-1}$ through solves if needed, form $XCX$, factor $M=X\circ X$, solve $Mw=q$, and form $D=X-XCX-X\operatorname{Diag}(w)X$. The direction is feasible to first order and in fact $\operatorname{diag}(X+tD)=\mathbf1$ for all $t$. Its decrement satisfies
+
+
+\[
+\lambda^2=\operatorname{tr}(X^{-1}DX^{-1}D)=-\operatorname{tr}((C-X^{-1})D).
+\]
+
+The equality follows by multiplying the Newton equation by $D$ and using $\operatorname{diag}D=0$. At each trial $t=1,\beta,\beta^2,\ldots$, first require a successful Cholesky factorization of $X+tD$; then test $f(X+tD)\le f(X)+\alpha t\operatorname{tr}((C-X^{-1})D)$, with $0<\alpha<1/2$ and $0<\beta<1$. Use $\log\det X=2\sum_i\log L_{ii}$. Stop at $\lambda^2/2\le10^{-6}$. This is a local quadratic-model reduction and, under suitable near-optimum/self-concordant hypotheses, can support an error bound; by itself it is not an unconditional exact primal-gap certificate.
+
+
+Dense matrix products, Cholesky factorizations and the $n\times n$ Schur solve each cost $O(n^3)$ arithmetic and $O(n^2)$ storage per step. Ignoring Hessian Kronecker structure and any KKT block structure, a dense factorization on $N=n(n+1)/2+n=\Theta(n^2)$ KKT variables costs $O(N^3)=O(n^6)$ arithmetic and $O(N^2)=O(n^4)$ storage. These are dense direct-solve comparisons, not a universal runtime bound for every sparse or iterative implementation.
+
+
+For the example, $X=I$ gives $M=I$, $q=\mathbf1-\operatorname{diag}C=\mathbf1$, hence $w=\mathbf1$ and $D=-C$. Therefore $\lambda^2=\operatorname{tr}(C^2)=1/2$. The full trial has $2\times2$ block $\begin{pmatrix}1&-1/2\\-1/2&1\end{pmatrix}$ and third diagonal $1$, so its eigenvalues are $3/2,1/2,1$ and it is positive definite. Since $f(I)=0$ and $\operatorname{tr}(C(I-C))=-1/2$, the trial value is $-1/2-\log(3/4)\approx-0.212318$. Armijo's right side is $0+(1/4)(-1/2)=-1/8$, so the full step is accepted. For the exact two-dimensional benchmark, write $r=X_{12}\in(-1,1)$ and $c=C_{12}$. The objective up to a constant is $2cr-\log(1-r^2)$, with derivative $2c+2r/(1-r^2)$ and strictly positive second derivative. The unique solution is $r^\star=0$ if $c=0$ and $r^\star=(1-\sqrt{1+4c^2})/(2c)$ otherwise, using the root in $(-1,1)$. In the three-dimensional example, embedding this optimum with the third coordinate independent gives stationarity because the off-diagonal of the inverse block equals $C_{12}$ and the other off-diagonals vanish. Thus it is the three-dimensional optimum by (a). Its entry $r^\star=1-\sqrt2$ differs from the accepted trial $-1/2$. The optimal value is $f(X^\star)=(1-\sqrt2)-\log(2\sqrt2-2)\approx-0.225987$, so the single accepted step, with value $\approx-0.212318$, closes about $94\%$ of the initial gap $f(I)-f(X^\star)$.
+
+
+\SolutionPart{e}
+
+With $S=C+\operatorname{Diag}(\nu)$, the Lagrangian is $\operatorname{tr}(SX)-\log\det X-\mathbf1^T\nu$. If $S\succ0$, its minimizer is $X=S^{-1}$ and its value is
+
+
+\[
+g(\nu)=\log\det S+n-\mathbf1^T\nu.
+\]
+
+If $S$ is not positive definite, the infimum over $X\succ0$ is $-\infty$: a nonpositive eigen-direction can be sent to infinity, and the logarithm supplies the divergence in the zero case. Thus the dual maximizes this concave $g$ over $S\succ0$. Its derivatives are
+
+
+\[
+\nabla g(\nu)=\operatorname{diag}(S^{-1})-\mathbf1,\qquad \nabla^2g(\nu)=-(S^{-1}\circ S^{-1}).
+\]
+
+Dual Newton therefore solves a system with the same Hadamard-square form evaluated at $S^{-1}$. The primal reduced matrix is evaluated at the feasible $X$. The reduced matrices coincide when $X=S^{-1}$, in particular at the primal-dual optimum. Exact equality of the reduced matrices requires only that the corresponding entries have equal squares. For example, opposite signs of the same off-diagonal can yield the same Hadamard square.
+
+
+In the hand example $S=C$ at $\nu=0$ and has eigenvalues $1/2,-1/2,0$, so that start is outside the dual domain. At $\nu=\mathbf1$, $S=I+C\succ0$ with
+
+
+\[
+S^{-1}=\begin{pmatrix}4/3&-2/3&0\\-2/3&4/3&0\\0&0&1\end{pmatrix}.
+\]
+
+Its diagonal residual is $(1/3,1/3,0)^T$. The negative dual Hessian has first block $\frac19\begin{pmatrix}16&4\\4&16\end{pmatrix}$ and third diagonal $1$, so the Newton direction is $(3/20,3/20,0)^T$. The full step adds a nonnegative diagonal to $S$ and preserves positive definiteness. Initially $S^{-1}$ fails the primal unit-diagonal condition. After the full dual step its first two diagonal entries are both $(23/20)/[(23/20)^2-(1/2)^2]=460/429$, still larger than one. The primal reduced matrix was $I$ at its start and the primal full step preserves unit diagonal. The two updates solve distinct residual equations.
+
+
+\ReflectionHeading{F32}
+
+\ReflectionSub{Central insight}
+
+The primal and dual Newton equations share a Hadamard-square form. The primal system evaluates it at a feasible correlation matrix, while the dual evaluates it at the inverse slack. The numerical steps separate these two choices of state.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Eliminate a matrix Newton direction through a two-sided Hessian operator and solve a Schur system with one unknown per constraint.
+  \item \textbf{Recognition signals:} A matrix variable in $\mathbb S^n_{++}$, a log-determinant term, and $p\ll n^2$ linear constraints $\langle A_i,X\rangle=b_i$.
+  \item \textbf{Action:} Write $\mathcal H_X[D]=X^{-1}DX^{-1}$ and its inverse $Y\mapsto XYX$ without vectorizing; substitute into the constraints to get $M_{ij}=\operatorname{tr}(A_iXA_jX)$; prove $M\succ0$ by a trace identity; recover $D$.
+  \item \textbf{Mechanism:} In vectorized form the Hessian is $X^{-1}\otimes X^{-1}$, whose inverse is $X\otimes X$; diagonal constraints turn $M$ into the Hadamard square $X\circ X$.
+  \item \textbf{Assumptions:} $X\succ0$; linearly independent constraint matrices; dense linear algebra.
+  \item \textbf{Transfer:} Interior-point methods for SDPs over correlation matrices, dual Newton methods for correlation calibration, sparse precision estimation, and Kronecker-factored curvature in neural-network optimizers.
+  \item \textbf{Failure modes:} Vectorizing the Hessian; starting dual Newton at an infeasible $\nu$; treating a small decrement as a global certificate; losing positive definiteness without a Cholesky check.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} Correlation matrices are the feasible set, called the elliptope, of two families of learning and estimation problems. One is calibration: Gaussian-copula models and risk models need a valid correlation matrix close to an estimated one. \href{https://doi.org/10.1093/imanum/22.3.329}{Higham (2002)}. The other is SDP relaxation: the max-cut relaxation minimizes $\operatorname{tr}(CX)$ over the elliptope, and related relaxations are used for clustering and MAP inference. \href{https://doi.org/10.1145/227683.227684}{Goemans and Williamson (1995)}. Newton's method on an $n\times n$ matrix variable has about $n^2/2$ unknowns. A dense factorization of the vectorized KKT system therefore costs $O(n^6)$, about $6.6\times10^{14}$ operations and $126$ GB of storage at $n=500$.
+
+
+\textbf{How F32 is that problem.} F32 with the cost $C$ replaced by $tC$ is exactly the centering problem of a barrier method for $\min\{\operatorname{tr}(CX):\operatorname{diag}X=\mathbf1,\ X\succeq0\}$. Its solution traces the central path as $t\to\infty$. Each part supplies one component of such a solver.
+
+
+\begin{itemize}
+  \item Part (a) characterizes the center.
+  \item Parts (b)–(c) reduce each Newton step to an SPD system of order $n$, with $O(n^3)$ work.
+  \item Part (d) supplies the domain-first line search and shows that one step already closes about $94\%$ of the gap in the example.
+  \item Part (e) gives the alternative solver in $n$ dual variables, and shows its domain and feasibility differ from the primal ones.
+\end{itemize}
+
+\textbf{Research method 1: interior-point Schur complements.} Primal–dual interior-point methods for this SDP solve, at each iteration, a system with matrix $M_{ij}=\operatorname{tr}(A_iZ^{-1}A_jX)$. For diagonal constraints this is $Z^{-1}\circ X$, the primal–dual analogue of $X\circ X$. Helmberg, Rendl, Vanderbei and Wolkowicz use this structure for max-cut relaxations. \href{https://doi.org/10.1137/0806020}{Helmberg et al. (1996)}.
+
+
+\textbf{Research method 2: dual Newton for calibration.} The Frobenius nearest-correlation and least-squares covariance-adjustment problems are not F32, but they dualize the same linear matrix constraints into $n$ dual variables. \href{https://doi.org/10.1137/040609902}{Boyd and Xiao (2005)}; \href{https://doi.org/10.1137/050624509}{Qi and Sun (2006)}. Qi and Sun solve the nearest-correlation dual by a semismooth Newton method with quadratic convergence. Part (e) is the smooth log-determinant analogue. It shows the practical tradeoff: dual iterates live in $\mathbb R^n$, but they need a start with $C+\operatorname{Diag}(\nu)\succ0$, for example $\nu=(\varepsilon-\lambda_{\min}(C))\mathbf1$. Their inverse slacks are not correlation matrices until convergence; the example gives diagonal entries $460/429$ after one step.
+
+
+\textbf{Conditioning, a consequence of (c).} On the unit-diagonal slice, Schur's eigenvalue bounds for Hadamard products give
+
+
+\[
+\lambda_{\min}(X)\le\lambda_{\min}(X\circ X),\qquad\lambda_{\max}(X\circ X)\le\lambda_{\max}(X),\qquad\text{so}\qquad\kappa(X\circ X)\le\kappa(X).
+\]
+
+The lower bound follows from (c): $\operatorname{tr}(VXVX)\ge\lambda_{\min}(X)\operatorname{tr}(VXV)=\lambda_{\min}(X)\|v\|^2$. The full Hessian $X^{-1}\otimes X^{-1}$ has condition number $\kappa(X)^2$. The reduced system is therefore no worse conditioned than $X$ itself, even near a singular optimum.
+
+
+\textbf{Transfer of the operator trick.} The same two-sided inversion makes Kronecker-factored curvature cheap. If a layer's curvature is approximated by $A\otimes G$, then $(A\otimes G)^{-1}\operatorname{vec}(V)=\operatorname{vec}(G^{-1}VA^{-1})$, which is how K-FAC preconditions a weight gradient. \href{https://proceedings.mlr.press/v37/martens15.html}{Martens and Grosse (2015)}. The Kronecker form is exact in F32 and an approximation in K-FAC. Sparse precision estimation by QUIC also builds its Newton model from the log-determinant Hessian $X^{-1}\otimes X^{-1}$, adding an $\ell_1$ penalty. \href{https://www.jmlr.org/papers/v15/hsieh14a.html}{Hsieh et al. (2014)}.
+
+
+\textbf{Limits.} The reduction removes the $O(n^6)$ factorization but leaves $O(n^3)$ matrix products and Cholesky factorizations per step. For large $n$, first-order or low-rank methods replace Newton. The decrement certifies a model reduction, not a global gap, unless self-concordance bounds are invoked.
+
+
+\textbf{Research extension.} Implement the barrier method for a small max-cut relaxation by repeating F32 with increasing $t$. Compare the number of Newton steps per centering with the primal–dual method's iteration count.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Dense $O(n^3)$ work remains; large sparse problems may need different solvers. A feasible primal matrix is not automatically a dual inverse slack, and a small decrement alone is not a global error certificate. Cholesky domain checks are essential near the PSD boundary.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Count the unknowns and the leading dense factorization cost of the vectorized KKT system for $n=500$. Then list the $O(n^3)$ operations that remain in the reduced method of (d).
+  \item Prove $\lambda_{\min}(X\circ X)\ge\lambda_{\min}(X)$ for unit-diagonal $X\succ0$ from the trace identity in (c). Compare it with the bound $\lambda_{\min}(X)^2$ obtained from the Frobenius form. Which is sharper, and why does $\lambda_{\min}(X)\le1$ hold on this slice?
+  \item Show that F32 with cost $tC$ is the barrier centering problem for the max-cut relaxation. As $t$ grows, what happens to the duality gap at the center, assuming the standard barrier bound of $n/t$?
+\end{enumerate}
+
+\ExtensionHeading{}{F32}
+
+For $n=10$, draw an $n\times n$ matrix $G$ with independent standard-normal entries from a pseudorandom generator seeded with 9 and set $C=(G+G^T)/(2\sqrt n)$. Compare primal and dual Newton residual histories, using Cholesky checks in both domains; investigate how near-singular optimizers affect conditioning. This is an experiment proposal, not a general performance theorem.
+
+
+\begin{hint}
+\hintitem{}{Start the primal at $X=I$ and the dual at $\nu=(\varepsilon-\lambda_{\min}(C))\mathbf1$. Record $\kappa(X\circ X)$ and $\kappa(X)$ at each primal iterate to test the bound above.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-10.2 PDF pp. 155–156 (objective, diagonal KKT condition, feasible Newton equations, matrix elimination and domain-first Armijo algorithm). Its reference to an older “lecture 11” corresponds in the supplied slides to \path{bv_cvxslides.pdf} Ch. 10 slides 10.23–10.25, PDF pp. 350–352. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 10 PDF pp. 327–352. \textbf{ORIGINAL modifications:} The explicit $3\times3$ data, structured cost comparison, closed-form two-dimensional benchmark and numerical primal/dual Newton comparison extend the matrix calculus and elimination in parts (a)–(c). The source's Matlab implementation and $n=10$–$100$ random benchmark are replaced by an algorithm specification and optional reproducible investigation to keep the required exercise within 120 minutes.
+\end{sourcenote}
+
+\end{fullonly}

@@ -1,0 +1,908 @@
+
+\WorkbookChapter{3}{Convex formulations and geometric structure}
+
+This chapter develops two skills for working with convex models. First, choose a formulation that preserves the meaning of a problem while making it easier to solve. Then examine what a convex relaxation preserves when the original problem has rank or geometric restrictions. The examination focus is on first-order optimality, conic representations, domain checks, and the difference between equivalence and relaxation.
+
+
+\textbf{Prerequisites} — F03, basic linear algebra, the Euclidean norm, the spectral theorem for symmetric matrices, and the convex tangent inequality. F09 uses the duality and LP results from F11 and F15. F10 follows F08 and F11. These later prerequisites govern when to return to the corresponding exercise.
+
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Exercise} & \textbf{Role} & \textbf{Level} & \textbf{Independent solving time} \\
+\midrule\endhead
+F07 & Tier A \textperiodcentered{} Comprehensive revision & 2 — Standard & 110 min \\
+F08 & Tier A \textperiodcentered{} Research & 4 — Challenging & 110 min \\
+F09 & Tier B \textperiodcentered{} Extended research & 4 — Challenging & 130 min \\
+F10 & Tier C \textperiodcentered{} Advanced capstone & 5 — Advanced & 180 min \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+The essential path is F07 followed by F08, with an estimated 220 minutes of independent solving. The extended exercise and capstone together add 310 minutes. These estimates exclude reflection, optional extensions and solution review.
+
+
+\ExerciseHeader{3.1}{A convex design model in several standard forms}{F07}{Comprehensive revision}{Tier A}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Comprehensive revision synthesized from lecture and textbook problems. \textbf{Difficulty and time} — Level 2, about 110 minutes. \textbf{Prerequisite} — F03. \textbf{Priority} — High.
+\end{exmeta}
+
+\textbf{Learning objectives} — Certify an optimizer, reformulate small models as LPs, QPs, SOCPs or SDPs, and verify that the domain and feasible points survive each transformation. The exercise uses different stages of a two-channel design and classification model to rehearse these standard operations.
+
+
+\ProblemHeading
+
+A sensor design mixes three configurations with response columns $(1,0)^T$, $(0,1)^T$, and $(1,1)^T$. Let
+
+
+\[
+A=\begin{pmatrix}1&0&1\\0&1&1\end{pmatrix},\qquad
+b=\begin{pmatrix}1/4\\1/4\end{pmatrix},\qquad
+r(x)=Ax-b,\qquad q(x)=\tfrac12\|r(x)\|_2^2.
+\]
+
+Use $\Delta_3=\{x\in\mathbb R^3:x\ge0,\ \mathbf1^Tx=1\}$, where vector inequalities are componentwise and $\mathbf1$ is the all-ones vector. Write $e_i$ for a coordinate vector. Later stages model gain allocation and discrimination in the two-channel feature space. On symmetric matrices, $M\succeq0$ means $v^TMv\ge0$ for every vector $v$.
+
+
+\PartHeading{a}{Certify two fits}{20}
+
+For a differentiable convex objective on a convex feasible set, derive the first-order feasible-direction criterion for global optimality and explain why a local minimum satisfies it. Reduce the criterion to coordinate tests on $\Delta_3$. Apply it to certify $x=(1/2,1/2,0)^T$ for $q$. Then drop nonnegativity, keeping the affine constraint $\mathbf1^Tx=1$. Give the corresponding subspace criterion and find an optimizer for the affine problem.
+
+
+\begin{hint}
+\hintitem{1}{Test directions along feasible segments and use the tangent inequality for the converse.}
+\hintitem{2}{On the simplex test its vertices. On the affine model every direction in the equality's null space is allowed with either sign.}
+\end{hint}
+
+\PartHeading{b}{Epigraphs and recoverability}{15}
+
+Write minimizing $\|r(x)\|_2$ over $\Delta_3$ as a problem with a scalar objective and an epigraph constraint. State the domain of the epigraph objective and distinguish it from the feasible set. Eliminate the equality $\mathbf1^Tx=1$ to obtain a model in two weight variables and explain how to recover an optimizer in the original coordinates. Say what happens to feasibility if the norm inequality is squared while its scalar right-hand side has no explicit sign constraint. Give a concrete witness with the supplied data.
+
+
+\begin{hint}
+\hintitem{1}{Express $x_3$ in terms of the first two weights.}
+\hintitem{2}{A negative epigraph coordinate can have a large square.}
+\end{hint}
+
+\PartHeading{c}{Change the norm or the cone}{25}
+
+With the mixture constraints retained, formulate minimizing $\|r(x)\|_\infty$ as an LP and minimizing $\|r(x)\|_2$ as an SOCP. Give an equivalent LMI for the SOCP's norm inequality and check the zero value of its epigraph variable separately. Classify minimizing $q(x)$ with just the mixture constraints and minimizing $q(x)$ with the additional constraint $\|r(x)\|_2^2\le\rho^2$ for a fixed $\rho\ge0$. Show how a squared affine norm epigraph can be written as an SOC constraint. Briefly explain how these constructions extend from the examples to convex QPs and QCQPs.
+
+
+\begin{hint}
+\hintitem{1}{Use two linear inequalities per residual for the infinity norm and a block matrix for the Euclidean norm.}
+\hintitem{2}{For the squared norm, look for two nonnegative scalars whose product bounds the square and one of which equals one.}
+\end{hint}
+
+\PartHeading{d}{Positive gains}{15}
+
+A different stage chooses gains $g_1,g_2>0$ to minimize $g_1^{-1}+g_2^{-1}$ subject to $g_1+2g_2\le3$ and $g_1g_2\ge1/4$. A monomial is a positive coefficient times a product of real powers of positive variables, and a posynomial is a sum of monomials. Write this model in geometric-program form, then change variables to obtain an equivalent convex problem. State the inverse map and give one feasible point in both coordinates.
+
+
+\begin{hint}
+\hintitem{1}{Turn the lower bound on the product into an upper bound on a monomial.}
+\hintitem{2}{After taking logarithms of the variables, a monomial becomes an exponential of an affine function.}
+\end{hint}
+
+\PartHeading{e}{Feasibility tests for a fractional score}{15}
+
+Over $\Delta_3$, minimize $R(x)=(1+x_3)/(2+x_1)$. Prove quasiconvexity by constructing a feasibility test for any trial level $\alpha$. Explain the bisection update on a bracket with an infeasible lower endpoint and a feasible upper endpoint. Start with $[0,1]$, run two exact tests, and give the resulting bracket and a feasible witness at its upper endpoint. Then explain why this particular linear-fractional objective also admits direct minimization over the vertices, and find its exact minimum.
+
+
+\begin{hint}
+\hintitem{1}{Fix the trial level before removing the denominator.}
+\hintitem{2}{At the first trial test a simplex vertex. For infeasibility compare the smallest possible numerator with the largest possible denominator.}
+\end{hint}
+
+\PartHeading{f}{Margin, center and tradeoff}{20}
+
+The labeled feature points are $(2,0),\allowbreak(2,1)$ with label $+1$ and $(-2,0),\allowbreak(-2,1)$ with label $-1$. For points $z_i$ and labels $y_i$, start from maximizing the margin $m$ subject to $\|w\|_2\le1$ and $y_i(w^Tz_i+\beta)\ge m$. Derive the equivalent hard-margin QP for positive optimal margin and compute an optimal separating plane and the margin. Use the reduced weight triangle $T=\{(u,v):u,v\ge0,\ u+v\le1\}$ from (b) for a second application of the ball-support calculation: find its Chebyshev radius and center in the Euclidean $(u,v)$ coordinates. Here a Chebyshev center is the center of a largest Euclidean ball contained in the cell. Finally, interpret the two costs $\|r(x)\|_2$ and $1-x_3$ over $\Delta_3$. Why is every minimizer of their weighted sum with both weights positive Pareto optimal?
+
+
+\begin{hint}
+\hintitem{1}{Normalize a positive feasible margin to one, and use a pair of points with equal second coordinate to bound the margin.}
+\hintitem{2}{For an affine halfspace, maximize its linear functional over the candidate ball. A strict improvement in one cost with the other unchanged or improved decreases a positively weighted sum.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{3.1}{F07}
+
+\SolutionPart{a}
+
+Let $f$ be differentiable and convex on a neighborhood of the feasible set under consideration. If $x$ is a local minimum on a convex feasible set $S$, moving from $x$ along any segment toward $u\in S$ yields $\nabla f(x)^T(u-x)\ge0$ by the right derivative at zero. Conversely, this condition for all $u\in S$ and the convex tangent inequality give $f(u)\ge f(x)$, so $x$ is global.
+
+
+On the simplex, $u$ is a convex combination of the vertices, so it suffices to require $\nabla_i f(x)\ge\nabla f(x)^Tx$ for all $i$. Because the right side is the $x$-weighted average of the left sides, equality is forced on every positive coordinate of $x$. The Hessian $A^TA$ is singular in ambient coordinates, but $Av=0$ together with $\mathbf1^Tv=0$ forces $v=0$ for these data. Its restriction to the feasible direction space is positive definite, so both fits below are unique on their respective feasible sets. For the candidate in the question, $r(x)=(1/4,1/4)^T$ and $\nabla q(x)=A^Tr(x)=(1/4,1/4,1/2)^T$. Its weighted mean is $1/4$, verifying the test. On the affine set the gradient must be orthogonal to $\{v:\mathbf1^Tv=0\}$, equivalently a multiple of $\mathbf1$. The point $(3/4,3/4,-1/2)^T$ has sum one and zero residual, hence zero gradient and the smallest possible objective value.
+
+
+\SolutionPart{b}
+
+Minimize $t$ subject to $x\in\Delta_3$ and $\|r(x)\|_2\le t$. The objective $(x,t)\mapsto t$ is finite on all of $\mathbb R^3\times\mathbb R$. The displayed constraints explicitly restrict feasibility. At fixed $x$ the best epigraph value is its norm, so an optimizer projects to an optimizer in $x$ and can be lifted back with the norm value. Put $u=x_1,v=x_2$ and $x=(u,v,1-u-v)^T$. The reduced constraints are $u,v\ge0$, $u+v\le1$ and
+
+
+\[
+\left\|\begin{pmatrix}3/4-v\\3/4-u\end{pmatrix}\right\|_2\le t.
+\]
+
+The weight recovery map is the displayed affine substitution. If we replace the last inequality by its squared version without also imposing $t\ge0$, then $u=v=1/2,t=-1$ is feasible in the squared model because the squared norm is $1/8\le1$. The original norm is nonnegative and cannot be at most $-1$. The unsigned squared minimization is even unbounded below since arbitrarily negative $t$ become feasible at a fixed weight vector.
+
+
+\SolutionPart{c}
+
+For the infinity norm, minimize $t$ subject to $x\in\Delta_3$ and $-t\mathbf1\le r(x)\le t\mathbf1$. These are affine inequalities in $(x,t)$, so this is an LP. For the Euclidean norm, the epigraph model of (b) is an SOCP, meaning it has a linear objective and affine and second-order cone constraints. For $r=r(x)\in\mathbb R^2$, its norm condition is equivalent to
+
+
+\[
+\begin{pmatrix}tI_2&r\\r^T&t\end{pmatrix}\succeq0.
+\]
+
+For $t>0$, the Schur complement of the positive definite top-left block is $t-\|r\|_2^2/t$. For $t=0$, PSD of each principal minor involving the last row forces the corresponding $r_i=0$. Conversely $t=0,r=0$ gives the zero matrix. For $t<0$, the negative diagonal makes PSD impossible. The block entries are affine, so the condition is an LMI and gives an SDP representation.
+
+
+With only the mixture constraints, $q$ gives a convex QP with Hessian $A^TA\succeq0$. The additional quadratic inequality gives a convex QCQP. To convert a product bound to a norm, use the identity $(s+1)^2-(s-1)^2=4s$. It suggests the factors $2r$ and $s-1$ below. The epigraph condition $\|r\|_2^2\le s$ is equivalent to
+
+
+\[
+\left\|\begin{pmatrix}2r\\s-1\end{pmatrix}\right\|_2\le s+1.
+\]
+
+In the forward direction $s\ge0$ and squaring preserves the inequality. In the reverse direction the right-hand side is nonnegative, and squaring and canceling gives $4\|r\|_2^2\le4s$, hence also $s\ge0$. For $x^TPx+b^Tx+c$ with $P\succeq0$, write $P=L^TL$ and apply this squared norm representation to $Lx$, absorbing the affine term into the epigraph level or the right-hand side. Apply it to the objective and each quadratic constraint of a convex QCQP. An LP already admits a conic form using nonnegative slack, and the norm cones in these SOCPs admit the LMI above. This construction uses positive semidefinite quadratic terms.
+
+
+\SolutionPart{d}
+
+The objective is posynomial. Normalize the two bounds as $(g_1+2g_2)/3\le1$ and $g_1^{-1}g_2^{-1}/4\le1$. With $z_i=\log g_i$, an equivalent convex model is
+
+
+\[
+\begin{array}{ll}
+\text{minimize} & \log(e^{-z_1}+e^{-z_2})\\
+\text{subject to} & \log(e^{z_1}+2e^{z_2})\le\log3,\\
+&-z_1-z_2\le\log4.
+\end{array}
+\]
+
+Taking the logarithm of the positive objective preserves its minimizers. The log-sum-exp expressions are convex, with the coefficient $2$ represented by adding $\log2$ to its exponent. The map has inverse $g_i=e^{z_i}$ and carries $(g_1,g_2)=(1,1)$ to $(z_1,z_2)=(0,0)$, both feasible with the respective objectives $2$ and $\log2$.
+
+
+\SolutionPart{e}
+
+On the simplex, $2+x_1\ge2$. Thus $R(x)\le\alpha$ holds exactly when $1+x_3\le\alpha(2+x_1)$. At fixed $\alpha$ this is an affine constraint, giving convex sublevels and a linear feasibility oracle. At a midpoint trial, replace the upper endpoint and store a witness if feasible, and otherwise replace the lower endpoint. Feasibility is monotone in $\alpha$, so these changes maintain the bracket. The ratio is continuous on the compact simplex and a minimum is attained. Initially $0$ is infeasible and $1$ is feasible. At $\alpha=1/2$, $e_1$ is a witness because $R(e_1)=1/3$. At $\alpha=1/4$ no point is feasible because $1+x_3\ge1$ and the denominator is at most $3$. The resulting bracket is $(1/4,1/2]$ with witness $e_1$. Bisection demonstrates a general feasibility method, but is unnecessary for this instance. If $N,D$ are affine and $D(v_j)>0$ at polytope vertices, then at $x=\sum_j\theta_jv_j$,
+
+
+\[
+\frac{N(x)}{D(x)}=\sum_j\frac{\theta_jD(v_j)}{\sum_h\theta_hD(v_h)}\frac{N(v_j)}{D(v_j)}.
+\]
+
+These are convex weights, so a minimum occurs at a vertex. Here the three values are $1/3,1/2,1$, giving the exact minimum $1/3$. This shortcut need not survive replacing the numerator by a general convex function.
+
+
+\SolutionPart{f}
+
+For a feasible $m>0$, let $a=w/m$ and $d=\beta/m$. Then $y_i(a^Tz_i+d)\ge1$ and $\|a\|_2\le1/m$. Conversely a feasible pair $(a,d)$ has $a\ne0$ because both labels are present. Taking $(w,\beta,m)=(a/\|a\|_2,d/\|a\|_2,1/\|a\|_2)$ gives a feasible normalized margin. These two maps give the exact optimum relationship and yield the hard-margin QP with objective $\|a\|_2^2$ and affine margin constraints. For $(2,0)$ and $(-2,0)$ the constraints imply $2a_1+d\ge1$ and $2a_1-d\ge1$. Hence $a_1\ge1/2$, and $a=(1/2,0)^T,d=0$ attains the lower norm bound and satisfies all constraints. The plane is $z_1=0$ and the optimal normalized margin is $2$.
+
+
+The center problem reuses the feasible triangle from (b) and the ball support calculation from F02(a). A ball of radius $s\ge0$ centered at $c=(c_1,c_2)$ lies in $h^Tz\le b_0$ exactly when $h^Tc+s\|h\|_2\le b_0$. Applied to $T$, this gives the LP
+
+
+\[
+\max s\quad\text{subject to}\quad c_1\ge s,\quad c_2\ge s,\quad
+c_1+c_2+\sqrt2s\le1,\quad s\ge0.
+\]
+
+Adding the first two bounds proves $(2+\sqrt2)s\le1$. Equality is attainable only at $c_1=c_2=s$, so the radius is $s=1/(2+\sqrt2)$ and the center is uniquely $(s,s)$. This radius is measured in the reduced coordinates, not the inherited metric on the original affine plane in $\mathbb R^3$.
+
+
+The residual norm measures fit and $1-x_3=x_1+x_2$ is a unit cost on the weights assigned to configurations 1 and 2. The fits in (a) minimize the first cost on the simplex, whereas $e_3$ minimizes the second with larger residual. A point that improves one cost strictly and does not worsen the other would have a strictly smaller positively weighted sum. Thus any weighted-sum minimizer is Pareto optimal.
+
+
+\ReflectionHeading{F07}
+
+\ReflectionSub{Central insight}
+
+Reformulation is a statement about what feasible points and objective values correspond to one another. The epigraph and log changes work because they admit an explicit recovery map. The squared norm test illustrates how a missing sign condition can change the feasible set and the optimal value.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Certify equivalence before selecting a solver.
+  \item \textbf{Recognition signals:} A model contains a norm, ratio, product, equality elimination, or margin scale.
+  \item \textbf{Action:} Declare transformed domains, prove forward and recovery maps, and retain a feasible witness for level-set bisection.
+  \item \textbf{Mechanism:} Epigraphs preserve objective minima; positive rescaling preserves inequalities; standard cones encode norm and quadratic bounds.
+  \item \textbf{Assumptions:} Known sign before squaring, positive GP variables, positive ratio denominator, and positive separating margin for margin normalization.
+  \item \textbf{Transfer:} Fixed-feature SVMs, robust ensemble fitting, and convex-model compilation.
+  \item \textbf{Failure modes:} A mathematically equivalent SDP may be much more expensive than its SOCP representation; singular ambient curvature must be tested on feasible directions; infeasible hard margins require a changed model.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+Training a fixed-feature classifier or fitting an ensemble starts with a modeling choice, not an algorithm name. Part (a) certifies an optimum; (b) establishes a recoverable epigraph model; (c) selects LP, SOCP or SDP representations according to the residual geometry. The same Euclidean constraint can be encoded by a small norm cone or a larger PSD block. The latter is a correct equivalence but need not be a good computational choice. Disciplined convex programming uses verified composition rules and canonical transformations of this kind to compile convex models; the exercise supplies the mathematical checks such a compiler needs.
+
+
+Part (d) shows that convexity may emerge after a logarithmic change with an explicit inverse. Part (e) trains the general habit of solving feasibility at a fixed objective level and also asks when a more specialized vertex argument makes bisection unnecessary. Part (f) derives the hard-margin SVM by scaling a positive margin to one: minimizing normal length maximizes geometric distance $1/\|a\|_2$. It then reuses (b)'s weight triangle and the ball-support formula to find its robust interior radius. Positive scalarization weights transfer F01(d)'s Pareto reasoning to fit versus mixture cost.
+
+
+These are foundational modeling connections. Jointly learning neural features invalidates the affine-score convexity argument, numerical feasibility tolerances affect bisection, and the radius in reduced coordinates depends on the chosen metric. A useful next test is the existing robust-margin extension: F02(a)'s support formula makes the adversarial margin constraint explicit, so representation and robustness can be checked together.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The margin normalization requires a positive feasible margin. The equivalence of the squared and unsquared norm inequalities depends on the right-hand side being nonnegative. The triangle center is unique here; other compact polytopes can have multiple Chebyshev centers. A feasibility oracle must handle its numerical accuracy separately when used in a practical bisection algorithm.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Compare the dimensions of the SOC and PSD representations in (c). Which mathematical equivalence would you retain while choosing a different numerical representation?
+  \item Repeat the triangle-center calculation using the metric inherited from $(u,v)\mapsto(u,v,1-u-v)$ in $\mathbb R^3$. Which halfspace support formula changes?
+  \item Perturb one labeled point until the classes cease to be strictly separable. Identify the first failed step of the margin normalization, and propose a slack-variable objective that restores feasibility.
+\end{enumerate}
+
+\ExtensionHeading{Uncertain features}{F07}
+
+Suppose each labeled point may move anywhere in a Euclidean ball of radius $\varepsilon\ge0$ about its nominal position, independently of the other points. Reformulate the requirement of hard margin at least one for every allowed perturbation as an SOCP with a convex objective. Decide for which $\varepsilon$ the four points in (f) still admit such a classifier.
+
+
+\begin{hint}
+\hintitem{}{Use the minimum of a linear score over each perturbation ball. Compare the two points with equal second coordinate and opposite labels.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+LECTURE & \path{bv_cvxslides.pdf}, slides 4.2–4.12 (PDF pp. 89–99), 4.14–4.29 (pp. 101–116), 4.31–4.40 (pp. 118–127), 4.47–4.55 (pp. 134–142), 4.57–4.63 (pp. 144–150), and 8.11–8.14 (pp. 254–257) & Standard form, conic modeling, domain-preserving transformations, GP, quasiconvex bisection, Pareto optimality and classification. \\
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-4.3 p. 78, TB-4.7 pp. 81–82, and TB-4.11 pp. 86–87 (PDF pages) & Replaces box optimality with simplex and affine optimality, uses an explicit bracketed fractional example, and adapts norm epigraphs to the same residual. \\
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-4.26 pp. 99–100 and TB-4.40 pp. 112–113 (PDF pages) & Adapts the hyperbolic constraint and conic embeddings, including the zero level in the LMI. \\
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-8.23 pp. 234–235 (PDF pages) & Supplies the margin scaling technique. The exercise gives fresh labeled points and adds the center calculation. \\
+ORIGINAL & Numerical mixture, gain and classification variants and the optional robust margin & One concrete design setting for the revision tools. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}
+
+\ExerciseHeader{3.2}{Selecting a low dimensional subspace}{F08}{Research investigation}{Tier A}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Research adapted from ADD-4.31. \textbf{Difficulty and time} — Level 4, about 110 minutes. \textbf{Prerequisite} — F07 and the spectral theorem. \textbf{Priority} — Essential Tier A.
+\end{exmeta}
+
+\textbf{Learning objectives} — Compare a subspace selection problem with a convex model, construct optimizers, and examine how the objective and eigenvalue ties affect what the relaxation returns.
+
+
+\ProblemHeading
+
+Let $A\in\mathbb R^{n\times n}$ and $0\le k\le n$ be an integer. Minimize $\operatorname{tr}(AP)$ over the symmetric rank-$k$ orthogonal projectors, that is, symmetric matrices satisfying $P^2=P$ and $\operatorname{rank}P=k$. Compare with minimizing the same objective over
+
+
+\[
+\mathcal F_k=\{P\in\mathbb S^n:0\preceq P\preceq I,\ \operatorname{tr}P=k\}.
+\]
+
+Here $P\preceq I$ means $I-P\succeq0$, and $\mathbb S^n$ is the space of real symmetric matrices.
+
+
+\PartHeading{a}{What is retained?}{15}
+
+Show which part of $A$ determines the objective for symmetric $P$. Prove that the second problem is a convex relaxation, establish attainment of its minimum, and determine the direction of the bound it gives on the original minimum.
+
+
+\begin{hint}
+\hintitem{1}{Transpose inside the trace.}
+\hintitem{2}{Use the possible eigenvalues implied by $P^2=P$ and by the two semidefinite inequalities.}
+\end{hint}
+
+\PartHeading{b}{A scalar budget problem}{25}
+
+For arbitrary $c\in\mathbb R^n$, minimize $c^Tz$ over $0\le z_i\le1$ and $\sum_i z_i=k$. Determine whether an optimal vector in $\{0,1\}^n$ always exists, and prove your answer. Give the optimal value in terms of the sorted coordinates of $c$, and explain why the result concerns the existence of an integral optimizer.
+
+
+\begin{hint}
+\hintitem{1}{If an optimizer has a fractional coordinate, why must the integer sum force at least one more fractional coordinate?}
+\hintitem{2}{Perturb two fractional coordinates in opposite directions without changing their sum, check what optimality forces on their costs, and move until one hits an endpoint.}
+\end{hint}
+
+\PartHeading{c}{Relate the two optimizations}{35}
+
+Work in an orthonormal eigenbasis of the matrix that determines the objective in (a). Find which entries of the transformed decision matrix affect the objective and what restrictions they satisfy. Use (b), or its result after attempting the proof, to determine whether the relaxed and projector problems have the same optimal value. Construct a projector solution if the values coincide.
+
+
+\begin{hint}
+\hintitem{1}{Compute the trace in the basis where the coefficient matrix is diagonal.}
+\hintitem{2}{Ask whether a candidate scalar vector always gives a feasible matrix when placed on the diagonal in that basis.}
+\end{hint}
+
+\PartHeading{d}{Ties and endpoints}{20}
+
+For $0<k<n$, describe all relaxed minimizers in terms of the eigenspaces strictly below, at, and strictly above the $k$th smallest eigenvalue of the symmetric coefficient. Include when the optimizer is unique and how the cases $k=0,n$ work. Apply your description for $k=2$ to
+
+
+\[
+A=\begin{pmatrix}2&3&0\\-1&2&0\\0&0&3\end{pmatrix}.
+\]
+
+Find the value, give one optimal projector and give an optimal relaxed matrix of higher rank if one exists.
+
+
+\begin{hint}
+\hintitem{1}{Subtract the cutoff eigenvalue from the diagonal coefficients, using the fixed trace.}
+\hintitem{2}{A zero diagonal entry in a PSD matrix forces that row and column to vanish. You can also apply this fact to $I-P$.}
+\end{hint}
+
+\PartHeading{e}{Change the objective}{15}
+
+For $n=2,k=1$, replace the linear objective by $\|P-I_2/2\|_F^2$, where $\|M\|_F^2=\operatorname{tr}(M^TM)$. Determine the two optimal values and the ranks of optimal matrices. Explain what this says about the role of linearity in (c).
+
+
+\begin{hint}
+\hintitem{1}{Compare the relaxed point with a rank-one projector.}
+\hintitem{2}{Compute $\|P-I_2/2\|_F^2$ from the eigenvalues of $P$.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{3.2}{F08}
+
+\SolutionPart{a}
+
+Write $S=(A+A^T)/2$. For symmetric $P$, $\operatorname{tr}(AP)=\operatorname{tr}((AP)^T)=\operatorname{tr}(PA^T)=\operatorname{tr}(A^TP)$, giving $\operatorname{tr}(AP)=\operatorname{tr}(SP)$. A symmetric orthogonal projector has eigenvalues in $\{0,1\}$, so it obeys the two semidefinite inequalities and its trace equals its rank. The constraints defining $\mathcal F_k$ are convex and closed. The set is bounded since every eigenvalue lies between zero and one, and it is nonempty because a diagonal rank-$k$ projector exists. Its continuous linear objective attains a minimum on it. Containing every eligible projector makes the relaxed value a lower bound for minimization.
+
+
+\SolutionPart{b}
+
+The scalar feasible set is compact and nonempty so an optimum exists. If an optimum has a fractional coordinate, it has at least two because all other integer coordinates and the total are integers. At two fractional coordinates $i,j$, sufficiently small steps in both directions along $e_i-e_j$ are feasible. Optimality then forces $c_i=c_j$. Move along this direction to an endpoint of the feasible step interval, where at least one coordinate becomes integral. This preserves the objective and does not affect the other coordinates. Repeating reduces the number of fractional coordinates until it is zero. Among the integral vectors, choose $k$ coordinates with smallest coefficients, yielding the sum of the $k$ smallest entries, with the empty sum for $k=0$. Ties may permit fractional optima. For example, $c=0$ allows $z=(1/2,1/2)$ at $k=1$.
+
+
+\SolutionPart{c}
+
+Let $S=U\operatorname{Diag}(s)U^T$ with $s_1\le\cdots\le s_n$ and $U$ orthogonal. Put $Y=U^TPU$ and $z_i=Y_{ii}$. The two PSD inequalities give $0\le z_i\le1$ by testing the coordinate vectors, and $\sum_i z_i=k$ by trace invariance. The objective is
+
+
+\[
+\operatorname{tr}(SP)=\operatorname{tr}(\operatorname{Diag}(s)Y)=\sum_i s_i z_i.
+\]
+
+Conversely, any feasible $z$ from (b) gives a feasible diagonal $Y=\operatorname{Diag}(z)$ and thus a feasible $P$. The relaxed minimum is therefore $\sum_{i=1}^k s_i$. Choose $z_i=1$ for the first $k$ entries and zero elsewhere. The resulting $P=\sum_{i=1}^k u_i u_i^T$, where $u_i$ are the corresponding columns of $U$, is a rank-$k$ projector attaining the same value. The two minima coincide.
+
+
+\SolutionPart{d}
+
+Let $\tau=s_k$ and use the index sets $L=\{i:s_i<\tau\}$, $E=\{i:s_i=\tau\}$, $H=\{i:s_i>\tau\}$. Since $\sum_i z_i=k$, the objective equals $\tau k+\sum_i(s_i-\tau)z_i$. The sum is at least $\sum_{i\in L}(s_i-\tau)$ because each $z_i$ lies in $[0,1]$. This bound is attainable by (c). Equality requires $z_i=1$ on $L$ and $z_i=0$ on $H$. If a PSD matrix has a zero diagonal entry, the inequality for its $2\times2$ principal minors forces the corresponding row and column to vanish. Apply this fact to $Y$ on $H$ and to $I-Y$ on $L$. The first removes coupling from excluded directions, and the second removes coupling from fully included directions; checking only $Y$ would miss the latter. Therefore all optimal matrices in the eigenbasis have the form
+
+
+\[
+Y=I_L\oplus Z\oplus 0_H,
+\qquad 0\preceq Z\preceq I_E,\qquad \operatorname{tr}Z=k-\#L.
+\]
+
+Conversely every such matrix is feasible and optimal. Here $I_L$ and $I_E$ denote identities on the corresponding coordinate blocks. The trace on $E$ is positive. If it equals $\#E$, then $Z=I_E$, so the optimum is unique. This holds exactly when $s_k<s_{k+1}$. If it is strictly between zero and $\#E$, different projectors in the tie space give different optima. When $k=0$ or $k=n$, the eigenvalue bounds and trace force $P=0$ or $P=I$, respectively.
+
+
+For the given $A$, $S$ has upper $2\times2$ block $\begin{pmatrix}2&1\\1&2\end{pmatrix}$ and last diagonal entry $3$. The unit eigenvectors $u_-=(1,-1,0)^T/\sqrt2$, $u_+=(1,1,0)^T/\sqrt2$, and $e_3$ have eigenvalues $1,3,3$. The value is $4$. The projector $u_-u_-^T+e_3e_3^T$ is optimal. So is $u_-u_-^T+(u_+u_+^T+e_3e_3^T)/2$, of rank three.
+
+
+\SolutionPart{e}
+
+In the relaxed set, $I_2/2$ is feasible and yields value zero. It is the unique minimizer and has rank two. A rank-one projector has eigenvalues $1,0$, so the eigenvalues of its difference from $I_2/2$ are $1/2,-1/2$. The squared Frobenius norm is the sum of their squares, $1/2$, for every projector. Thus the relaxed value is strictly lower for this convex nonlinear objective. Matching values in (c) uses the linear objective, which reduces to a linear score in the diagonal measurements.
+
+
+\ReflectionHeading{F08}
+
+\ReflectionSub{Central insight}
+
+The spectral change of basis makes the linear objective see only a diagonal vector. The scalar budget permits an integral minimizer, and putting it back on the diagonal produces an exact solution in the original projector model. Ties can hide many different matrices behind the same objective value.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Diagonal reduction with exact optimizer reconstruction.
+  \item \textbf{Recognition signals:} A linear matrix objective is optimized over an orthogonally invariant spectral box with integer trace.
+  \item \textbf{Action:} Symmetrize the coefficient, diagonalize it, prove both projection and diagonal lifting, solve the scalar budget, and reconstruct a projector.
+  \item \textbf{Mechanism:} The objective sees only diagonal entries in the coefficient eigenbasis; an integral scalar optimizer exists by exchange.
+  \item \textbf{Assumptions:} Linearity, full orthogonal invariance of feasibility, integer trace, and both PSD inequalities.
+  \item \textbf{Transfer:} Ordinary PCA, spectral relaxations, sparse-PCA modeling and rounding diagnostics.
+  \item \textbf{Failure modes:} Coordinate-dependent penalties or extra constraints can invalidate diagonal lifting; nonlinear objectives can favor fractional spectra; ties can produce high-rank relaxed optima even at equal optimal values.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+PCA seeks a low-dimensional representation retaining variance: for sample covariance $\widehat\Sigma\succeq0$, it maximizes $\langle\widehat\Sigma,P\rangle$ over rank-$k$ orthogonal projectors. Rank and idempotence are nonconvex constraints. The practical question is whether replacing them by $P\in\mathcal F_k$ loses the desired subspace.
+
+
+Part (a) determines the bound direction and removes irrelevant skew-symmetric coefficients. Part (b) discovers an integral optimizer for a scalar spectral budget. Part (c) proves both directions of the diagonal reduction, so with $A=-\widehat\Sigma$ an optimal rank-$k$ projector attains the relaxed value. Part (d) separates value exactness from what a solver returns: tied eigenvalues permit high-rank optimal matrices, even though a projector optimum exists. A strict cutoff eigengap makes the PCA projector unique. Part (e) is the essential warning that a new convex objective can prefer an interior average rather than a projector.
+
+
+The relaxation set is called the Fantope. Sparse PCA adds interpretability by charging for entries in the original feature coordinates. A representative convex relaxation is
+
+
+\[
+\max_{P\in\mathcal F_k}\ \langle\widehat\Sigma,P\rangle-\lambda\|P\|_{1,1},
+\qquad \|P\|_{1,1}=\sum_{ij}|P_{ij}|.
+\]
+
+This is the modeling basis of Fantope Projection and Selection. The exercise explains precisely why ordinary PCA's exactness proof no longer suffices: after diagonalizing $\widehat\Sigma$, the entrywise penalty still depends on all entries in the original basis. Replacing $U^TPU$ by its diagonal can alter the penalty, and the resulting objective is no longer the scalar \emph{linear} budget problem of (b). These are two separate broken steps. \href{https://proceedings.neurips.cc/paper/2013/file/81e5f81db77c596492e6f1a5a792ed53-Paper.pdf}{Vu, Cho, Lei and Rohe (2013)}.
+
+
+How does one compute with the Fantope? Its Euclidean projection illustrates a useful reduction that survives because the projection objective is orthogonally invariant relative to its input. If $M=U\operatorname{Diag}(d)U^T$ and $Y=U^TPU$, then
+
+
+\[
+\|P-M\|_F^2=\sum_i(Y_{ii}-d_i)^2+\sum_{i\ne j}Y_{ij}^2.
+\]
+
+Diagonal replacement preserves the spectral-box feasibility of its diagonal and removes the second sum. Scalar KKT conditions yield $z_i=\min\{1,\max\{0,d_i-\tau\}\}$ with $\sum_i z_i=k$. Thus projection uses an eigendecomposition and one scalar threshold search. This is a computational consequence of the same two-direction reasoning in (c), rather than a claim that the entire sparse problem has a spectral closed form. A dense eigendecomposition costs $O(n^3)$ arithmetic and storing $P$ costs $O(n^2)$ memory.
+
+
+For a fractional optimizer $\widehat P$, a top-$k$ eigenspace gives a deployable rank-$k$ projector via post-hoc SVD rounding. Rounding changes entries and can worsen the regularized objective. Extra linear group fairness constraints, as in Fair PCA (Samadi, Tantipongpipat, Morgenstern, Singh and Vempala, 2018), can likewise cut the Fantope so no rank-$k$ point attains the new optimum; the unmodified extreme-point argument does not survive an arbitrary affine slice, foreshadowing F10's extreme-point rank bounds. Part (e)'s gap prepares you to ask for an explicit rounding bound instead of assuming exactness. As a research extension, add one coordinate constraint to a small PCA instance, compare the relaxed and projector optima, and measure separately retained variance, sparsity and constraint violation after rounding. No statistical recovery guarantee or extra-dimension bound follows from the exercise alone.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+An optimal relaxation matrix may have rank greater than $k$ even when the values match. The scalar argument relies on the integer trace and two-sided spectral box. Additional constraints need to survive the diagonal replacement. Part (e) shows that a convex objective can prefer averaging among different projectors.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Construct a $2\times2$ coordinate-dependent penalty for which replacing a matrix by its diagonal in the covariance eigenbasis changes its objective. Which implication of (c) fails?
+  \item If a sparse-PCA solution has fractional eigenvalues, what quantities would you measure before and after rounding? Which of them does the ordinary PCA exactness theorem control?
+  \item Add the fairness equality $P_{11}=1/2$ at $n=2,k=1$. Does it already eliminate every rank-one projector? Use this test to explain why failure of the old proof does not itself prove a relaxation gap.
+\end{enumerate}
+
+\ExtensionHeading{The entire relaxation set}{F08}
+
+Prove that $\mathcal F_k$ is the convex hull of rank-$k$ orthogonal projectors. Use the exchange idea to give a finite decomposition rather than inferring the result solely from linear optimum values.
+
+
+\begin{hint}
+\hintitem{}{In an eigenbasis, split a fractional eigenvalue vector into a convex combination of the two endpoints of a feasible exchange segment. Recurse on vectors with fewer fractional entries.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+ADDITIONAL & \path{additional_exercises.pdf}, ADD-4.31, printed/PDF pp. 45–46 & Core projector relaxation and scalar budget. Requires an explicit exchange proof and symmetrization, includes $k=0,n$, and adds the full cutoff characterization and nonlinear counterexample. \\
+LECTURE & \path{bv_cvxslides.pdf}, slides 4.27 and 4.40 (PDF pp. 114 and 127) & SDP and convex relaxation terminology. \\
+ORIGINAL & Nonsymmetric matrix, optimal-block characterization and nonlinear failure exercise & Adds explicit tests of value exactness, uniqueness and rank recovery. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}
+
+\ExerciseHeader{3.3}{A symmetric enclosing shape}{F09}{Extended research}{Tier B}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Extended research synthesized from TB-4.4 and ADD-8.24. \textbf{Difficulty and time} — Level 4, about 130 minutes. \textbf{Prerequisites} — F07, F11 and F15. \textbf{Priority} — Tier B.
+\end{exmeta}
+
+\textbf{Learning objectives} — Use invariances to reduce an optimization problem, certify a containment constraint, and test when symmetry arguments are valid.
+
+
+\ProblemHeading
+
+For $d\in\mathbb R_{++}^n$, define the compact set
+
+
+\[
+K=\{x\in\mathbb R^n:\|x\|_2^2\le1,\ x^T\operatorname{Diag}(d)x\le1\}.
+\]
+
+Here $\operatorname{Diag}(d)$ is the matrix with diagonal $d$. Find a smallest-volume ellipsoid centered at the origin of the form $E(A)=\{x:x^TAx\le1\}$ with $A\in\mathbb S_{++}^n$ that contains $K$. A positive definite $A$ maps $E(A)$ to the unit ball via $A^{1/2}$, so equivalently minimize $-\log\det A$ under containment. All logs are natural. You may use the convexity and strict curvature of $-\log\det$ from F03(a), whose line argument works in any dimension. You may also use LP strong duality: if a feasible linear program has a finite optimal value, the dual attains the same value.
+
+
+\PartHeading{a}{Average an orbit}{25}
+
+Let a finite group $G$ act by invertible linear maps on a real finite-dimensional vector space. Suppose a convex feasible set $S$ and a convex objective $f$ on it are invariant under all the maps. For any feasible $z$, show that the average of $gz$ over $g\in G$ is feasible, fixed by every group action, and no worse in objective. Deduce what can be concluded about the fixed subspace when an optimizer exists and when it is unique.
+
+
+\begin{hint}
+\hintitem{1}{A fixed group element permutes the terms of the orbit average.}
+\hintitem{2}{Bound the objective of the average by the average objective.}
+\end{hint}
+
+\PartHeading{b}{Enclosure and symmetry}{25}
+
+Show that the enclosing-shape problem is convex in $A$, has a unique optimizer, and is invariant under diagonal sign changes of the coordinates of $x$. Use (a) to infer which matrix entries are needed at an optimum. In the existence argument, take care that the positive definite domain itself is open.
+
+
+\begin{hint}
+\hintitem{1}{Compare $K$ with balls contained in it and containing it.}
+\hintitem{2}{Work in a sublevel set containing one feasible shape. Use the determinant lower bound there to keep eigenvalues away from zero.}
+\end{hint}
+
+\PartHeading{c}{Certify containment}{30}
+
+Use the structure from (b) to transform the maximum of $x^TAx$ on $K$ into an LP. Derive a necessary and sufficient containment condition involving two nonnegative multipliers. Justify exactness in both directions, including that every feasible point of the LP being maximized over has a preimage in $K$.
+
+
+\begin{hint}
+\hintitem{1}{After the symmetry step, look for variables that represent the quantities common to all the quadratic forms.}
+\hintitem{2}{Dualize the two resource inequalities in the resulting linear maximization problem.}
+\end{hint}
+
+\PartHeading{d}{Reduce and solve}{30}
+
+Remove redundant variables from the containment certificate in (c) and derive a convex problem in one scalar. Explain how endpoint derivatives distinguish whether an endpoint is optimal. Work out $d=(1/4,2)^T$ fully, including the optimum shape and the relative area of the resulting ellipse compared with the unit disk.
+
+
+\begin{hint}
+\hintitem{1}{For fixed feasible multipliers, inspect how increasing a diagonal entry changes the objective.}
+\hintitem{2}{Ask whether unused mass in the sum of the multipliers can improve the objective.}
+\end{hint}
+
+\PartHeading{e}{When symmetry is insufficient}{20}
+
+Construct a one-dimensional example with an invariant nonconvex feasible set and an invariant strictly convex objective whose optimum is attained but for which no optimizer is fixed by the group. Identify exactly which step in (a) fails. Explain how this limits an averaging proof if the enclosing-shape problem is modified to impose a nonconvex restriction.
+
+
+\begin{hint}
+\hintitem{1}{What fixed points does the sign-symmetry group have?}
+\hintitem{2}{The group average of $z$ and $-z$ is $0$; arrange for $0$ to be infeasible.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{3.3}{F09}
+
+\SolutionPart{a}
+
+Let $\bar z=|G|^{-1}\sum_{g\in G}gz$, where $|G|$ is the number of group elements. Feasibility follows since each $gz\in S$ and $S$ is convex. For any $h\in G$, the map $g\mapsto hg$ is a permutation of the group, so $h\bar z=\bar z$. Jensen gives $f(\bar z)\le |G|^{-1}\sum_g f(gz)=f(z)$. Applied to any optimizer, this shows there is a fixed optimizer. If the optimizer is unique, it must be that fixed point. In fact, restricting to the fixed subspace also preserves the infimum in the absence of attainment, because every feasible point gives a fixed feasible point with no larger value.
+
+
+\SolutionPart{b}
+
+For each fixed $x\in K$, containment requires the affine inequality $\operatorname{tr}(Axx^T)\le1$. Their intersection with the positive definite cone is convex, and the objective is strictly convex by the line calculation from F03. To prove existence, $I$ is feasible since $K$ lies in the unit ball. Put $\rho=\min\{1,1/\sqrt{\max_i d_i}\}>0$. The ball of radius $\rho$ is contained in $K$, so any feasible $A$ satisfies $A\preceq\rho^{-2}I$ by testing $\rho v$ in every unit direction. On the sublevel $-\log\det A\le0$ we also have $\det A\ge1$. This and the eigenvalue upper bound force $\lambda_{\min}(A)\ge\rho^{2(n-1)}>0$. Consequently this nonempty feasible sublevel is compact: it can be described by the eigenvalue bounds, the closed determinant bound and the closed affine containment inequalities. It contains an optimizer, which is unique by strict convexity.
+
+
+For $D=\operatorname{Diag}(s)$ with $s_i\in\{-1,1\}$, $DK=K$, and $x^TDADx=(Dx)^TA(Dx)$. The determinant and positive definiteness are unchanged by this orthogonal congruence. Apply (a) to this group on $\mathbb S^n$. A fixed matrix has zero off-diagonal entries: flipping one of two different coordinates negates their off-diagonal entry. Conversely any diagonal matrix is fixed, so the optimum can be found among diagonal shapes, and uniqueness makes the optimum diagonal.
+
+
+\SolutionPart{c}
+
+Write $A=\operatorname{Diag}(a)$ with $a_i>0$. With $z_i=x_i^2$, the containment test is whether the optimum of
+
+
+\[
+\max\{a^Tz:z\ge0,\ \mathbf1^Tz\le1,\ d^Tz\le1\}
+\]
+
+is at most one. The substitution is exact, since every such $z$ has the preimage $x_i=\sqrt{z_i}\in\mathbb R$. With nonnegative multipliers $\lambda,\mu$ for the resource bounds, the Lagrangian of this maximization over $z\ge0$ is $\lambda+\mu+(a-\lambda\mathbf1-\mu d)^Tz$. Its supremum is finite exactly when $\lambda\mathbf1+\mu d\ge a$ componentwise. The primal is feasible at zero and compact. The dual therefore attains the same value, so containment is equivalent to
+
+
+\[
+\lambda,\mu\ge0,\qquad \lambda+\mu\le1,\qquad a\le\lambda\mathbf1+\mu d
+\]
+
+for some pair $(\lambda,\mu)$. Sufficiency also follows directly by multiplying the coordinate inequalities by $z_i\ge0$ and using the resource bounds.
+
+
+\SolutionPart{d}
+
+For fixed feasible multipliers, the objective $-\sum_i\log a_i$ decreases strictly as any $a_i$ increases, so use $a=\lambda\mathbf1+\mu d$. The multipliers cannot both be zero at any positive $a$. If their sum is below one, increasing $\lambda$ up to $1-\mu$ raises all permissible diagonal entries and improves the value. Thus at an optimum $\lambda=1-\mu$ and it suffices to solve
+
+
+\[
+\min_{0\le\mu\le1} F(\mu),\qquad
+F(\mu)=-\sum_i\log\bigl(1+\mu(d_i-1)\bigr).
+\]
+
+The log arguments are positive on this interval because $d_i>0$. The derivatives are $F'(\mu)=-\sum_i (d_i-1)/(1+\mu(d_i-1))$ and $F''(\mu)=\sum_i (d_i-1)^2/(1+\mu(d_i-1))^2\ge0$. So zero is optimal if $F'(0)\ge0$, one is optimal if $F'(1)\le0$, and otherwise a zero of $F'$ is interior. Unless every $d_i=1$, the derivative is strictly increasing and bisection on its sign finds the unique interior zero when it exists. If every $d_i=1$, the objective and shape are constant in $\mu$.
+
+
+For the given $d=(1/4,2)^T$, $F'(0)=-1/4$ and $F'(1)=5/2$. The equation $3/(4-3\mu)=1/(1+\mu)$ yields $\mu=1/6$. Thus $a=(7/8,7/6)^T$, $\det A=49/48$, and the area relative to the unit disk is $4\sqrt3/7$. Direct containment follows because the optimum quadratic form is $(5/6)\|x\|_2^2+(1/6)x^T\operatorname{Diag}(d)x$. The reciprocal instance $d=(1/4,4)$ instead gives $\mu=1/2$ and area $4/5$; a midpoint multiplier is not a general rule.
+
+
+\SolutionPart{e}
+
+Let $G=\{1,-1\}$ act by reflection on the line, $S=\{z:|z|\ge1\}$, and $f(z)=z^2$. Both are invariant and the objective is strictly convex on the ambient line. The only minimizers are $-1,1$, and neither is fixed under reflection. Their orbit average is $0$ and is infeasible. Jensen still bounds the objective of the average, but the feasibility step of (a) requires the feasible set to contain the average. A nonconvex modification of the shape family needs a separate argument ensuring feasibility of an averaged shape.
+
+
+\ReflectionHeading{F09}
+
+\ReflectionSub{Central insight}
+
+A finite group can reduce the shape optimization because every orbit has a feasible fixed representative with no worse objective. The remaining diagonal problem can be expressed as a dual certificate for containment. Monotonicity then reduces that certificate to a scalar choice.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Average symmetries, then dualize the reduced uncertainty.
+  \item \textbf{Recognition signals:} A convex model shares a finite group action in both objective and feasible set.
+  \item \textbf{Action:} Average the orbit, compute the fixed subspace, transform its worst-case containment into an exact LP, and remove monotone variables.
+  \item \textbf{Mechanism:} Jensen supplies a no-worse invariant representative; the squared-coordinate map is onto the resource polytope; LP duality certifies containment.
+  \item \textbf{Assumptions:} Convex feasibility and objective, matching symmetries, attainment justified on the open positive definite domain, and aligned quadratic forms for the LP.
+  \item \textbf{Transfer:} Symmetry-reduced SDPs/SOS, structured matrix learning, and the linear algebra of equivariant architectures.
+  \item \textbf{Failure modes:} Nonconvex parameter averaging can lose feasibility or objective quality; arbitrary rotated forms do not admit this coordinate LP; approximate symmetry does not justify exact reduction.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+Semidefinite models for learning and certification can be too large because they optimize over a dense matrix and enforce many equivalent constraints. Symmetry offers an exact reduction only when one can prove that discarding asymmetric directions costs nothing. The enclosing-shape exercise gives a complete instance of that proof, rather than assuming the optimum shares a visible symmetry.
+
+
+Part (a) constructs the orbit average. For an orthogonal matrix representation $\rho(g)$, its matrix form is the Reynolds operator
+
+
+\[
+\mathcal R_G(A)=\frac1{|G|}\sum_{g\in G}\rho(g)A\rho(g)^T.
+\]
+
+Multiplication by any group element permutes the summands, so $\mathcal R_G(A)$ is fixed; averaging an already fixed matrix leaves it unchanged. Thus $\mathcal R_G^2=\mathcal R_G$. Convexity and invariance establish the no-worse objective, not the idempotence alone. Part (b) verifies those hypotheses and proves attainment away from the open cone boundary. For all coordinate sign flips, the off-diagonal contributions cancel in pairs and the diagonal remains. One need not enumerate $2^n$ group elements: extracting the diagonal computes the average directly, reducing $n(n+1)/2$ variables to $n$.
+
+
+Parts (c)–(d) exploit what the symmetry made possible. Each quadratic depends only on $z_i=x_i^2$, and \emph{every} resource-feasible $z$ has a preimage. This exact correspondence turns infinitely many containment inequalities into a two-multiplier LP certificate, then into a scalar convex objective. A derivative evaluation takes $O(n)$ operations; bisection gives a multiplier interval of width at most $\epsilon$ after $O(\log(1/\epsilon))$ evaluations when the minimum is interior. This is an interval-accuracy statement; an objective or shape tolerance requires a bound translating interval width into that tolerance. The nonreciprocal numerical case prevents guessing an equal mixture of forms.
+
+
+The actual research method is symmetry reduction in SDP and sums-of-squares optimization. Gatermann and Parrilo use invariant subspaces and representation theory to reduce matrix blocks. The sign-flip example is especially simple because the fixed matrices are diagonal. General groups give blocks and multiplicities, not necessarily individual scalar entries. \href{https://arxiv.org/abs/math/0211450}{Gatermann and Parrilo (2004)}.
+
+
+There is a precise architectural counterpart in equivariant learning. For orthogonal input/output representations, a linear layer satisfies $W\rho_{\rm in}(h)=\rho_{\rm out}(h)W$. The averaged layer
+
+
+\[
+\overline W=\frac1{|G|}\sum_g\rho_{\rm out}(g)^T W\rho_{\rm in}(g)
+\]
+
+has that property: multiplying by $\rho_{\rm out}(h)^T$ on the left and $\rho_{\rm in}(h)$ on the right permutes the terms via $g\mapsto gh$. Such linear constraints express parameter sharing. Group-equivariant convolutional networks implement related representation constraints to encode transformations in the architecture. \href{https://proceedings.mlr.press/v48/cohenc16.html}{Cohen and Welling (2016)}. This is a direct linear-algebra connection, not a proof that orbit-averaging a trained nonlinear network preserves its loss.
+
+
+Part (e) supplies the boundary of the analogy: an invariant nonconvex feasible family need not contain its orbit average. Likewise, an invariant but nonconvex neural objective does not satisfy Jensen's no-worse-loss argument. Architectural equivariance, data augmentation, and averaging model parameters therefore need separate analyses. For uncertainty modeling, the enclosing ellipsoid is a foundational outer-bounding primitive; this exercise does not establish an arbitrary multilayer verifier. Explore at least three ellipsoids in the existing extension, then change the forms so they no longer share a diagonalizing frame. Identify which exact LP correspondence is lost, without assuming that losing this proof proves a gap. With only two positive definite forms, whitening one and orthogonally diagonalizing the other restores simultaneous diagonalization by congruence; a rotation alone does not establish failure. This comparison separates a coordinate proof from an intrinsic limitation.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The objective and constraints must share the group action, and the averaging argument needs convex feasibility. Strict convexity gives uniqueness only after attainment has been proved. The LP argument uses nonnegative squared coordinates and diagonal quadratic forms. Applying the same certificate directly to unrelated non-diagonal forms would require a different proof.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Suppose only one containment constraint loses sign-flip invariance. Can orbit averaging still be certified feasible? Construct a low-dimensional failure or prove a surviving subgroup reduction.
+  \item With a convex invariant feasible set but a nonconvex invariant objective, which half of the no-worse representative argument survives? Relate it to averaging neural weights after data augmentation.
+  \item Replace $-\log\det A$ by $\operatorname{tr}A$. Does the enclosing family still attain a minimum over $A\succ0$? Follow an isotropic sequence toward zero before using any symmetry argument.
+\end{enumerate}
+
+\ExtensionHeading{Several aligned ellipsoids}{F09}
+
+Replace the two defining quadratic forms by $x^T\operatorname{Diag}(d^{(j)})x\le1$ for $j=1,\ldots,m$ with each $d^{(j)}>0$ componentwise. Derive a convex problem over the simplex of $m$ multipliers for the optimal centered shape.
+
+
+\begin{hint}
+\hintitem{}{Sign changes still preserve all constraints. In the reduced LP dual, analyze when a positive amount of unused multiplier mass can improve the shape.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-4.4, PDF p. 78 (statement) & Orbit averaging and fixed subspace. Formulated for a linear group action and added the nonconvex feasible-set test. \\
+ADDITIONAL & \path{additional_exercises.pdf}, ADD-8.24, printed/PDF pp. 145–146 & Centered enclosure and aligned diagonal constraints. The chapter asks the learner to derive the certificate and scalar problem, proves attainment, and adds the exact two-dimensional volume calculation. \\
+LECTURE & \path{bv_cvxslides.pdf}, slide 8.2, PDF p. 245, and slides 5.10–5.13, pp. 164–167 & Ellipsoid volume formulation and duality background. The needed LP strong duality result is stated in the exercise. \\
+ORIGINAL & Compact-sublevel proof, endpoint analysis, numerical instance and multiform extension & Adds conditions for attainment and a computable check of the reduction. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}
+
+\ExerciseHeader{3.4}{How much rank can an extreme feasible matrix have?}{F10}{Advanced capstone}{Tier C}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Advanced capstone adapted from ADD-4.30. \textbf{Difficulty and time} — Level 5, about 180 minutes. \textbf{Prerequisites} — F08 and F11. \textbf{Priority} — Tier C capstone, after the essential path.
+\end{exmeta}
+
+\textbf{Learning objectives} — Relate the geometry near a feasible matrix to its rank. Use that relationship to assess exactness of a quadratic relaxation and the guarantees of a factorized parameterization.
+
+
+\ProblemHeading
+
+Let $C,A_1,\ldots,A_m\in\mathbb S^n$, $b\in\mathbb R^m$, and use the pairing $\langle B,X\rangle=\operatorname{tr}(BX)$. Assume the spectrahedron
+
+
+\[
+\mathcal S=\{X\in\mathbb S^n:X\succeq0,\ \langle A_i,X\rangle=b_i\ (1\le i\le m)\}
+\]
+
+is nonempty and compact. Define $m_{\rm eff}=\dim\operatorname{span}\{A_1,\ldots,A_m\}$, the number of independent constraint functionals. A point of $\mathcal S$ is extreme if it is not the midpoint of two distinct points of $\mathcal S$. For a convex set this is equivalent to excluding every nontrivial interior point of a segment, since an interior point would be the midpoint of a shorter segment. Include rank zero as a possible case.
+
+
+\PartHeading{a}{Where can a two-sided perturbation live?}{35}
+
+Let $X=Q\Lambda Q^T\in\mathcal S$ have rank $r$, where the columns of $Q$ form an orthonormal basis of its range and $\Lambda\succ0$ is diagonal when $r>0$. Characterize all symmetric $V$ such that $X+V$ and $X-V$ are PSD and obey the same equality constraints as $X$. Determine, for $r>0$, when a symmetric perturbation on the range becomes feasible in both directions after multiplication by a sufficiently small positive scalar.
+
+
+\begin{hint}
+\hintitem{1}{Test vectors in $\ker X$ against both perturbed matrices.}
+\hintitem{2}{For a PSD matrix $M$, $u^TMu=0$ implies $Mu=0$ by a spectral square root.}
+\end{hint}
+
+\PartHeading{b}{Rank and independent constraints}{40}
+
+Use (a) to derive a necessary inequality relating the rank of an extreme point to $m_{\rm eff}$. Explain how measuring the independent functionals only on the range of $X$ can sharpen the conclusion.
+
+
+\begin{hint}
+\hintitem{1}{View the equality conditions from (a) as one linear map.}
+\hintitem{2}{A nonzero vector in its kernel gives a candidate perturbation whose scale is yours to choose.}
+\end{hint}
+
+\PartHeading{c}{Find an extreme optimum}{30}
+
+Prove that minimizing $\langle C,X\rangle$ over $\mathcal S$ admits an extreme optimum. Give a direct proof using compactness and a second objective on the set of optimal points. State the resulting rank guarantee for some optimizer.
+
+
+\begin{hint}
+\hintitem{1}{The midpoint of two feasible points can attain the least linear score only if both endpoints attain it.}
+\hintitem{2}{Pick a continuous strictly convex quantity whose maximum on the optimal set you can use.}
+\end{hint}
+
+\PartHeading{d}{Quadratic optimization with few equalities}{30}
+
+Consider the homogeneous quadratic problem of minimizing $x^TCx$ subject to $x^TA_i x=b_i$ for each $i$. Derive its lifted SDP relaxation and compare values when $m_{\rm eff}\le2$ and the stated assumptions on $\mathcal S$ hold. Explain how to recover a feasible and optimal $x$ from the optimizer promised by (c), including the rank-zero case.
+
+
+\begin{hint}
+\hintitem{1}{Express the quadratic forms with $xx^T$.}
+\hintitem{2}{Use the rank in (c) to decide when a PSD optimizer can be written in this form.}
+\end{hint}
+
+\PartHeading{e}{Sharpness and factorization}{45}
+
+Construct a compact feasible set in $\mathbb S_+^2$ with three independent equality constraints whose unique point is $I_2$. Use it to test the inequality in (b) and the role of the constraint count in (d). Then replace $X$ by $RR^T$ with $R\in\mathbb R^{n\times p}$ in the optimization over $\mathcal S$. Give an exact criterion for preserving the optimal value and a sufficient condition on $p$ from (c). Decide whether that guarantee can rule out nonglobal local minima in $R$, using a two-dimensional test with $X_{11}=X_{22}=1$ and objective $X_{12}$.
+
+
+\begin{hint}
+\hintitem{1}{In the first construction, fix the entries of a symmetric $2\times2$ matrix individually.}
+\hintitem{2}{For the factorization test try $p=1$ and examine the topology of the feasible factors.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{3.4}{F10}
+
+\SolutionPart{a}
+
+If $u\in\ker X$, the two inequalities $u^T(X\pm V)u\ge0$ imply $u^TVu=0$. Both PSD matrices therefore annihilate $u$: for PSD $M$, $u^TMu=\|M^{1/2}u\|_2^2$, so a zero quadratic form implies $Mu=0$. Taking the difference gives $Vu=0$. By symmetry, the range of $V$ is orthogonal to $\ker X$, hence contained in the range of $X$. Thus $V=QYQ^T$ for a symmetric $Y$. Such a $V$ gives $X\pm V\succeq0$ exactly when $\Lambda\pm Y\succeq0$. Equality constraints for both perturbed matrices hold exactly when $\langle Q^TA_iQ,Y\rangle=0$ for all $i$. These conditions characterize the perturbations in both directions. If $r=0$, the kernel is the whole ambient space and $V=0$ is the only candidate.
+
+
+For $r>0$, any $Y\in\mathbb S^r$ annihilated by the compressed equality functionals has $\Lambda\pm tY\succ0$ for sufficiently small $t>0$. Indeed, the directional quadratic form is bounded below by $(\lambda_{\min}(\Lambda)-t\|Y\|_{\rm op})\|v\|_2^2$, where $\|Y\|_{\rm op}$ is the maximum absolute eigenvalue of $Y$. Conversely, multiplying by any nonzero scalar leaves the requirement of vanishing equality perturbations unchanged.
+
+
+\SolutionPart{b}
+
+The matrices $QYQ^T$ form the linear span of the smallest PSD face containing $X$, namely the PSD matrices whose ranges lie in $\operatorname{range}X$. Extremality asks whether the equalities remove every two-sided direction in this face. For $r>0$, consider the linear map on $\mathbb S^r$ with components $Y\mapsto\langle Q^TA_iQ,Y\rangle$. If it has a nonzero kernel element, part (a) yields two distinct feasible matrices with midpoint $X$. Thus an extreme point requires this map to be injective. Its rank is $q=\dim\operatorname{span}\{Q^TA_iQ\}_{i=1}^m\le m_{\rm eff}$ because compression is linear in $A_i$. A symmetric $r\times r$ matrix has $r$ diagonal entries and $r(r-1)/2$ independent off-diagonal entries. Injectivity therefore implies
+
+
+\[
+\frac{r(r+1)}2\le q\le m_{\rm eff}.
+\]
+
+For $r=0$ the bound is immediate. If compression makes some of the independent equality functionals dependent, $q$ gives a stronger bound at that specific range. Conversely, injectivity of the compressed map suffices for extremality because any feasible two-sided perturbation must come from its kernel by part (a).
+
+
+\SolutionPart{c}
+
+Continuity and compactness give an attained minimum $p_\star$. The optimal set $\mathcal S_\star=\{X\in\mathcal S:\langle C,X\rangle=p_\star\}$ is nonempty, compact and convex. Choose $X_\star$ maximizing $\|X\|_F^2$ on this set, where $\|X\|_F^2=\operatorname{tr}(X^TX)$. If it is the midpoint of two feasible matrices, linearity and the minimum property imply both endpoints are optimal. If they are distinct, the squared Frobenius norm at the midpoint is strictly smaller than the average of their squared norms, contradicting maximality. Hence $X_\star$ is extreme in $\mathcal S$. By (b), some optimizer has rank at most
+
+
+\[
+r_0=\min\left\{n,\left\lfloor\frac{\sqrt{1+8m_{\rm eff}}-1}{2}\right\rfloor\right\}.
+\]
+
+\SolutionPart{d}
+
+For a feasible $x$, the matrix $X=xx^T$ is PSD and $\langle A_i,xx^T\rangle=x^TA_ix$, with the same identity for $C$. Conversely, any PSD matrix of rank at most one can be expressed as $xx^T$: choose $x=\sqrt{\lambda}u$ for its nonzero eigenvalue $\lambda$ and a unit eigenvector $u$, or $x=0$ for a zero matrix. The SDP relaxes the rank-at-most-one lifted problem and hence gives a lower bound. With $m_{\rm eff}\le2$, part (c) gives an optimum of rank at most one, since rank two already needs three independent constraints. Factoring that optimizer gives a feasible quadratic solution with the SDP value, proving equality of values and attainment in the quadratic problem. If the relaxed optimizer chosen by (c) is zero, all its equality right-hand sides are zero, and $x=0$ gives the same objective value and satisfies them.
+
+
+\SolutionPart{e}
+
+Impose $X_{11}=1$, $X_{22}=1$, and $X_{12}=0$. The three symmetric coefficient matrices giving these entries are linearly independent in $\mathbb S^2$, including the off-diagonal coefficient $(e_1e_2^T+e_2e_1^T)/2$. The feasible set is the singleton $\{I_2\}$, compact and extreme, of rank two with $r(r+1)/2=3$. For the corresponding quadratic equalities we would need $x_1^2=x_2^2=1$ and $x_1x_2=0$, which are incompatible. Thus the exactness guarantee for at most two constraints cannot be extended to all problems with three.
+
+
+The set of matrices $RR^T$ with $R\in\mathbb R^{n\times p}$ is precisely the PSD matrices of rank at most $p$, by the spectral theorem and zero-padding columns as needed. If no feasible matrix in $\mathcal S$ has such rank, the factor model is infeasible. Otherwise $\mathcal S\cap\{X:\operatorname{rank}X\le p\}$ is compact, since the rank bound is closed by the vanishing of all $(p+1)$-minors. Its minimum is attained and represented by a factor. The factor model therefore preserves the optimal value exactly when at least one SDP optimum has rank at most $p$. In particular, $p\ge r_0$ suffices by (c).
+
+
+For the requested test, $X_{11}=X_{22}=1$ and PSD are equivalent to $X=\begin{pmatrix}1&s\\s&1\end{pmatrix}$ with $-1\le s\le1$, so the minimum of $X_{12}$ is $-1$. There are two independent equalities and $p=1$ meets the rank guarantee. Then $R=(r_1,r_2)^T$ with $r_i\in\{-1,1\}$, and the objective is $r_1r_2$. The four feasible factors are isolated, so each is a local minimizer relative to that feasible set. At $(1,1)$ the value is $1$, strictly worse than $-1$ at $(1,-1)$. Thus exact global representation alone cannot exclude nonglobal local minima in the factor variables. This example uses isolated feasible factors and makes no claim about connected manifolds. At $p=2$, write the two unit rows as $(\cos\theta_i,\sin\theta_i)$. The objective becomes $\cos(\theta_1-\theta_2)$ on $S^1\times S^1$. Its stationary angle differences are $0$ or $\pi$ modulo $2\pi$; the former are maxima in the difference direction and the latter are global minima of value $-1$. There are no nonglobal local minima in this enlarged example.
+
+
+\ReflectionHeading{F10}
+
+\ReflectionSub{Central insight}
+
+A two-sided PSD perturbation is constrained to the range of the matrix. Within that range, the affine constraints must eliminate every symmetric direction for an extreme point to exist. This converts the number of independent conditions into a rank bound.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Count two-sided directions in a cone face.
+  \item \textbf{Recognition signals:} An SDP has few independent equalities and one wants rank bounds or a smaller factorization.
+  \item \textbf{Action:} Confine perturbations to the range, compress the constraints, test injectivity, and separately obtain an extreme optimum on the compact optimal face.
+  \item \textbf{Mechanism:} The face span has dimension $r(r+1)/2$; an injective constraint map must have at least that rank.
+  \item \textbf{Assumptions:} PSD symmetry, independent equality count after compression, and nonempty compact feasible set for the extreme-optimum argument used here.
+  \item \textbf{Transfer:} QCQP relaxation exactness, sizing Burer–Monteiro factors, and diagnosing active-constraint rank bounds.
+  \item \textbf{Failure modes:} Existence of a low-rank global optimum says nothing by itself about local-search convergence; extra equalities may destroy rank-one recovery; inactive inequalities require a small-step slack argument.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+Community detection and synchronization often estimate pairwise correlations subject to consistency constraints. A convex SDP can model this with $X\succeq0$, but storing $X\in\mathbb S^n$ already requires $O(n^2)$ memory. A natural computational proposal is $X=RR^T$ with $R\in\mathbb R^{n\times p}$: positive semidefiniteness is automatic and storage becomes $O(np)$. The intellectual obstacle is deciding what the factor model preserves and what its nonconvexity can destroy.
+
+
+Parts (a)–(b) derive the Barvinok–Pataki rank mechanism (Barvinok, 1995; Pataki, 1998). Two-sided feasible PSD perturbations must stay in the range of $X$; the compressed constraints must remove all $r(r+1)/2$ symmetric directions there. Counting ambient constraints without first proving this range confinement would give no justified rank theorem. Part (c) adds a logically separate result: the optimal face has an extreme point, so the rank bound applies to \emph{some optimizer}, not merely to extreme points that might never be optimal. Thus the exact sufficient column count is
+
+
+\[
+p\ge r_0=\min\left\{n,\left\lfloor\frac{\sqrt{1+8m_{\rm eff}}-1}{2}\right\rfloor\right\}.
+\]
+
+Part (d) makes the guarantee constructive for at most two independent homogeneous quadratic equalities: the promised rank-at-most-one optimizer factors as $xx^T$, including $x=0$. Part (e) proves sharpness at three equalities and gives the exact factor-model criterion: a rank-at-most-$p$ SDP optimizer must exist. These results explain why low-rank optimization is a mathematically motivated representation choice rather than just a memory heuristic. When $r_0$ is much smaller than $n$, its storage guarantee is $O(n\sqrt{m_{\rm eff}})$ up to the cap at $n$. It does not bound the cost of evaluating dense constraints, which can still dominate.
+
+
+The actual algorithmic lineage is the Burer–Monteiro factorization (Burer and Monteiro, 2003). For Max-Cut-type correlation SDPs, $\operatorname{diag}X=\mathbf1$ becomes a product of unit-row constraints $\|R_{i,:}\|_2=1$, suitable for manifold optimization. Yet the $p=1$ example in (e) attains the convex global value and still has inferior isolated local minima. At $p=2$, the same two-row example has objective $\cos(\theta_1-\theta_2)$ and only global local minima. This illustrates a possible effect of increasing $p$; it does not establish a general landscape theorem.
+
+
+A separate research theorem supplies conditions for that stronger conclusion. For a nonempty compact SDP feasible set, assume the factor constraint gradients $A_iR$ are linearly independent at \emph{every} feasible $R$ (after using independent constraints). Under $p(p+1)/2>m$, Boumal, Voroninski and Bandeira prove that for almost every symmetric cost matrix, every second-order critical point of the factor problem is globally optimal. Their corrected formulation requires this constraint regularity, not just the statement that the set happens to be a smooth manifold. Generic cost, strict rank inequality and global regularity are substantive qualifications. The theorem is external; the exercise proves representability, not this landscape result. \href{https://arxiv.org/abs/1606.04970}{Boumal, Voroninski and Bandeira (2016, corrected 2018; journal version 2020)}.
+
+
+Do not replace the exact sufficient condition $p\ge r_0$ by a claimed equivalent $p(p+1)/2\ge m_{\rm eff}$. The latter is sufficient but stronger; at $m_{\rm eff}=2$, $r_0=1$, yet $1(1+1)/2<2$. Nor does a rank-one optimum imply that a two-column factor problem has benign geometry. Waldspurger and Waters construct classes with nonglobal second-order critical points on positive-measure cost sets below the generic rank regime, even with rank-one SDP optima; this is not a statement that every SDP below the threshold fails. \href{https://arxiv.org/abs/1812.03046}{Waldspurger and Waters, *Rank optimality for the Burer–Monteiro factorization* (2020)}.
+
+
+The research extension is to choose rank using both memory and certification evidence. In a small correlation SDP, solve factor models for increasing $p$, compare objective values to the convex optimum, and check constraint regularity and second-order conditions separately. The existing active-inequality extension asks which constraints actually eliminate perturbations. A useful outcome is a diagnosed failure mechanism or a certified optimum, rather than a blanket claim that factorization makes convex optimization easy.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The guarantee is for some optimum and depends here on compactness of the lifted feasible set. Inequalities require checking the constraints active at the point. Rank information alone does not imply uniqueness, an efficient algorithm, or favorable local geometry after factorization. The rank-one recovery in (d) is for the stated homogeneous quadratic equalities.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item For $m_{\rm eff}=2$, compare the exact representability guarantee from (c) with the strict inequality in the external landscape theorem. Use the $p=1$ and $p=2$ examples to explain the difference.
+  \item If an SDP has a unique rank-one optimum and fifty constraints, what follows about global representability at $p=2$? What still fails to follow about gradient descent?
+  \item Construct a one-sided PSD perturbation leaving the range of a rank-one matrix, then show why its negative cannot be feasible. How does this distinction affect a naive dimension count?
+\end{enumerate}
+
+\ExtensionHeading{Active inequalities}{F10}
+
+Add finitely many affine inequalities $\langle B_j,X\rangle\le d_j$ to the spectrahedron. At an extreme feasible point, derive a rank bound using the span dimension of the equality matrices together with the inequality matrices active at that point. Explain why inactive inequalities need not be included in that dimension count.
+
+
+\begin{hint}
+\hintitem{}{A two-sided perturbation must preserve any inequality already at equality. After choosing a candidate direction, use the positive gaps at the finitely many inactive inequalities to choose the scale.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+ADDITIONAL & \path{additional_exercises.pdf}, ADD-4.30, printed/PDF pp. 44–45 & Barvinok–Pataki extreme-point argument and quadratic application. Retains compactness in the existence step and asks for the effective and compressed constraint counts, the rank-zero case, and a direct extreme optimum proof. \\
+LECTURE & \path{bv_cvxslides.pdf}, slides 2.10, 4.27 and 4.40 (PDF pp. 30, 114 and 127) & PSD cone, standard SDP and convex relaxation. \\
+ORIGINAL & Three-constraint sharp example, low-rank factor criterion and nonglobal local-minimum example & Makes the distinction between existence, exact global value and factor landscape explicit. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}

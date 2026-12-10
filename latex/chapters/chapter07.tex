@@ -1,0 +1,803 @@
+
+\WorkbookChapter{7}{Statistical estimation, kernels and sampling}
+
+Statistical optimization begins with a probability model and ends with a claim about data not yet seen. Convexity can depend on the statistical parameterization; duality can reveal a hidden finite-dimensional model; sample averages can produce optimistically low values. This chapter develops those three lessons through sensing, kernels, empirical optimization and experimental design.
+
+
+\textbf{Prerequisites} — F03 (convexity and conjugates), F11 (duality), F18 (fitting), and F15 for F26's LP argument. F23 is the chapter's comprehensive revision and precedes F24–F26. \textbf{Examination focus} — MLE and MAP objectives, logistic/probit losses, precision estimation, hypothesis testing and information-based design. Use a probability convention explicitly whenever a boundary rate or singular information matrix appears.
+
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Exercise} & \textbf{Role} & \textbf{Level} & \textbf{Independent time} \\
+\midrule\endhead
+F23 & Tier A \textperiodcentered{} Comprehensive revision & 2 & 120 min \\
+F24 & Tier A \textperiodcentered{} Research & 4 & 120 min \\
+F25 & Tier B \textperiodcentered{} Extended research & 4 & 120 min \\
+F26 & Tier B \textperiodcentered{} Extended research & 4 & 130 min \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+The essential path is F23–F24, 240 minutes over two sessions. F25–F26 add 250 minutes in separate extended sessions. Estimates exclude reading, reflection, optional extensions and solution review.
+
+
+\ExerciseHeader{7.1}{Likelihood and information in a small sensing model}{F23}{Comprehensive revision}{Tier A}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Comprehensive revision; synthesized from lecture and textbook/additional exercises. \textbf{Difficulty and time} — Level 2, 120 minutes. \textbf{Prerequisites} — F03, F11, F18. \textbf{Priority} — High. \textbf{Concepts} — Log-concave noise, MAP, binary likelihood, exponential families, Gaussian precision, detector LPs, information criteria and Poisson smoothing.
+\end{exmeta}
+
+\ProblemHeading
+
+A sensing system can record a real-valued signal, a binary threshold result, or an event count. The parts below are alternative observation modes of this one experiment, not simultaneous assumptions on one data set. For real-valued calibration use the scalar linear model $b_i=x+\varepsilon_i$ and observations $b=(0,1,5)$. For binary readings use scores $t_i=u_i^T\theta$ and labels $y_i\in\{0,1\}$. For Gaussian vector calibration let $z_k\in\mathbb R^d$ be independent observations with unknown mean and covariance. A sensor-design weight vector lies in the simplex $\{w\ge0:\mathbf1^Tw=1\}$.
+
+
+You may use these lecture lemmas: (i) the Gaussian CDF $\Phi$ and survival function $1-\Phi$ have concave logarithms; (ii) $-\log\det S$ is convex on $S\succ0$, $\operatorname{tr}(S^{-1})$ is convex there, and $-\lambda_{\min}(S)$ is convex on symmetric matrices. Prove all other claims requested below.
+
+
+\PartHeading{a}{From noise to an estimator}{20}
+
+For independent additive noise with log-concave density $p$, derive the negative log likelihood as a convex function of $x$ and state what a log-concave prior adds for MAP estimation. For the three observations, find Gaussian and Laplace MLEs, and the Gaussian-noise MAP estimate when both noise variance and centered Gaussian prior variance equal one. Finally, if errors are exponential with known scale $a>0$ and density $a^{-1}e^{-v/a}$ on $v\ge0$, formulate the MLE and find it for these data.
+
+
+\begin{hint}
+\hintitem{1}{Write $v_i=b_i-x$ and keep the support constraint of the exponential density.}
+\hintitem{2}{Gaussian and Laplace noise give squared and absolute residuals. For the exponential model, decide on which half-line $x$ may lie and whether the objective increases or decreases there.}
+\end{hint}
+
+\PartHeading{b}{Binary and finite-family likelihoods}{20}
+
+Write logistic and probit negative log likelihoods for $t_i=u_i^T\theta$ with $P(y_i=1\mid t_i)=\sigma(t_i)$ or $\Phi(t_i)$, respectively, and justify convexity. For a finite exponential family $P_\eta(Z=z)=\exp(\eta^Tc(z)-A(\eta))$, derive $A$, its gradient and the interior MLE moment equation. Apply it to $Z\in\{0,1\}$ with readings $(0,1,1)$; state what changes if all readings are one.
+
+
+\begin{hint}
+\hintitem{1}{For the finite family, differentiate a finite log-sum-exp and recognize a model expectation.}
+\hintitem{2}{Logistic loss is a log-sum-exp of $(0,t)$ minus an affine term. In the Bernoulli family, the moment equation sets the model mean $\sigma(\eta)$ equal to the sample mean.}
+\end{hint}
+
+\PartHeading{c}{Estimate precision, not covariance}{25}
+
+For Gaussian vector samples, eliminate the unknown mean, define their empirical covariance $Y$, and derive the negative log likelihood per sample in $S=\Sigma^{-1}\succ0$ up to a positive constant factor. Add an off-diagonal $\ell_1$ penalty. Give the unpenalized solution when $Y\succ0$. Show by a two-dimensional sample covariance why a singular $Y$ can make the unpenalized problem unbounded below, and explain why an off-diagonal penalty alone need not fix it.
+
+
+\begin{hint}
+\hintitem{1}{Expand around the sample mean. For the singular example, increase precision only in a direction with zero empirical variance.}
+\hintitem{2}{Use $\sum_k(z_k-\mu)(z_k-\mu)^T=NY+N(\mu-\bar z)(\mu-\bar z)^T$. For $Y=\operatorname{diag}(1,0)$ try $S=\operatorname{diag}(1,t)$ with $t\to\infty$ and ask what an off-diagonal penalty charges on that path.}
+\end{hint}
+
+\PartHeading{d}{A randomized detector}{15}
+
+Under hypotheses $H_0$ and $H_1$, suppose outcomes $+$ and $-$ have probabilities $(3/4,1/4)$ and $(1/4,3/4)$, respectively. Let $t_+,t_-\in[0,1]$ be probabilities of deciding $H_1$ after each outcome. Form the LP maximizing true-positive probability subject to false-positive probability at most $1/8$. Solve it and compare with the outcome-independent rule $t_+=t_-=1/8$.
+
+
+\begin{hint}
+\hintitem{1}{Compare true-positive gain per unit of the false-positive budget for the two outcomes.}
+\hintitem{2}{Write $F$ and $T$ as linear functions of $(t_+,t_-)$. The ratio of the $T$-coefficient to the $F$-coefficient is the exchange rate for each outcome.}
+\end{hint}
+
+\PartHeading{e}{Design measurements}{20}
+
+With unit noise variance and candidate sensor vectors $a_1=e_1$, $a_2=e_2$, $a_3=e_1+e_2$, form the information matrix $M(w)$. Give convex relaxed D-, A- and E-optimal design objectives, with signs and domains. Evaluate all three criteria at $w=(1/2,1/2,0)$. Compare its D criterion with uniform weights and explain why a singular design is problematic for inverse-variance criteria.
+
+
+\begin{hint}
+\hintitem{1}{D-optimality maximizes determinant, A-optimality minimizes total variance, and E-optimality improves the worst information direction.}
+\hintitem{2}{Write $M(w)=\sum_jw_ja_ja_j^T$ as an explicit $2\times2$ matrix. At $w=(1/2,1/2,0)$ it is a multiple of the identity; at uniform weights compute its determinant directly.}
+\end{hint}
+
+\PartHeading{f}{Zero Poisson counts and smoothing}{20}
+
+For cyclic Poisson counts $N=(0,2,4)$, derive the MLE rates allowing zero. Write the convex negative log likelihood plus $\rho\sum_{t=1}^3(\lambda_{t+1}-\lambda_t)^2$, with $\lambda_4=\lambda_1$ and the correct zero-count boundary convention. Prove the limiting rate vector as $\rho\to\infty$ and interpret the limit. State whether $\lambda_t=0$ is allowed when $N_t>0$.
+
+
+\begin{hint}
+\hintitem{1}{What do you gain by comparing with a rate vector whose penalty is zero?}
+\hintitem{2}{Compare each regularized optimum with a constant vector; a vanishing cyclic-difference penalty forces all limit coordinates to agree.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{7.1}{F23}
+
+\SolutionPart{a}
+
+The likelihood is $\prod_i p(b_i-x)$, hence the negative log likelihood is $\sum_i[-\log p(b_i-x)]$. If $p$ is log-concave, $-\log p$ is convex on its convex support and composition with the affine residual preserves convexity, with $+\infty$ outside support. A prior density $\pi(x)$ adds $-\log\pi(x)$ to the objective; it is a convex MAP penalty when the prior is log-concave. For equal-variance Gaussian noise, minimizing $\tfrac12\sum_i(b_i-x)^2$ gives the mean $x=2$. For equal-scale Laplace noise, minimizing $\sum_i|b_i-x|$ gives the median $x=1$. A unit-variance Gaussian prior centered at zero adds $x^2/2$, so stationarity $3x-6+x=0$ gives MAP $x=3/2$. Exponential noise requires $b_i-x\ge0$, or $x\le\min_i b_i=0$. Apart from constants, its negative log likelihood is $a^{-1}\sum_i(b_i-x)$, decreasing in $x$; the MLE is $x=0$. The support constraint is essential.
+
+
+\SolutionPart{b}
+
+For logistic probability $\sigma(t)=1/(1+e^{-t})$, each loss is $\log(1+e^{t_i})-y_it_i$, a convex log-sum-exp minus an affine term. For probit, the loss is $-y_i\log\Phi(t_i)-(1-y_i)\log(1-\Phi(t_i))$, convex by the supplied log-concavity lemma and affine composition. For a finite state set $D$, $A(\eta)=\log\sum_{z\in D}e^{\eta^Tc(z)}$ and $\nabla A(\eta)=\sum_zP_\eta(z)c(z)=\mathbb E_\eta c(Z)$. The Hessian is $\operatorname{Cov}_\eta(c(Z))\succeq0$. The per-observation negative log likelihood is $A(\eta)-\eta^T\bar c$, so an interior finite MLE satisfies $\mathbb E_\eta c(Z)=\bar c$. For Bernoulli $c(z)=z$, $A(\eta)=\log(1+e^\eta)$; readings $(0,1,1)$ give $\sigma(\eta)=2/3$, hence $\eta=\log2$. If all readings equal one, the likelihood increases as $\eta\to+\infty$; its supremum is approached but no finite natural-parameter MLE exists.
+
+
+\SolutionPart{c}
+
+\textbf{Eliminate the mean.} Let $\bar z=N^{-1}\sum_kz_k$ and $Y=N^{-1}\sum_k(z_k-\bar z)(z_k-\bar z)^T$. For fixed $S\succ0$, the quadratic likelihood term is minimized at mean $\bar z$, since $\sum_k(z_k-\mu)(z_k-\mu)^T=NY+N(\mu-\bar z)(\mu-\bar z)^T$. Twice the negative log likelihood per sample, apart from a constant, is
+
+
+\[
+F(S)=-\log\det S+\operatorname{tr}(SY),\qquad S\succ0.
+\]
+
+\textbf{Sparse precision and the nonsingular case.} An off-diagonal sparse precision model minimizes $F(S)+\gamma\sum_{i<j}|S_{ij}|$ for $\gamma\ge0$, which is convex. When $Y\succ0$, stationarity $-S^{-1}+Y=0$ gives the unique $S=Y^{-1}$, and the covariance estimate is $Y$.
+
+
+\textbf{A singular counterexample.} If $Y=\operatorname{diag}(1,0)$, take $S_t=\operatorname{diag}(1,t)$ with $t\to\infty$. Then $F(S_t)=1-\log t\to-\infty$. The off-diagonal penalty is zero on this path, so it does not restore existence. A positive ridge penalty fixes this example.
+
+
+\textbf{When the off-diagonal penalty suffices.} More generally, if $Y\succeq0$ has all diagonal entries positive and $\gamma>0$, the off-diagonal penalty suffices even if $Y$ is singular. To see this, consider $R(S)=\operatorname{tr}(SY)+\gamma\sum_{i<j}|S_{ij}|$ on the compact set of positive semidefinite matrices with trace one. Both terms are nonnegative. If the penalty is zero, $S$ is diagonal and the trace term is positive. Thus $R(S)\ge c\operatorname{tr}S$ on the PSD cone for some $c>0$. Since $\log\det S\le d\log(\operatorname{tr}S/d)$, sublevels are bounded. On a bounded sublevel $\det S$ is bounded away from zero because $R(S)\ge0$. Continuity on these compact sublevels gives attainment. The mean was eliminated before claiming convexity in precision; an arbitrary joint parameterization of mean and precision requires its own analysis.
+
+
+\SolutionPart{d}
+
+The false-positive and true-positive probabilities are $F=(3/4)t_++(1/4)t_-$ and $T=(1/4)t_++(3/4)t_-$. Maximize $T$ under $F\le1/8$ and $0\le t_+,t_-\le1$. The true-positive yields per unit of false-positive budget are $1/3$ for $+$ and $3$ for $-$. Consequently $T\le3F\le3/8$. The rule $(t_+,t_-)=(0,1/2)$ achieves equality and randomizes on $-$. The outcome-independent rule has $F=T=1/8$.
+
+
+\SolutionPart{e}
+
+$M(w)=\sum_{j=1}^3w_ja_ja_j^T=\begin{pmatrix}w_1+w_3&w_3\\w_3&w_2+w_3\end{pmatrix}$. D-optimal design minimizes $-\log\det M(w)$ over simplex weights with $M(w)\succ0$. A-optimal design minimizes $\operatorname{tr}(M(w)^{-1})$ on the same domain. E-optimal design maximizes the concave $\lambda_{\min}(M(w))$ over the simplex, equivalently minimizes the convex $-\lambda_{\min}(M(w))$; it can also maximize $t$ subject to $M(w)\succeq tI$. At the supplied weights $M=I/2$, so D objective is $\log4$, A objective is $4$, and E minimum eigenvalue is $1/2$ (equivalently negative-E objective $-1/2$). Uniform weights give determinant $1/3>1/4$, hence a strictly smaller D objective. If $M$ is singular, inverse covariance in some directions is not finite; $-\log\det M$ is assigned $+\infty$ at the boundary. E-optimality can evaluate a singular matrix but reports zero worst-direction information.
+
+
+\SolutionPart{f}
+
+\textbf{Unregularized MLE.} Ignoring count factorial constants, one rate's negative log likelihood is $\lambda-N\log\lambda$. For $N=0$, define $0\log0=0$, so the term is just $\lambda$ on $\lambda\ge0$ and is minimized at zero. For $N>0$, $\lambda=0$ has $+\infty$ negative log likelihood and the minimizer is $\lambda=N$. Thus the unregularized MLE is $(0,2,4)$.
+
+
+\textbf{Regularized model.} The cyclic regularized problem is
+
+
+\[
+\min_{\lambda\ge0}\ \sum_{t=1}^3[\lambda_t-N_t\log\lambda_t]+\rho[(\lambda_2-\lambda_1)^2+(\lambda_3-\lambda_2)^2+(\lambda_1-\lambda_3)^2],
+\]
+
+with the stated extended-value convention. It is convex.
+
+
+\textbf{The limit.} Compare a minimizer with the constant vector $(2,2,2)$, which has finite objective independent of $\rho$. Each scalar likelihood term is bounded below and coercive as its rate tends to infinity (and for positive counts as its rate tends to zero), so the minimizers remain bounded; the penalty then forces cyclic differences to zero as $\rho\to\infty$. Any limit is constant $\bar c>0$. Write $\ell$ for the negative log likelihood and $J_\rho$ for the penalized objective. For every $c>0$, $\ell(\lambda_\rho)\le J_\rho(\lambda_\rho)\le J_\rho(c\mathbf1)=3c-6\log c$. Passing to a convergent subsequence gives $3\bar c-6\log\bar c\le3c-6\log c$ for every $c>0$. The scalar objective is strictly convex with its stationary point at $c=2$. Hence $\lambda_\rho\to(2,2,2)$.
+
+
+\textbf{Interpretation.} The limit pools all hours into a common Poisson rate equal to the mean count; smoothing trades temporal detail for lower variance.
+
+
+\ReflectionHeading{F23}
+
+\ReflectionSub{Central insight}
+
+The statistical model and its parameterization determine both the convex program and its boundary behavior. Support constraints, natural parameters and precision matrices are where the convexity comes from, and also where finite optima can fail to exist.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Turn a probability model into a convex program by choosing the parameter in which the log-likelihood is concave.
+  \item \textbf{Recognition signals:} Independent observations with log-concave noise, an exponential-family density, or a Gaussian covariance to estimate.
+  \item \textbf{Action:} Write the negative log likelihood with its support constraint; reparameterize (natural parameter, precision); identify sufficient statistics; check attainment at the boundary separately.
+  \item \textbf{Mechanism:} Log-concavity plus affine dependence gives convexity; log-sum-exp and $-\log\det$ supply curvature; moment matching is the stationarity condition.
+  \item \textbf{Assumptions:} Correct support; finite sufficient statistics; mean eliminated before optimizing precision; an explicit convention for zero counts or singular information.
+  \item \textbf{Transfer:} Calibrated classifiers, sparse graphical models, detectors with false-alarm budgets, and information-based sensor or label selection.
+  \item \textbf{Failure modes:} Separable data or all-one labels give no finite natural parameter; singular covariance gives unbounded likelihood; ignoring support yields a wrong estimator.
+\end{itemize}
+
+\ReflectionSub{AI relevance (foundational)}
+
+Each part is a small version of a standard learning computation. Logistic and probit losses in (b) are the cross-entropy losses used to train probabilistic classifiers, and the exponential-family moment equation $\mathbb E_\eta c(Z)=\bar c$ is the stationarity condition of any softmax output layer with fixed features. Part (c) is the objective of the graphical lasso, which estimates a sparse precision matrix whose zero pattern encodes conditional independence; the attainment argument shows when its solution exists for a singular sample covariance. \href{https://doi.org/10.1093/biostatistics/kxm045}{Friedman, Hastie and Tibshirani (2008)}. Part (d) is the linear program behind a detector that must respect a false-alarm budget, a common requirement for safety monitors. Part (e) gives the criteria used to choose informative measurements or labels. The all-one Bernoulli case in (b) previews why unregularized logistic regression on separable data has no finite minimizer.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Singular sample covariance may destroy Gaussian MLE existence; all-one Bernoulli data may have no finite natural parameter; a zero Poisson count requires a boundary convention. These are properties of the stated models; misspecified noise or dependent observations need separate analysis.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item In (b), add a ridge term $\tfrac\rho2\eta^2$ to the all-one Bernoulli likelihood. Derive the stationarity equation and show that a finite minimizer exists for every $\rho>0$. How does it behave as $\rho\downarrow0$?
+  \item In (c), let $Y=\operatorname{diag}(1,0)$ and add $\tfrac\rho2\|S\|_F^2$ instead of an off-diagonal penalty. Find the minimizer over diagonal $S$ and explain why it exists.
+  \item For the detector in (d), find the smallest false-positive budget at which the optimal rule decides $H_1$ with probability one after outcome $-$.
+\end{enumerate}
+
+\ExtensionHeading{}{F23}
+
+Derive the full Neyman–Pearson detector for the two-outcome table, then find its entire ROC frontier as the false-positive budget varies.
+
+
+\begin{hint}
+\hintitem{}{For a budget $\alpha$, the LP spends the budget first on the outcome with the larger likelihood ratio. The frontier $T(\alpha)$ is piecewise linear, with one kink where that outcome's decision probability reaches one.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{TEXTBOOK:} \path{cvxbook_solutions.pdf}, TB-7.1 PDF p. 205 (exponential-noise support), TB-7.3 p. 205 (probit), TB-7.4 pp. 206–207 (Gaussian mean/covariance; part (a), p. 206), TB-7.13 pp. 213–214 (finite probability LP and dual-bound context). \textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-7.3 printed/PDF pp. 97–98 (finite exponential family and moment matching), ADD-7.22 pp. 108–109 (Poisson zero counts and cyclic smoothing). \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 7, PDF pp. 218–242, slides 7.1–7.24. \textbf{ORIGINAL modifications:} The four data modes, three-observation scalar example, two-outcome detector and three-sensor information calculation are new. The source's 24-hour Poisson data and plots are replaced by a three-period analytical limit. Gaussian-CDF log-concavity and matrix convexity are supplied as stated lemmas.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{7.2}{Learning through pairwise inner products}{F24}{Research investigation}{Tier A}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Tier A research; adapted and generalized. \textbf{Difficulty and time} — Level 4, 120 minutes. \textbf{Prerequisites} — F11 and F23. \textbf{Priority} — High. \textbf{Concepts} — Fenchel duality, Gram matrices, representer theorem, kernel ridge, hinge loss and regularizer geometry.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $\mathcal H$ be a real Hilbert space with feature vectors $\phi_i\in\mathcal H$, $i=1,\ldots,N$. For finite convex losses $\ell_i:\mathbb R\to\mathbb R$ and $\lambda>0$, consider
+
+
+\[
+\min_{w\in\mathcal H}\ \sum_{i=1}^N\ell_i(\langle w,\phi_i\rangle)+\frac\lambda2\|w\|_{\mathcal H}^2.
+\]
+
+Define the Gram matrix $K_{ij}=\langle\phi_i,\phi_j\rangle$. A kernel evaluation at a new feature vector $\phi(x)$ gives $k(x,x_i)=\langle\phi(x),\phi_i\rangle$. For squared-loss specialization use targets $y_i\in\mathbb R$ and $\ell_i(z)=\tfrac12(z-y_i)^2$. For hinge specialization use labels $y_i\in\{-1,1\}$ and $\ell_i(z)=(1-y_i z)_+$. In part (e), replace the Hilbert squared norm in $\mathbb R^2$ by $\gamma\|w\|_1$, use one feature vector $(1,2)$, target $1$, squared loss and $0<\gamma<2$.
+
+
+\PartHeading{a}{Expose the dual data}{30}
+
+Split each prediction into a variable $z_i=\langle w,\phi_i\rangle$. With a consistent equality-multiplier sign, derive a Fenchel dual depending on the data only through $K$ and state its effective domain. Justify equality of primal and dual values and attainment for the stated finite losses.
+
+
+\begin{hint}
+\hintitem{1}{Which part of the split Lagrangian contains the features?}
+\hintitem{2}{Infimize independently over $z$ and $w$; the quadratic infimum is the negative squared norm of a feature combination.}
+\end{hint}
+
+\PartHeading{b}{Recover a predictor}{25}
+
+Use stationarity to recover an optimal $w$ from a dual optimum and write its prediction at a new point using only kernel evaluations. Explain what is and is not identified if $K$ is singular.
+
+
+\begin{hint}
+\hintitem{1}{Preserve the sign chosen in (a); evaluate an inner product with the recovered vector.}
+\hintitem{2}{Stationarity in $w$ writes $w$ as a combination of the $\phi_i$. For singular $K$, look for a nonzero $\alpha$ with $\sum_i\alpha_i\phi_i=0$.}
+\end{hint}
+
+\PartHeading{c}{A second proof route}{20}
+
+Independently decompose any $w$ into a component in $V=\operatorname{span}\{\phi_i\}$ and one orthogonal to $V$. Prove the primal optimum lies in $V$. Compare the information this proof yields with the dual proof in (a)–(b).
+
+
+\begin{hint}
+\hintitem{1}{Ask which component affects training predictions and which component contributes only to the norm.}
+\hintitem{2}{$\langle w_\perp,\phi_i\rangle=0$ for every $i$, while $\|w\|^2=\|w_V\|^2+\|w_\perp\|^2$.}
+\end{hint}
+
+\PartHeading{d}{Two concrete losses}{30}
+
+Derive the coefficient solution for squared loss and a box-constrained dual for hinge loss. State how $\lambda>0$ handles a singular Gram matrix, and avoid claiming every hinge dual coefficient vector is unique.
+
+
+\begin{hint}
+\hintitem{1}{Start with the one-dimensional losses before substituting the Gram matrix.}
+\hintitem{2}{Compute the scalar conjugates first. For hinge loss, reparameterize a signed dual variable by a number in $[0,1]$.}
+\end{hint}
+
+\PartHeading{e}{Change the regularizer}{15}
+
+Solve the one-feature $\ell_1$-regularized problem in the setup. Show that its unique optimal parameter is not in the Euclidean span of $(1,2)$. Identify the step of (c) that fails for an $\ell_1$ penalty.
+
+
+\begin{hint}
+\hintitem{1}{At a fixed score $s=w_1+2w_2$, determine the smallest possible $\ell_1$ norm.}
+\hintitem{2}{Bound $|s|\le|w_1|+2|w_2|\le2\|w\|_1$, then minimize a scalar function of $s$ alone.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{7.2}{F24}
+
+\SolutionPart{a}
+
+Use $z_i=\langle w,\phi_i\rangle$ with multiplier $\alpha_i$ on $\langle w,\phi_i\rangle-z_i=0$. The Lagrangian is $\sum_i(\ell_i(z_i)-\alpha_i z_i)+\frac\lambda2\|w\|^2+\langle w,\sum_i\alpha_i\phi_i\rangle$. Infimizing over $z_i$ gives $-\ell_i^*(\alpha_i)$; infimizing over $w$ gives $-\|\sum_i\alpha_i\phi_i\|^2/(2\lambda)=-\alpha^TK\alpha/(2\lambda)$. Thus
+
+
+\[
+\max_{\alpha\in\mathbb R^N}\left\{-\sum_i\ell_i^*(\alpha_i)-\frac1{2\lambda}\alpha^TK\alpha\right\},
+\]
+
+with implicit domain $\alpha_i\in\operatorname{dom}\ell_i^*$. The finite losses are continuous everywhere and the split equality has a feasible point, so the finite-dimensional prediction-space Fenchel qualification holds. For attainment, use the same orthogonal projection that Part (c) develops; here it serves only to reduce existence to a finite-dimensional problem. Projection onto $V=\operatorname{span}\{\phi_i\}$ preserves all scores and weakly decreases the squared norm. On this finite-dimensional space the objective is continuous and coercive, since each loss has an affine minorant and the quadratic dominates the composed affine terms. The minimum is therefore attained; optimality gives subgradients $\alpha_i\in\partial\ell_i(z_i)$ and the stationarity relation below, constructing an attained dual with equal value. This argument does not require $K$ to be invertible.
+
+
+\SolutionPart{b}
+
+Stationarity in $w$ yields $w^\star=-\lambda^{-1}\sum_i\alpha_i^\star\phi_i$. Therefore $\langle w^\star,\phi(x)\rangle=-\lambda^{-1}\sum_i\alpha_i^\star k(x,x_i)$. The prediction and $w^\star$ are unique because the primal has a strictly convex Hilbert norm term. If $K$ is singular, different coefficient vectors can represent the same feature combination and predictor; the dual need not have a unique optimizer. Kernel substitution is valid only for a symmetric positive semidefinite kernel with the stated feature representation.
+
+
+\SolutionPart{c}
+
+Write $w=w_V+w_\perp$ with $w_\perp\perp V$. Each training score is $\langle w_V,\phi_i\rangle$, while $\|w\|^2=\|w_V\|^2+\|w_\perp\|^2$. Removing a nonzero $w_\perp$ leaves every loss unchanged and strictly decreases the objective, so $w^\star\in V$. This geometric proof establishes finite-span membership without a dual. The dual additionally gives a coefficient rule, conjugate constraints and a way to compute predictions using $K$; it can reveal sparsity of active hinge multipliers when that property is actually justified by optimality, but degeneracies can prevent a unique coefficient pattern.
+
+
+\SolutionPart{d}
+
+For squared loss, $\ell_i^*(\alpha_i)=\alpha_i y_i+\alpha_i^2/2$. The dual maximizes $-\alpha^Ty-\frac12\alpha^T(I+K/\lambda)\alpha$. Since $I+K/\lambda\succ0$ even if $K\succeq0$ is singular, $\alpha^\star=-(I+K/\lambda)^{-1}y$. Hence $w^\star=\sum_i[(K+\lambda I)^{-1}y]_i\phi_i$, the kernel-ridge form. For hinge loss, $\ell_i^*(\alpha_i)=\alpha_i y_i$ when $\alpha_i y_i\in[-1,0]$ and $+\infty$ otherwise. Put $\beta_i=-\alpha_i y_i\in[0,1]$ and $Y=\operatorname{diag}(y)$. The dual is
+
+
+\[
+\max_{0\le\beta\le1}\ \mathbf1^T\beta-\frac1{2\lambda}\beta^TYKY\beta,
+\]
+
+and $w^\star=\lambda^{-1}\sum_i\beta_i^\star y_i\phi_i$. This is an intercept-free soft-margin SVM dual. The compact box gives dual attainment; $w^\star$ is unique, but $\beta$ can be nonunique when $K$ is singular or hinge constraints are degenerate.
+
+
+\SolutionPart{e}
+
+For a fixed score $s=w_1+2w_2$, $|s|\le|w_1|+2|w_2|\le2(|w_1|+|w_2|)$, with minimum $\ell_1$ norm $|s|/2$ attained uniquely at $(w_1,w_2)=(0,s/2)$ when $s\ne0$. The scalar problem is $\min_s\frac12(s-1)^2+\frac\gamma2|s|$. Since $0<\gamma<2$, its unique minimizer is $s^\star=1-\gamma/2>0$. Therefore $w^\star=(0,1/2-\gamma/4)$. A nonzero multiple of $(1,2)$ has nonzero first coordinate, so this vector is not in its span. The orthogonal Pythagorean decomposition used in (c) is specific to squared Hilbert norm; $\ell_1$ norm can decrease by moving away from the Euclidean span while preserving the score.
+
+
+\ReflectionHeading{F24}
+
+\ReflectionSub{Central insight}
+
+Duality converts data dependence into pairwise inner products, while Hilbert geometry forces the optimum into the finite data span. The two facts have different proofs and different limits: the $\ell_1$ example keeps a finite problem but loses the span property.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Reduce an infinite-dimensional regularized fit to a finite problem in the training scores.
+  \item \textbf{Recognition signals:} A loss depends on parameters only through inner products with training features, and the regularizer is a squared Hilbert norm (or another increasing function of it).
+  \item \textbf{Action:} Split predictions as $z=\langle w,\phi\rangle$, conjugate each loss, and confirm the span property by an orthogonal-projection proof.
+  \item \textbf{Mechanism:} The quadratic infimum produces $\alpha^TK\alpha$; Pythagoras shows that orthogonal components add norm without changing scores.
+  \item \textbf{Assumptions:} A positive semidefinite kernel with a feature representation; finite convex losses; a rotation-invariant regularizer for the span argument.
+  \item \textbf{Transfer:} Kernel ridge regression and SVMs, Gaussian-process posterior means, and linearized analyses of wide networks.
+  \item \textbf{Failure modes:} Singular $K$ makes coefficients nonunique; non-PSD similarities break the feature representation; coordinate-dependent penalties such as $\ell_1$ break the span property; dense Gram matrices scale quadratically in memory.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} A nonlinear predictor can be written as a linear function $\langle w,\phi(x)\rangle$ of very high- or infinite-dimensional features. The optimization variable $w$ then cannot be stored. The question is whether training can be carried out using only quantities computable from data.
+
+
+\textbf{What each part contributes.} Part (a) shows that the dual depends on the data only through $K$. Part (b) turns a dual solution into predictions that use only kernel evaluations. Part (c) proves the span property without duality, so it also covers regularizers for which no convenient dual is available. Part (d) gives the computable kernel-ridge form
+
+
+\[
+\hat f(x)=k(x,X)(K+\lambda I)^{-1}y,
+\]
+
+and shows that $\lambda>0$ handles a singular Gram matrix. Part (e) shows where the reduction stops.
+
+
+\textbf{Research method: linearized wide networks.} For a network $f(x;\theta)$ near initial parameters $\theta_0$, take the tangent features $\phi(x)=\nabla_\theta f(x;\theta_0)$ and the linearized model $f_0(x)+\phi(x)^T(\theta-\theta_0)$. Ridge regression in $\theta-\theta_0$ with squared loss on the residual targets $y-f_0(X)$ is exactly F24 with this feature map, so its prediction is
+
+
+\[
+f_0(x)+k_0(x,X)(K_0+\lambda I)^{-1}(y-f_0(X)),\qquad (K_0)_{ij}=\phi(x_i)^T\phi(x_j).
+\]
+
+Unregularized gradient descent on the linearized squared loss from $\theta_0$, with $K_0$ invertible, converges to the interpolant closest to $\theta_0$. Its prediction is the same formula with $\lambda=0$. Jacot, Gabriel and Hongler show that, for a specific infinite-width parameterization, the kernel becomes deterministic and stays fixed during training. \href{https://papers.nips.cc/paper_files/paper/2018/hash/5a4be1fa34e62bb8a6ec6b91d2462f5a-Abstract.html}{Jacot, Gabriel and Hongler (2018)}. The exercise supplies the convex half of this picture. The limit theorem, and whether a finite network stays in that regime, are separate results. Networks that learn their features leave the regime, and this exercise says nothing about them.
+
+
+\textbf{Research method: scaling.} Dense kernel ridge stores $K$ with $N^2$ entries and factors $K+\lambda I$ in $O(N^3)$ operations. Random Fourier features replace a shift-invariant kernel by an explicit map $\hat\phi(x)=\sqrt{2/D}\,[\cos(\omega_j^Tx+b_j)]_{j=1}^D$, with $\omega_j$ drawn from the kernel's spectral density and $b_j$ uniform on $[0,2\pi]$. Then $\mathbb E\,\hat\phi(x)^T\hat\phi(x')=k(x-x')$, and the primal ridge problem in $D$ dimensions costs $O(ND^2+D^3)$. \href{https://papers.nips.cc/paper_files/paper/2007/hash/013a006f03dbc5392effeb8f18fda755-Abstract.html}{Rahimi and Recht (2007)}. Alternatively, Nyström approximation sketches $K$ from $r\ll N$ landmark columns to reduce dense factorization from $O(N^3)$ to $O(Nr^2+r^3)$ (Williams and Seeger, 2001). The saving is real when $D\ll N$ or $r\ll N$. The price is an approximation error, which must be controlled separately; the exact duality of (a) no longer describes the original kernel problem. A separate kernel perspective also interprets Transformer self-attention as normalized kernel smoothing over pairwise query–key inner products (Tsai et al., 2019), motivating explicit finite-feature linearizations; unlike F24, however, softmax attention is a forward weighting rule rather than the solution of a regularized empirical-risk problem.
+
+
+\textbf{Limits.} Part (e) gives a concrete invariance test. Rotate the single feature $(1,2)$ to $(\sqrt5,0)$. The Gram matrix stays $5$. The fitted score changes from $1-\gamma/2$ to $1-\gamma/\sqrt5$, because the minimal $\ell_1$ norm at score $s$ changes from $|s|/2$ to $|s|/\sqrt5$. An $\ell_1$-regularized fit is therefore not a function of the Gram matrix, and sparse coordinate selection cannot be kernelized in the sense of (a)–(d). The representer theorem itself extends to any regularizer that is a strictly increasing function of the Hilbert norm. \href{https://doi.org/10.1007/3-540-44581-1_27}{Schölkopf, Herbrich and Smola (2001)}.
+
+
+\textbf{Research extension.} For a fixed feature map, compare exact kernel ridge with random-feature ridge as $D$ grows. Measure the prediction difference on held-out points, not only the training loss. Then repeat with tangent features computed at two different initializations to see how much the empirical kernel depends on $\theta_0$.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Gram matrices can be singular, dual coefficients need not be unique, and the representer conclusion depends on the regularizer's geometry. Dense kernel methods scale quadratically in memory and cubically in factorization time with the sample count.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Rotate the feature in (e) to $(\sqrt5,0)$. Recompute the optimal score and show that it differs from (e) although the Gram matrix is unchanged. Which step of (a) would have to hold for the two fits to agree?
+  \item Let $\Phi\in\mathbb R^{N\times P}$ have full row rank. Prove that gradient descent with a small fixed step on $\tfrac12\|\Phi\theta-y\|^2$ from $\theta_0$ converges to $\theta_0+\Phi^T(\Phi\Phi^T)^{-1}(y-\Phi\theta_0)$. Which component of $\theta-\theta_0$ never changes?
+  \item In (d), suppose two training points have identical features. Exhibit two different optimal coefficient vectors for squared loss with $\lambda>0$, or prove that none exist. Then answer the same question for hinge loss.
+\end{enumerate}
+
+\ExtensionHeading{}{F24}
+
+In the projection argument, replace the squared norm by a nondecreasing function of the Hilbert norm. Determine what monotonicity proves about the existence of a representative in the span, conditional on attainment, and what strict increase says about every minimizer. Compare your result with the generalized representer theorem cited above.
+
+
+\begin{hint}
+\hintitem{}{Project an existing minimizer onto $V$: the scores are unchanged and the norm does not increase. For strict increase, compare objective values when the orthogonal component is nonzero.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-7.30, printed/PDF pp. 114–116, original kernel-trick classification and conjugate-dual route. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 7 statistical learning context and Ch. 5 conjugate duality. \textbf{ORIGINAL modifications:} General finite convex losses in a real Hilbert space, an independent projection proof, squared/hinge specializations with singular-Gram audit, and a one-feature $\ell_1$ counterexample are added. The source's finite-dimensional binary classifier becomes a unified prediction model; no unsupported uniqueness or boundary sparsity claim is made.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{7.3}{What an empirical optimum estimates}{F25}{Extended research}{Tier B}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Tier B research; adapted and corrected. \textbf{Difficulty and time} — Level 4, 120 minutes. \textbf{Prerequisites} — F23 and F11. \textbf{Priority} — Extended. \textbf{Concepts} — Optimization/expectation order, empirical optimism, leave-one-out identity, finite-sample monotonicity, rare events and validation.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $Z_1,Z_2,\ldots$ be iid observations and let $f(x,Z)$ be an integrable loss for each $x$ in a common deterministic feasible set $\mathcal X$. Write $F(x)=\mathbb E f(x,Z)$, $p_\star=\inf_{x\in\mathcal X}F(x)$, $\widehat F_N(x)=N^{-1}\sum_{i=1}^Nf(x,Z_i)$ and $V_N=\inf_{x\in\mathcal X}\widehat F_N(x)$. Assume $\mathbb E|V_N|<\infty$ for every $N\ge1$ and all random choices used below are measurable. For the general comparison you may take $\mathcal X$ finite; no convexity is required. Part (b) separately uses $\mathcal X=\mathbb R$ and squared error.
+
+
+\PartHeading{a}{Which operation comes first?}{25}
+
+Prove an inequality between $\mathbb EV_N$ and $p_\star$ without assuming convexity or an attained population optimum. State the one step that would be invalid if the feasible set could depend on the sample.
+
+
+\begin{hint}
+\hintitem{1}{Compare the random infimum with the random cost of each fixed feasible $x$ before taking expectations.}
+\hintitem{2}{$V_N\le\widehat F_N(x)$ holds sample by sample for each fixed $x$. Take expectations first, then the infimum over $x$.}
+\end{hint}
+
+\PartHeading{b}{Calculate optimism exactly}{25}
+
+For $f(x,Z)=(x-Z)^2$, suppose $Z$ has mean $\mu$ and finite variance $\sigma^2$. Compute the empirical minimizer, expected in-sample optimum $\mathbb EV_N$, population optimum, and expected loss on one independent test observation evaluated at the empirical minimizer. Keep the factors in $N$ exact.
+
+
+\begin{hint}
+\hintitem{1}{Use $\sum_i(Z_i-\bar Z)^2=\sum_i(Z_i-\mu)^2-N(\bar Z-\mu)^2$.}
+\hintitem{2}{$\mathbb E(\bar Z-\mu)^2=\sigma^2/N$. For the test point, condition on the training sample and write $\bar Z-Z'=(\bar Z-\mu)-(Z'-\mu)$.}
+\end{hint}
+
+\PartHeading{c}{Discover a leave-one-out identity}{20}
+
+For a fixed $N+1$ sample, let $\widehat F_N^{(-j)}$ omit observation $j$. First check the averaging identity at $N+1=3$, then prove it for arbitrary $N$. Apply an infimum to the identity in the correct direction.
+
+
+\begin{hint}
+\hintitem{1}{Compare the average of the omitted-batch objectives with the full-batch objective.}
+\hintitem{2}{Count how many leave-one-out averages contain any fixed observation.}
+\end{hint}
+
+\PartHeading{d}{Expected optima across sample sizes}{30}
+
+Use (c), iid exchangeability and integrability to prove monotonicity of $\mathbb EV_N$ as $N$ grows. Specify what remains true if the loss is nonconvex or the minimizer is nonunique.
+
+
+\begin{hint}
+\hintitem{1}{Identify which part of the comparison can be made before taking expectations.}
+\hintitem{2}{After the deterministic inequality, every omitted batch has the same distribution as an independent $N$-sample batch.}
+\end{hint}
+
+\PartHeading{e}{Test an invalid certificate}{20}
+
+Construct a rare-event two-decision loss for which many independent batches have identical empirical optimal values far below the population optimum. Explain what an independent validation average estimates, conditional on a fitted decision, and why one realized validation value is not automatically an upper confidence bound. Give a simple non-iid sequence for which the expected monotonicity in (d) fails.
+
+
+\begin{hint}
+\hintitem{1}{Which observations might most batches miss?}
+\hintitem{2}{Make an unseen rare event expensive for one decision, while the other decision costs one always.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{7.3}{F25}
+
+\SolutionPart{a}
+
+For every fixed $x\in\mathcal X$ and every sample, $V_N\le\widehat F_N(x)$. Taking expectations gives $\mathbb EV_N\le\mathbb E\widehat F_N(x)=F(x)$. Since this holds for every fixed feasible $x$, $\mathbb EV_N\le\inf_xF(x)=p_\star$; no population minimizer or convexity is needed. The common deterministic feasible set is essential to comparing $V_N$ with the same fixed $x$ on every sample. With a sample-dependent feasible set, that $x$ might be infeasible on some outcomes, so the pointwise comparison would fail.
+
+
+\SolutionPart{b}
+
+Completing the square gives $\widehat x_N=\bar Z=N^{-1}\sum_iZ_i$ and $V_N=N^{-1}\sum_i(Z_i-\bar Z)^2$. The supplied identity and $\mathbb E(\bar Z-\mu)^2=\sigma^2/N$ give $\mathbb EV_N=(1-1/N)\sigma^2$. Population risk is $F(x)=(x-\mu)^2+\sigma^2$, so $p_\star=\sigma^2$ at $x=\mu$. For independent $Z'$, conditional on training data, $\mathbb E[(\bar Z-Z')^2\mid Z_1,\ldots,Z_N]=(\bar Z-\mu)^2+\sigma^2$; averaging again gives $(1+1/N)\sigma^2$. Thus the mean in-sample value is low by $\sigma^2/N$, while the fitted model's mean test risk is high by $\sigma^2/N$.
+
+
+\SolutionPart{c}
+
+At three observations, the average of $(f_1+f_2)/2$, $(f_1+f_3)/2$ and $(f_2+f_3)/2$ is $(f_1+f_2+f_3)/3$. Generally each $f_i(x)$ occurs in exactly $N$ of the $N+1$ leave-one-out sums, each scaled by $1/N$. Hence, pointwise in $x$,
+
+
+\[
+\widehat F_{N+1}(x)=\frac1{N+1}\sum_{j=1}^{N+1}\widehat F_N^{(-j)}(x).
+\]
+
+Taking an infimum of an average gives $V_{N+1}=\inf_x\frac1{N+1}\sum_j\widehat F_N^{(-j)}(x)\ge\frac1{N+1}\sum_j\inf_x\widehat F_N^{(-j)}(x)$. The inequality is not reversed: one common $x$ must serve all leave-one-out objectives on the left.
+
+
+\SolutionPart{d}
+
+Take expectations in (c)'s inequality. Each leave-one-out $N$-sample value has the same distribution as $V_N$ by iid exchangeability, so $\mathbb EV_{N+1}\ge\mathbb EV_N$. With (a), $\mathbb EV_N$ is a nondecreasing sequence bounded above by $p_\star$, whenever the stated finite integrability holds. Neither convexity nor a unique empirical optimizer was used. The statement concerns expected optimal \emph{values}; it does not assert that the fitted parameters converge, or that a particular run is close to the population optimum.
+
+
+\SolutionPart{e}
+
+Let $\mathcal X=\{0,1\}$ and $Z\sim\operatorname{Bernoulli}(\delta)$ with $0<\delta<1/2$. Set $f(0,0)=0$, $f(0,1)=2/\delta$, and $f(1,z)=1$ for both $z$. Population costs are $F(0)=2$ and $F(1)=1$, so $p_\star=1$. A batch with no rare event has empirical optimum $V_N=0$ at decision zero; this occurs with probability $(1-\delta)^N$. For $\delta=10^{-6}$ and $N=1000$, the probability exceeds $1-N\delta=0.999$, so repeated batches can almost all report the same value zero while the population optimum is one. For a fitted $\widehat x$ fixed after training and an independent validation sample, the conditional expected validation average is $F(\widehat x)$, the risk of that fitted decision, which is at least $p_\star$. One realized average can fall below it; an upper confidence bound needs a concentration argument and its assumptions. Iid exchangeability cannot be dropped from (d): with deterministic first loss $f_1(x)=1$ and second loss $f_2(x)=0$ on any common feasible set, $V_1=1$ but $V_2=1/2$, so expected empirical values decrease.
+
+
+\ReflectionHeading{F25}
+
+\ReflectionSub{Central insight}
+
+Minimizing after seeing a sample produces an optimistic value; averaging more iid samples raises the expected optimum, but stable observed values need not certify population accuracy.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Bound a random optimal value by fixed decisions, then compare sample sizes by a counting identity.
+  \item \textbf{Recognition signals:} A reported number is the minimum of an empirical objective, such as training loss, a benchmark score after tuning, or a sample-average approximation value.
+  \item \textbf{Action:} Compare the random infimum with each fixed decision before taking expectations; write the larger-sample objective as an average of leave-one-out objectives; apply the infimum in the inequality-preserving direction.
+  \item \textbf{Mechanism:} An infimum of an average is at least the average of infima; exchangeability makes every omitted batch distributed like an $N$-sample batch.
+  \item \textbf{Assumptions:} A deterministic common feasible set; integrability; iid or exchangeable sampling for the monotonicity step.
+  \item \textbf{Transfer:} Sample-average approximation gap estimates, model selection on validation data, and checking benchmark reports after tuning.
+  \item \textbf{Failure modes:} Sample-dependent feasible sets break the pointwise comparison; dependence or distribution shift breaks monotonicity; rare high-cost events make every batch look identical; reusing validation data for selection recreates the optimism.
+\end{itemize}
+
+\ReflectionSub{AI relevance (foundational)}
+
+\textbf{Problem and obstacle.} A trained model's reported loss is the minimum of an empirical objective, and a tuned model's validation score is the best of several. Both numbers are computed after the data were seen. The obstacle is to say what such a minimized number estimates, and when its agreement across repeated runs means anything.
+
+
+\textbf{What each part contributes.} Part (a) shows $\mathbb EV_N\le p_\star$ with no convexity, so empirical risk minimization (ERM) optimism is a property of minimization itself—applying equally to nonconvex deep neural networks—not of a particular model class. Part (b) gives the exact size $\sigma^2/N$ of the bias in both directions: the in-sample minimum is low by that amount, and the fitted estimator's test risk is high by the same amount. Parts (c)–(d) prove that the expected empirical optimum increases with $N$, so a larger sample gives a tighter lower bound in expectation. Part (e) shows that a low spread across batches can be produced by a rare event that no batch sees.
+
+
+\textbf{Research method: optimality-gap estimation.} Sample-average approximation (SAA) in stochastic programming combines these facts into a computable gap (Shapiro, 2003). Independent batches give empirical optima whose mean estimates a lower bound on $p_\star$ by (a). A candidate decision $\hat x$, evaluated on fresh data, estimates $F(\hat x)\ge p_\star$. The difference estimates the optimality gap of $\hat x$, with confidence intervals from the batch-to-batch variation. \href{https://doi.org/10.1016/S0167-6377\%2898\%2900054-6}{Mak, Morton and Wood (1999)}. Part (d) explains why larger batches tighten the lower bound in expectation.
+
+
+\textbf{Model selection is Part (a) again.} Suppose $K$ fitted models are compared on one validation set of size $n$, and the best validation average is reported. With the finite decision set $\{1,\dots,K\}$, Part (a) gives $\mathbb E\min_k\widehat F_k\le\min_kF(x_k)$, so the reported number is optimistic. For losses in $[0,B]$, Hoeffding's inequality and a union bound give, with probability at least $1-\eta$,
+
+
+\[
+\max_k\bigl|\widehat F_k-F(x_k)\bigr|\le B\sqrt{\frac{\log(2K/\eta)}{2n}}.
+\]
+
+The optimism is therefore controlled at a rate that grows only logarithmically in the number of models compared. For infinite hypothesis classes, uniform-convergence bounds replace $\log K$ with capacity measures such as Rademacher complexity (Bartlett and Mendelson, 2002); unlike held-out validation of a single fixed decision in (e), uniform convergence must control the supremum over the entire class simultaneously and still requires tail or boundedness assumptions.
+
+
+\textbf{Limits from Part (e).} The bound above depends on $B$. In the rare-event loss of (e), $B=2/\delta$, so the bound is useless unless $n$ is far larger than $1/\delta^2$. More directly, a batch of size $N$ misses an event of probability $\delta$ with probability $(1-\delta)^N$. Seeing it at least once with probability $1-\varepsilon$ requires
+
+
+\[
+N\ge\frac{\log(1/\varepsilon)}{-\log(1-\delta)}\approx\frac{\log(1/\varepsilon)}{\delta}.
+\]
+
+For $\delta=10^{-6}$ and $\varepsilon=0.05$ this is about three million samples. Repeated small evaluations of a system with rare, costly long-tail safety failures can therefore agree closely and still be wrong. The results also assume iid sampling; deployment shift and data reused across tuning rounds break the expectation arguments.
+
+
+\textbf{Research extension.} Simulate the rare-event loss of (e) with several batch sizes. Compare the gap estimate of Mak, Morton and Wood with the true gap as $N\delta$ crosses one, and record how its reported confidence interval behaves before the rare event is first seen.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The inequalities are expectations, not high-probability bounds. Heavy tails, dependence, sample-dependent feasible sets and selection on validation data require separate analysis.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Let ten models have identical true risk $1/2$ and $0$–$1$ losses, each evaluated on its own independent validation set of size $n$. Show that the expected minimum validation average is strictly below $1/2$. What does Part (a) say about this, and which assumption of (a) does the model selection satisfy?
+  \item Derive the sample-size condition for seeing a rare event at least once. For $\delta=10^{-4}$, compare the required $N$ at $\varepsilon=0.05$ and $\varepsilon=0.001$.
+  \item Part (b) shows the in-sample value is low and the test risk is high by the same $\sigma^2/N$. Construct the unbiased estimate of $\sigma^2$ from the in-sample value, and explain why such a correction is special to this model.
+\end{enumerate}
+
+\ExtensionHeading{}{F25}
+
+For a finite decision set and bounded losses, use the strong law and dominated convergence to examine the limit of the expected empirical optimum. Then seek a finite-sample uniform concentration bound for validation on that class.
+
+
+\begin{hint}
+\hintitem{}{On a finite set the strong law holds simultaneously for every decision, and a minimum of finitely many convergent sequences converges. Bounded losses give dominated convergence. For the finite-sample bound, apply Hoeffding's inequality to each decision and take a union bound.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-4.28, printed/PDF p. 43, original Monte Carlo sample-average model and $\mathbb E\widehat p_\star\le p_\star$ task. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 7 estimation context. \textbf{ORIGINAL modifications:} Exact squared-mean bias, leave-one-out monotonicity proof, rare-event counterexample and validation qualification are new. The source's informal suggestion that close repeated empirical values imply closeness to the population optimum is not adopted: the counterexample disproves that inference without extra assumptions. Convexity is not needed for the basic inequalities.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{7.4}{Designing measurements for one target direction}{F26}{Extended research}{Tier B}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Tier B research; adapted and extended. \textbf{Difficulty and time} — Level 4, 130 minutes. \textbf{Prerequisites} — F23 and F15. \textbf{Priority} — Extended. \textbf{Concepts} — Pseudoinverse range, quadratic-over-linear perspective, minimization-order swap, sparse LP solutions, Schur LMI and computational structure.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $A=[a_1\ \cdots\ a_n]\in\mathbb R^{m\times n}$ have full row rank $m$, let $c\in\mathbb R^m$ be nonzero, and let $x$ lie in the simplex $\Delta_n$. The information matrix is $M(x)=A\operatorname{diag}(x)A^T$. Define directional variance
+
+
+\[
+V(x)=\begin{cases}c^TM(x)^\dagger c,&c\in\operatorname{range}M(x),\\+\infty,&\text{otherwise}.
+\end{cases}
+\]
+
+Here $\dagger$ denotes the Moore–Penrose pseudoinverse. Use the closed perspective $h(x_j,y_j)=y_j^2/x_j$ for $x_j>0$, $h(0,0)=0$, and $h(0,y_j)=+\infty$ for $y_j\ne0$. For a small check in part (d), take $A=\begin{pmatrix}1&0&1\\0&1&1\end{pmatrix}$ and $c=(1,1)^T$.
+
+
+\PartHeading{a}{Remove the inverse carefully}{30}
+
+For fixed $x$, prove the variational identity $V(x)=\inf_{Ay=-c}\sum_jh(x_j,y_j)$, including singular $M(x)$ and zero weights. Exhibit a minimizing $y$ when the value is finite.
+
+
+\begin{hint}
+\hintitem{1}{Which coefficients can contribute without incurring infinite cost?}
+\hintitem{2}{Only columns with positive $x_j$ may carry nonzero $y_j$; apply a weighted minimum-norm argument on those columns.}
+\end{hint}
+
+\PartHeading{b}{Swap the minimizations}{30}
+
+Choose an order for eliminating variables from the joint minimum in (a). Reduce it to an optimization over $y$ alone and recover design weights from an optimal $y$.
+
+
+\begin{hint}
+\hintitem{1}{Try the allocation for two nonzero coefficients of very different magnitudes.}
+\hintitem{2}{For fixed $y$, compare $\sum_j|y_j|$ with the weighted sum of squares under the simplex budget.}
+\end{hint}
+
+\PartHeading{c}{An LP and sparse design}{25}
+
+Write the reduced problem as an LP. Prove that at least one optimal design uses at most $m=\operatorname{rank}A$ active experiments, using an optimal basic solution of a standard-form LP. State why the claim is about existence of a sparse optimum, not every optimum.
+
+
+\begin{hint}
+\hintitem{1}{Split each signed $y_j$ into positive and negative parts. A basic feasible solution with $m$ independent equalities has at most $m$ positive basic variables.}
+\hintitem{2}{If both $y_j^+$ and $y_j^-$ were positive at an optimum, lower both by the same amount and compare costs.}
+\end{hint}
+
+\PartHeading{d}{Boundary and Schur checks}{25}
+
+For the supplied $A,c$, find an optimal $y$, recovered $x$ and variance; compare with the full-rank design $x=(1/2,1/2,0)$. Explain the range convention when $c\notin\operatorname{range}M(x)$ and when $c\notin\operatorname{range}A$ in a generalized rank-deficient setup. Give an equivalent Schur-complement LMI epigraph for $V(x)$ that remains correct at singular $M(x)$.
+
+
+\begin{hint}
+\hintitem{1}{A single third sensor points exactly along $c$. For the LMI, inspect the block matrix with $M(x)$, $c$ and an epigraph scalar.}
+\hintitem{2}{The first equation of $Ay=-c$ gives $|y_1+y_3|=1$, a lower bound on $\|y\|_1$. For the LMI use the generalized Schur complement, which includes a range condition.}
+\end{hint}
+
+\PartHeading{e}{Choose a computational form}{20}
+
+Compare dimensions and dominant dense linear-algebra operations for direct matrix evaluation, the Schur-LMI form and the LP. Explain why $O(m^2n)$ for forming a matrix does not establish a universal total runtime for solving any of these programs.
+
+
+\begin{hint}
+\hintitem{1}{Separate the cost of constructing $M(x)$ or a normal matrix from the cost of factoring it, and from the number of solver iterations.}
+\hintitem{2}{For each form, count variables and the order of the largest matrix factored per iteration; then list what such counts do not control.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{7.4}{F26}
+
+\SolutionPart{a}
+
+Let $D=\operatorname{diag}(x)$ and $J=\{j:x_j>0\}$. Finite perspective cost forces $y_j=0$ outside $J$. Then $M=A_JD_JA_J^T$ and $\operatorname{range}M=\operatorname{range}(A_JD_J^{1/2})=\operatorname{range}A_J$. If $c$ is outside that range, $Ay=-c$ has no finite-cost feasible $y$, matching $V(x)=+\infty$. Otherwise write $y_J=D_J^{1/2}z$. The problem becomes $\min\{\|z\|_2^2:A_JD_J^{1/2}z=-c\}$, whose minimum is $c^TM^\dagger c$ by the minimum-norm pseudoinverse identity. A minimizer is $y=-DA^TM^\dagger c$: indeed $Ay=-MM^\dagger c=-c$, and its perspective cost is $c^TM^\dagger MM^\dagger c=c^TM^\dagger c$. This also proves the formula when $M$ is singular but $c$ lies in its range.
+
+
+\SolutionPart{b}
+
+For any feasible $y\ne0$ and simplex $x$, Cauchy–Schwarz gives
+
+
+\[
+(\sum_j|y_j|)^2=\left(\sum_j\frac{|y_j|}{\sqrt{x_j}}\sqrt{x_j}\right)^2\le\left(\sum_j\frac{y_j^2}{x_j}\right)\left(\sum_jx_j\right)=\sum_jh(x_j,y_j),
+\]
+
+where zero terms use the closed-perspective convention. Equality is attained by $x_j=|y_j|/\|y\|_1$, with $x_j=0$ exactly when $y_j=0$. Because $Ay=-c\ne0$, feasible $y$ cannot be zero. Interchanging two infima over the joint feasible set is legitimate: $\min_{x\in\Delta_n}V(x)=\min_{Ay=-c}\|y\|_1^2$. The monotone square means one may instead minimize $\|y\|_1$ and then square its optimal value. The recovered weights are the displayed normalized absolute coefficients.
+
+
+\SolutionPart{c}
+
+The LP is $\min_{y,t}\mathbf1^Tt$ subject to $Ay=-c$ and $-t\le y\le t$. Equivalently split $y=y^+-y^-$ with $y^+,y^-\ge0$ and minimize $\mathbf1^T(y^++y^-)$ subject to $[A\ -A](y^+,y^-)=-c$. Full row rank makes this standard-form system have rank $m$; feasibility follows because $A$ is surjective, and the nonnegative objective ensures a finite attained optimum. An optimal basic feasible solution has at most $m$ positive components. At optimality no $y_j^+$ and $y_j^-$ are both positive, since decreasing both preserves $y$ and lowers cost. Therefore the associated $y$ has at most $m$ nonzero entries, and recovered $x$ has at most $m$ positive weights. Convex combinations of distinct optimal solutions may have larger support, so the existence statement does not apply to every optimum.
+
+
+\SolutionPart{d}
+
+For the example, $y=(0,0,-1)$ satisfies $Ay=-c$ and has $\|y\|_1=1$. It is optimal because $a_1,a_2,a_3$ have coordinate magnitudes at most one and, from $Ay=-c$, the first coordinate gives $1=|y_1+y_3|\le|y_1|+|y_3|\le\|y\|_1$. If equality holds in the first-coordinate bound, then $y_2=0$. The second row gives $y_3=-1$, and the first gives $y_1=0$. Thus the optimal coefficient vector is unique for these data. The recovered design is $x=(0,0,1)$, with $M=cc^T$, rank one, and $V=c^T(cc^T)^\dagger c=1$. The full-rank design $(1/2,1/2,0)$ gives $M=I/2$ and variance $c^T(2I)c=4$. A singular design is therefore not automatically invalid: it is valid when it measures the target direction. If $c\notin\operatorname{range}M(x)$, its directional variance is defined as $+\infty$; if $c\notin\operatorname{range}A$ in a generalized setup, every design is infeasible for finite variance and so is $Ay=-c$. The epigraph $V(x)\le t$ is exactly
+
+
+\[
+\begin{pmatrix}M(x)&c\\c^T&t\end{pmatrix}\succeq0.
+\]
+
+The generalized Schur complement says this block LMI requires $c\in\operatorname{range}M(x)$ and $t\ge c^TM(x)^\dagger c$, including singular matrices.
+
+
+\SolutionPart{e}
+
+The direct design uses $n$ weights but evaluating $M=A\operatorname{diag}(x)A^T$ densely takes $O(m^2n)$ arithmetic, followed by an $m\times m$ factorization costing $O(m^3)$ if the matrix is positive definite; a singular pseudoinverse/range check has additional spectral work. The Schur form uses the same $n$ weights and a PSD block of order $m+1$, often with matrix factorizations of comparable cubic order per interior-point iteration. The LP uses $2n$ nonnegative split variables and $m$ equality rows; a dense normal-equation interior-point step can form an $m\times m$ matrix in $O(m^2n)$ and factor it in $O(m^3)$, while sparse structure can change both costs. These are costs of representative linear-algebra steps, not total solve times: iteration counts, conditioning, sparsity, scaling and solver choice also matter. The LP can be attractive because it removes semidefinite and inverse operations, but no universal runtime dominance follows.
+
+
+\ReflectionHeading{F26}
+
+\ReflectionSub{Central insight}
+
+A directional matrix-inverse objective can disappear when one introduces fitted coefficients, minimizes over design weights and recognizes an $\ell_1$ problem. The optimal design then measures only what the target needs, which can leave other directions unidentified.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Eliminate design weights from quadratic-over-linear terms by a Cauchy–Schwarz allocation.
+  \item \textbf{Recognition signals:} A variance or cost has the form $\sum_jy_j^2/x_j$ with weights $x$ on a simplex or a linear budget.
+  \item \textbf{Action:} Write the matrix inverse as a minimum over coefficients, swap the minimizations, minimize over weights in closed form, then solve the remaining norm problem.
+  \item \textbf{Mechanism:} $(\sum_j|y_j|)^2\le(\sum_jy_j^2/x_j)(\sum_jx_j)$, with equality at $x_j\propto|y_j|$; the closed perspective keeps zero weights exact.
+  \item \textbf{Assumptions:} Homoscedastic linear observations; a target $c$ in the range of the candidate vectors; continuous weights before rounding.
+  \item \textbf{Transfer:} Label-budget allocation for a target prediction, sampling distributions for stochastic gradients (F38(b)), and cost-aware experimental design.
+  \item \textbf{Failure modes:} Rank-one optimal designs leave other directions unidentified; integer rounding can lose optimality for small budgets; interior-point LP solvers can return a nonbasic optimum with large support.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} A labeling, coreset, or simulation budget must be split among candidate queries, and what matters is one linear quantity $c^T\theta$: a prediction at a target input, a contrast between two options, or one coefficient of interest (as in transductive experimental design for active learning; Yu, Bi and Tresp, 2006). The variance $c^TM(x)^\dagger c$ involves a matrix pseudoinverse and is $+\infty$ whenever $c\notin\operatorname{range}M(x)$, even though low-rank designs are often the cheapest ones.
+
+
+\textbf{What each part contributes.} Part (a) removes the inverse and handles singular designs through the range condition. Part (b) eliminates the weights and leaves $\min\{\|y\|_1:Ay=-c\}$. Part (c) proves that some optimal design uses at most $m$ queries. Part (d) shows that the optimum can be rank one and still be four times better than a full-rank design. Part (e) separates operation counts from solver time.
+
+
+\textbf{The statistical meaning.} Suppose query $j$ returns $a_j^T\theta$ plus noise of variance $\sigma^2$, and $n$ queries are split as $n_j=nx_j$. Whenever $c\in\operatorname{range}M(x)$, minimum-variance linear estimation of $c^T\theta$ achieves variance
+
+
+\[
+\frac{\sigma^2}{n}\,c^T\Bigl(\sum_jx_ja_ja_j^T\Bigr)^{\dagger}c=\frac{\sigma^2V(x)}{n}.
+\]
+
+A target standard error $\varepsilon$ therefore needs $n\ge\sigma^2V(x)/\varepsilon^2$. In the example of (d), the optimal design has $V=1$ and the balanced full-rank design has $V=4$, so the optimal design needs a quarter of the queries.
+
+
+\textbf{Research method: Elfving's theorem and LP computation.} The value of $\min\{\|y\|_1:Ay=c\}$ is the gauge of $c$ with respect to the symmetric convex hull $\operatorname{conv}\{\pm a_j\}$. The optimal design is read from where the ray through $c$ leaves that hull, and the optimal variance is the square of the gauge. This is Elfving's classical characterization of $c$-optimal designs. \href{https://doi.org/10.1214/aoms/1177729442}{Elfving (1952)}. In the example, $c=a_3$ lies on the boundary of the hull, its gauge is one, and the optimal design puts all weight on $a_3$. Solving this problem via F26(c)'s LP (Harman and Jurík, 2008) avoids the $(m+1)\times(m+1)$ Schur-complement SDP's cubic $O(m^3)$ PSD factorizations per interior-point step while allowing simplex methods to return a basic design of support at most $m$ directly, subject to the structural caveats of (e).
+
+
+\textbf{Limits.} The design is optimal only for the chosen target. The rank-one design of (d) gives no information about $\theta_1-\theta_2$. A model trained for several targets, or checked out of distribution, needs a different criterion, such as the A- or D-criteria of F23(e). The variance formula assumes the linear model and equal noise. Sequential settings, where noise and model are learned while queries are chosen, need adaptive analyses that this exercise does not cover.
+
+
+\textbf{Research extension.} For a pool of random candidate vectors in $\mathbb R^m$ and a fixed target $c$, compare the support of the LP's basic optimum with that of an interior-point solution. Then round both designs to integer counts for small $n$ and measure the variance lost to rounding.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+A sparse optimal design can make the full parameter vector unidentifiable; the result is valid only for the target direction. The LP sparsity bound guarantees existence, not uniqueness, and computational performance depends on problem structure.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item In the example of (d), change the target to $c=(1,0)^T$. Find the optimal $\ell_1$ coefficients, the design and its variance. Is the optimal design unique now?
+  \item Prove that $\min\{\|y\|_1:Ay=c\}$ equals the smallest $r>0$ with $c/r\in\operatorname{conv}\{\pm a_j\}$. Which LP constraint corresponds to the convex-combination weights?
+  \item Under the noise model above, how many queries does the design $x=(1/2,1/2,0)$ need to match the standard error that the optimal design achieves with 100 queries?
+\end{enumerate}
+
+\ExtensionHeading{}{F26}
+
+Replace the simplex budget by unequal sensor costs $\sum_jd_jx_j=1$ with $d_j>0$; derive the modified weighted $\ell_1$ problem and recovered design weights. Interpret the result for queries with different labeling costs.
+
+
+\begin{hint}
+\hintitem{}{Substitute $p_j=d_jx_j$, so that $p$ lies in the simplex, and rewrite each term $y_j^2/x_j$ as $d_jy_j^2/p_j$ before applying the Cauchy–Schwarz allocation.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-7.25, printed/PDF pp. 110–111, original c-optimal design and quadratic-over-linear/LP route. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 7 experimental design and Ch. 4/5 conic duality. \textbf{ORIGINAL modifications:} The singular-range and zero-weight conventions are made explicit; a two-dimensional rank-one optimal example, an LP basic-solution support proof, Schur LMI boundary audit and careful operation-count comparison are added. The source's inverse formula is not applied outside its range domain.
+\end{sourcenote}
+
+\end{fullonly}
+
+\begin{fullonly}
+
+\ChapterEndSection{Chapter coverage and workload}
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Essential concept} & \textbf{Importance and lecture locator} & \textbf{Source seed} & \textbf{Actively tested} \\
+\midrule\endhead
+MLE, MAP and support/domain & Essential; slides 7.2–7.4, PDF pp. 220–222 & TB-7.1, ADD-7.3 & F23(a,b,f), F25(b) \\
+Logistic/probit and exponential-family moments & Essential; slides 7.5–7.6, PDF pp. 223–224 & TB-7.3, ADD-7.3 & F23(b), F24(d) \\
+Gaussian precision and sparse covariance modeling & Essential; slides 7.7–7.10, PDF pp. 225–228 & TB-7.4 & F23(c) \\
+Randomized detection and ROC & Important; slides 7.12–7.16, PDF pp. 230–234 & TB-7.13 contextual LP & F23(d) \\
+Information and D/A/E design & Essential; slides 7.18–7.24, PDF pp. 236–242 & ADD-7.25 & F23(e), F26(a–e) \\
+Poisson boundary and smoothing & Important; Ch. 7 likelihood/regularization & ADD-7.22 & F23(f) \\
+Kernel/Gram representation & Research; Ch. 7 and Ch. 5 duality & ADD-7.30 & F24(a–e) \\
+Empirical optimum and validation & Research; Ch. 7 statistical reasoning & ADD-4.28 & F25(a–e) \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+F23 has six linked revision parts for 120 minutes. F24 and F25 each have five for 120 minutes; F26 has five for 130 minutes. The essential path is 240 minutes, with 250 optional extended minutes. Full multiclass softmax fitting, the general Neyman–Pearson theorem and a D-optimal dual derivation are identified gaps. The F23 optional extension addresses the two-outcome ROC frontier without creating another required exercise.
+
+
+\end{fullonly}

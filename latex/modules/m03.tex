@@ -1,0 +1,209 @@
+% Standalone study module 3.
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\newif\ifpractice
+\practicefalse
+\input{preamble}
+\input{study-days}
+
+\newcommand{\cbox}{\raisebox{0.08ex}{\fboxsep=0pt\fbox{\phantom{\rule{0.62em}{0.62em}}}}}
+\fancyhead[R]{\small\itshape Module~3}
+
+\hypersetup{
+  pdftitle={Module 3: Approximation, Robust Fitting, Statistical Estimation, and Kernels},
+  pdfsubject={Convex Optimization Training Module 3},
+  pdfkeywords={convex optimization, module 3, AI research training}
+}
+
+\begin{document}
+
+\frontmatter
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\pdfbookmark[0]{Title page}{titlepage}
+\centering
+\vspace*{26mm}
+{\normalsize\scshape\color{black!70} Convex Optimization: Mathematical Problem-Solving and Research Training for AI\par}
+\vspace{6mm}
+{\color{rulegray}\rule{0.40\textwidth}{0.5pt}\par}
+\vspace{10mm}
+{\large\scshape\color{accent} Training Module 3 of 6\par}
+\vspace{5mm}
+{\fontsize{24}{30}\selectfont\bfseries\color{accent} Approximation, Robust Fitting, Statistical Estimation, and Kernels\par}
+\vspace{8mm}
+{\large Chapters 6--7 (Exercises F18--F26)\par}
+\vspace{14mm}
+{\color{rulegray}\rule{0.45\textwidth}{0.5pt}\par}
+\vspace{8mm}
+{\normalsize\textbf{Exercises:} 9 complete investigations (F18, F19, F20, F21, F22, F23, F24, F25, F26)\par}
+\vspace{2mm}
+{\normalsize\textbf{Independent solving budget:} 18.67\,h total \enspace\textperiodcentered\enspace 7.67\,h essential Tier A\par}
+\vspace{2mm}
+{\normalsize\textbf{Estimated total study time (incl.\ review \& reflection):} $\approx$25.25\,h\par}
+\vspace{2mm}
+{\normalsize\textbf{Prerequisite modules:} M01, M02\par}
+\vfill
+{\small\scshape Workbook Edition (Questions, Hints, Solutions and Research Reflections)\par}
+\vspace{2mm}
+{\small Segmented from the Complete Workbook (Edition of 10 December 2026).\par}
+\vspace{6mm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ---------------------------------------------------------------- Module Study Guide
+\chapter*{Module 3 Study Guide}
+\pdfbookmark[0]{Module 3 Study Guide}{modguide}
+\markboth{Module 3 Study Guide}{}
+
+\section*{Mathematical purpose}
+Module~3 translates convex geometry and duality into statistical learning, robust regression, inverse problems, and kernel methods. Chapter~6 develops norm approximation, regularization, interpretable additive curve fitting, adversarial classification, pairwise distance fitting, and quadratic measurement surrogates. Chapter~7 develops maximum likelihood, precision-matrix estimation, randomized detection, experiment design, kernel duality, finite-sample empirical optimism, and directional sensor allocation. Keeping Chapters~6 and~7 together closes the mutual modeling loop between regularized fitting (F18) and statistical likelihood models (F23, F20).
+
+\section*{Prerequisites}
+Module~1 Tier~A (especially F02 dual norms, F03 convexity/conjugacy, F04 residual splitting) and Module~2 Tier~A (F07 formulations, F11 duality; plus F15 for Tier~B F26 and capstone F10 for Tier~C F22). Module~3 has no dependency on Module~4 and may be studied before or in parallel with Module~4.
+
+\section*{Learning objectives}
+After completing this module, you should be able to:
+\begin{itemize}
+  \item Formulate norm, Huber, ridge, LASSO, total-variation, and worst-case or stochastic robust fitting problems and compare their signal assumptions analytically.
+  \item Construct finite-dimensional convex parameterizations for continuous piecewise-affine additive curves and audit identifiability and shape constraints.
+  \item Derive exact convex models for feature-uncertain classification (Tier~B, F20), pairwise distance fitting under PSD parameterizations (Tier~B, F21), and quadratic-measurement surrogates via repeated dualization (Tier~C, F22).
+  \item Formulate convex MLE/MAP, sparse inverse-covariance, randomized detector, and D/A/E optimal experiment design problems while identifying boundary non-attainment.
+  \item Connect primal projection and Fenchel duality for inner-product/kernel models (F24), quantify finite-sample optimism of empirical optima (Tier~B, F25), and reformulate directional variance experiment design without matrix inversion (Tier~B, F26).
+\end{itemize}
+
+\section*{Internal progression}
+Chapter~6 opens with revision F18 on a contaminated 1D signal, then branches into four distinct modeling discoveries: piecewise-affine additive regression (F19), adversarial logistic classification (F20, Tier~B), pairwise distance metric learning (F21, Tier~B), and quadratic measurement biduality (F22, Tier~C capstone). Chapter~7 opens with statistical revision F23 on a unified sensing model, followed by Hilbert-space kernel duality (F24), sample-average optimism and leave-one-out monotonicity (F25, Tier~B), and directional experiment design (F26, Tier~B).
+
+\section*{Mathematical connections}
+Within this module, F18 supplies the penalty and robustness toolkit that F23 reinterprets statistically via log-concave likelihoods and priors, while F23 provides the logistic-likelihood context recommended before attempting Tier~B F20. Across modules, F22 builds directly on Module~2's PSD rank capstone F10, F23 feeds into Module~5's stochastic learning revision F36, and F26's allocation technique recurs directly in Module~5's geometry-aware importance sampling (F38).
+
+\section*{AI research significance}
+Nearly every core convex paradigm in statistical machine learning appears here: ridge/LASSO and total-variation regularization, fixed-knot piecewise-linear/ReLU additive models, worst-case adversarial training, Mahalanobis metric learning, PhaseLift-style quadratic inverse problems, sparse graphical models, kernel ridge regression and SVMs via implicit feature maps, systematic training-loss optimism in ERM, and optimal active sensing / data selection.
+
+\section*{Recommended study approach}
+\textbf{Essential Tier A pass (4 exercises, 7.67\,h solving / $\approx$10.5\,h total):} Complete F18 $\to$ F19 $\to$ F23 $\to$ F24. \textbf{Extended Tier B pass (4 exercises, 8.00\,h solving / $\approx$10.75\,h total):} Once F23 is done, study F20, F21, F25, and F26 (in any order after verifying F15 for F26). \textbf{Advanced Capstone C (1 exercise, 3.00\,h solving / $\approx$4.0\,h total):} Attempt F22 after completing Module~2's capstone F10.
+
+Study days follow the global essential pathway. Extended investigations and advanced capstones are optional.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l l c l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Study day} & \textbf{Tier} & \textbf{Role} & \textbf{Title} & \textbf{Solve}\\
+\midrule\endhead
+\hyperref[ex:F18]{6.1} (F18) & \StudyDay{F18} & A & Revision & Recovering a contaminated signal & 110\,min\\
+\hyperref[ex:F19]{6.2} (F19) & \StudyDay{F19} & A & Research & Learning an additive response curve & 110\,min\\
+\hyperref[ex:F20]{6.3} (F20) & \StudyDay{F20} & B & Extended & A classifier under feature uncertainty & 120\,min\\
+\hyperref[ex:F21]{6.4} (F21) & \StudyDay{F21} & B & Extended & Fitting observed pairwise distances & 110\,min\\
+\hyperref[ex:F22]{6.5} (F22) & \StudyDay{F22} & C & Capstone & Quadratic measurements and a convex surrogate & 180\,min\\
+\hyperref[ex:F23]{7.1} (F23) & \StudyDay{F23} & A & Revision & Likelihood and information in a small sensing model & 120\,min\\
+\hyperref[ex:F24]{7.2} (F24) & \StudyDay{F24} & A & Research & Learning through pairwise inner products & 120\,min\\
+\hyperref[ex:F25]{7.3} (F25) & \StudyDay{F25} & B & Extended & What an empirical optimum estimates & 120\,min\\
+\hyperref[ex:F26]{7.4} (F26) & \StudyDay{F26} & B & Extended & Designing measurements for one target direction & 130\,min\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Completion criteria}
+Before moving on to the next module, verify that you can independently execute each of the following without consulting the solutions:
+\begin{itemize}[label={}]
+  \item \cbox\enspace Map noise models, priors, and adversarial or random feature uncertainty directly into exact convex optimization formulations.
+  \item \cbox\enspace Prove when a finite-dimensional basis or kernel representation captures a function-space learning problem—and construct counterexamples when changing the norm breaks that representation.
+  \item \cbox\enspace Distinguish identifiability of fitted parameters from equality of training loss, and separate solver rank outputs from genuine relaxation gaps.
+  \item \cbox\enspace Explain mathematically why empirical optima are systematically optimistic relative to population optima and why sample stability alone is not a validity certificate.
+\end{itemize}
+
+\cleardoublepage
+\pdfbookmark[0]{Contents}{contents}
+\tableofcontents
+
+\mainmatter
+\setcounter{chapter}{5}
+\input{chapters/chapter06}
+\input{chapters/chapter07}
+
+\appendix
+\renewcommand{\currentpart}{app}
+\setcounter{chapter}{0}
+
+\chapter{Module 3 Source Attribution and Optional Extensions}\label{app:mod_sources}
+Every exercise in this module carries its full item-by-item attribution at the end of its section. The summary tables below collect the source prefixes, exercise seeds, and optional research extensions belonging to Module~3 with live internal links.
+
+\section*{Source document prefixes}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Prefix} & \textbf{Document}\\
+\midrule\endhead
+TB- & S.~Boyd and L.~Vandenberghe, \emph{Convex Optimization} --- Solutions Manual (\path{cvxbook_solutions.pdf}, 310 pp.). Original textbook exercise numbers; PDF page numbers as printed in each attribution.\\
+ADD- & S.~Boyd and L.~Vandenberghe, \emph{Additional Exercises for Convex Optimization}, 15 February 2026 (\path{additional_exercises.pdf}, 316 pp.; printed page = PDF page).\\
+SL- / LECTURE & S.~Boyd, L.~Vandenberghe and P.~Nobel, revised lecture slides (\path{bv_cvxslides.pdf}, 402 pp.; slide numbers \emph{chapter.slide}).\\
+ORIGINAL & Material newly constructed for this workbook; each attribution states what is new.\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Source seeds cited in Module 3}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Exercise} & \textbf{Seeds cited in its attribution}\\
+\midrule\endhead
+\hyperref[ex:F18]{6.1} F18 & TB-6.2, TB-6.3, TB-6.6, TB-6.7, LECTURE\\
+\hyperref[ex:F19]{6.2} F19 & ADD-6.18, LECTURE\\
+\hyperref[ex:F20]{6.3} F20 & ADD-6.30, LECTURE\\
+\hyperref[ex:F21]{6.4} F21 & ADD-6.16, LECTURE\\
+\hyperref[ex:F22]{6.5} F22 & ADD-6.25, LECTURE\\
+\hyperref[ex:F23]{7.1} F23 & TB-7.1, TB-7.3, TB-7.4, TB-7.13, ADD-7.3, ADD-7.22, LECTURE\\
+\hyperref[ex:F24]{7.2} F24 & ADD-7.30, LECTURE\\
+\hyperref[ex:F25]{7.3} F25 & ADD-4.28, LECTURE\\
+\hyperref[ex:F26]{7.4} F26 & ADD-7.25, LECTURE\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Optional research extensions in Module 3}
+None of these extensions counts toward the core solving budget. Each appears at the end of its exercise's research reflection.
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Optional research extension} & \textbf{Page}\\
+\midrule\endhead
+\hyperref[ext:F18]{6.1} F18 & For the same constant calibration $b=(0,0,1,9)$, use the deadzone loss $\psi(r)=(|r|-1)_+$ and, … & \pageref{ext:F18}\\
+\hyperref[ext:F19]{6.2} F19 & Replace the squared loss by $N^{-1}\sum_iH_1(y_i-D_i\beta)$ with Huber normalization from F18, keep … & \pageref{ext:F19}\\
+\hyperref[ext:F20]{6.3} F20 & Add a free unperturbed intercept $b$ to $\theta^Tx+b$. & \pageref{ext:F20}\\
+\hyperref[ext:F21]{6.4} F21 & For $\eta>0$, add $\eta\operatorname{tr}P$ to $J(P)$. & \pageref{ext:F21}\\
+\hyperref[ext:F22]{6.5} F22 & Replace the hard radius bound by a trace penalty in both models: … & \pageref{ext:F22}\\
+\hyperref[ext:F23]{7.1} F23 & Derive the full Neyman–Pearson detector for the two-outcome table, then find its … & \pageref{ext:F23}\\
+\hyperref[ext:F24]{7.2} F24 & In the projection argument, replace the squared norm by a nondecreasing function … & \pageref{ext:F24}\\
+\hyperref[ext:F25]{7.3} F25 & For a finite decision set and bounded losses, use the strong law … & \pageref{ext:F25}\\
+\hyperref[ext:F26]{7.4} F26 & Replace the simplex budget by unequal sensor costs $\sum_jd_jx_j=1$ with $d_j>0$; derive … & \pageref{ext:F26}\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\chapter{Module 3 Completion Checklist}\label{app:mod_checklist}
+Use this tracking sheet to record independent mastery across every exercise in Module~3. Mark ``Solved'' only when you have written your own solution before consulting the printed proof.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l c >{\raggedright\arraybackslash}X c c c c@{}}
+\toprule
+\textbf{Exercise} & \textbf{Tier} & \textbf{Title} & \textbf{Solved} & \textbf{Verified} & \textbf{Technique} & \textbf{Reflected}\\
+\midrule\endhead
+\hyperref[ex:F18]{6.1} (F18) & A & Recovering a contaminated signal & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F19]{6.2} (F19) & A & Learning an additive response curve & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F20]{6.3} (F20) & B & A classifier under feature uncertainty & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F21]{6.4} (F21) & B & Fitting observed pairwise distances & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F22]{6.5} (F22) & C & Quadratic measurements and a convex surrogate & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F23]{7.1} (F23) & A & Likelihood and information in a small sensing model & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F24]{7.2} (F24) & A & Learning through pairwise inner products & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F25]{7.3} (F25) & B & What an empirical optimum estimates & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F26]{7.4} (F26) & B & Designing measurements for one target direction & \cbox & \cbox & \cbox & \cbox\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\vspace{6pt}
+\noindent\textbf{Module milestone sign-off:}\\[4pt]
+\cbox\enspace Completed the essential Tier A exercises in Module~3.\\[3pt]
+\cbox\enspace Completed Extended / Capstone / Supplemental exercises in Module~3 and extracted all transferable proof patterns.
+
+\end{document}

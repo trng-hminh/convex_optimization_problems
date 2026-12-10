@@ -1,0 +1,963 @@
+
+\WorkbookChapter{2}{Convex functions and variational geometry}
+
+A loss can look different when you restrict it to a line, optimize over a latent variable, evaluate it on a matrix spectrum, or move to gradient coordinates. This chapter develops the tests and variational arguments that make those changes precise. For examination practice, focus on domains, inequality directions, and the assumptions that allow a convexity rule to be applied.
+
+
+\textbf{Prerequisites} — Chapter 1, multivariable calculus, and the spectral theorem for real symmetric matrices. All logarithms are natural. An extended-valued function has effective domain $\operatorname{dom}f=\{x:f(x)<+\infty\}$ in this chapter whenever it never takes the value $-\infty$.
+
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Exercise} & \textbf{Role} & \textbf{Level} & \textbf{Independent solving time} \\
+\midrule\endhead
+F03 & Tier A \textperiodcentered{} Comprehensive revision & 2 — Standard & 110 min \\
+F04 & Tier A \textperiodcentered{} Research & 4 — Challenging & 120 min \\
+F05 & Tier B \textperiodcentered{} Extended research & 4 — Challenging & 120 min \\
+F06 & Tier B \textperiodcentered{} Extended research & 4 — Challenging & 130 min \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+The essential workload is 230 minutes. The two extended sessions add 250 minutes. Estimates exclude reflection, optional investigations, and solution review. If time is tight, do F03 first and then F04. In the full curriculum, return to F06 after F07. F06 includes the local argument it uses from constrained first-order optimality.
+
+
+\ExerciseHeader{2.1}{Convex loss and risk transformations}{F03}{Comprehensive revision}{Tier A}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Comprehensive revision synthesized from lecture and textbook material. \textbf{Difficulty and time} — Level 2, about 110 minutes. \textbf{Prerequisite} — F01. \textbf{Priority} — High.
+\end{exmeta}
+
+\textbf{Learning objectives} — Test convexity through domains, line restrictions and supporting tangents. Use composition, perspectives and partial minimization. Compute conjugates and distinguish convex, log-concave and quasiconvex quantities. The same residual and scale variables connect the computations.
+
+
+\ProblemHeading
+
+A scalar residual $r\in\mathbb R$ has energy $q(r)=r^2/2$. For a two-channel model, a symmetric precision matrix $P\in\mathbb S^2$ carries a volume penalty $M(P)=-\log\det P$ on $\mathbb S_{++}^2$, the positive definite matrices. Use the trace inner product on $\mathbb S^2$. In alternative formulations, a nonnegative scale $t$ represents a budget or reference mass, with the precise domain given in each part.
+
+
+\PartHeading{a}{Domains and curvature}{20}
+
+Give the tangent lower bound for $q$ at an arbitrary point and identify its curvature from the second derivative. For $M$, take $P\succ0$ and a symmetric direction $H$. Compute the first and second derivatives at $s=0$ of $M(P+sH)$, and verify the first-order convexity inequality on $\mathbb S_{++}^2$. Classify $q,M,-q,$ and $-M$ as strictly convex or strictly concave on their finite domains. State the $+\infty$ extension for $M$ and explain why this yields a convex function on $\mathbb S^2$.
+
+
+\begin{hint}
+\hintitem{1}{Express the matrix along the line as a congruence of $I+sP^{-1/2}HP^{-1/2}$.}
+\hintitem{2}{Apply the scalar tangent bound for $-\log$ to each eigenvalue along the line.}
+\end{hint}
+
+\PartHeading{b}{Composition and scaling}{20}
+
+For $z\in\mathbb R^m$, define $L_m(z)=\log\sum_{i=1}^m e^{z_i}$. Use finite Jensen with weights $p_i=e^{z_i}/\sum_j e^{z_j}$ to prove its tangent lower bound at $z$ for a second vector $v$. Compute the full Hessian of $L_m$ and prove it is positive semidefinite for every $z$, including when $m=1$. Show that the two-score loss $\ell(r)=L_2(0,q(r))$ is convex, stating the needed monotonicity. Separately, for $b(v)=v\log v$ on $v>0$, with $b(0)=0$, derive the perspective $t b(u/t)$ for $u\ge0$, $t>0$. Prove its convexity and give its closed extension to $t=0$ on the nonnegative quadrant.
+
+
+\begin{hint}
+\hintitem{1}{Write $L_m(v)-L_m(z)$ as the logarithm of a weighted exponential mean.}
+\hintitem{2}{For the perspective, combine two points using weights proportional to their scales. At the origin use $b(v)\ge -1/e$ to control the lower limit.}
+\end{hint}
+
+\PartHeading{c}{Dual scores}{20}
+
+For any scalar function $f$ here, write $f^*(a)=\sup_r(ar-f(r))$, with $r$ in its effective domain. Compute the conjugates of $q$ and $r\mapsto |r|$, specifying their domains. Prove Fenchel's inequality $f(r)+f^*(a)\ge ar$ from this definition and determine all equality cases with $f^*(a)$ finite for each of the two functions.
+
+
+\begin{hint}
+\hintitem{1}{Complete a square for $q$.}
+\hintitem{2}{For $|r|$, bound the product $ar$ on the two half-lines separately and test an unbounded ray if the bound fails.}
+\end{hint}
+
+\PartHeading{d}{A hidden residual}{15}
+
+Suppose a latent correction $y$ accounts for some of the residual. Show that $v(r)=\inf_y[q(y)+q(r-y)]$ is convex using the joint function in $(r,y)$. Find its minimizing correction and its value. Now replace the joint function by $G(r,y)=y^2+ry$. Show that $G$ is convex in either variable when the other is fixed, and determine whether $r\mapsto\inf_yG(r,y)$ is convex.
+
+
+\begin{hint}
+\hintitem{1}{Interpolate two residuals together with their trial corrections.}
+\hintitem{2}{Complete the square in $y$ for both minimizations.}
+\end{hint}
+
+\PartHeading{e}{A budget-normalized score}{20}
+
+Let $R(r,t)=(1+r)/(1+t)$ on $D=\{(r,t):r\in\mathbb R,\ t\ge0\}$. Describe each $\alpha$-sublevel set as a convex feasibility problem and say whether $R$ is quasiconvex. Show that its epigraph fails to be convex by finding two feasible graph points whose midpoint lies below the graph. On $[0,1]$ show that $s\mapsto s$ and $s\mapsto -s^2$ are quasiconvex and test their sum.
+
+
+\begin{hint}
+\hintitem{1}{Fix $\alpha$ before multiplying through by the denominator.}
+\hintitem{2}{For the epigraph, restrict $R$ to a line with $r<-1$ fixed, and vary $t$.}
+\end{hint}
+
+\PartHeading{f}{From loss to likelihood}{15}
+
+Define a positive likelihood term $p(r)=\exp(-\ell(r))$ using part (b). Prove that $p$ is log-concave and decide whether $p$ itself is convex on $\mathbb R$. Use a midpoint test to justify the latter answer.
+
+
+\begin{hint}
+\hintitem{1}{Take logarithms for the first claim.}
+\hintitem{2}{Compare $0$ with two opposite nonzero residuals.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{2.1}{F03}
+
+\SolutionPart{a}
+
+For arbitrary $r,s\in\mathbb R$, $q(s)-q(r)-r(s-r)=(s-r)^2/2\ge0$, and $q''(r)=1$. For $P\succ0$ let $\eta_1,\eta_2$ denote the eigenvalues of $A=P^{-1/2}HP^{-1/2}$. The line stays in the domain exactly when $1+s\eta_i>0$ for both $i$. There,
+
+
+\[
+M(P+sH)=M(P)-\sum_{i=1}^2\log(1+s\eta_i).
+\]
+
+The first derivative at zero is $-\operatorname{tr}(P^{-1}H)$ by cyclic invariance of trace. The second is $\sum_i\eta_i^2=\operatorname{tr}(A^2)$, positive when $H\ne0$ since congruence by $P^{-1/2}$ is invertible. For any $Y\succ0$, take $H=Y-P$ and $s=1$. The inequality $-\log(1+\eta_i)\ge-\eta_i$ gives $M(Y)\ge M(P)-\operatorname{tr}(P^{-1}(Y-P))$. Applying the positive directional curvature at each point of a nonconstant segment proves strict convexity of $M$. Thus $q$ and $M$ are strictly convex on their finite domains, and their negatives are strictly concave there. For $P\not\succ0$, set $M(P)=+\infty$. The positive definite cone is convex, so the convexity inequality on finite arguments also verifies convexity of the extension. If an endpoint has infinite value, the interior-point convexity inequality has infinite right-hand side.
+
+
+\SolutionPart{b}
+
+Finite Jensen for $e^s$ gives
+
+
+\[
+L_m(v)-L_m(z)=\log\sum_i p_i e^{v_i-z_i}\ge \sum_i p_i(v_i-z_i).
+\]
+
+Direct differentiation gives $\nabla_iL_m(z)=p_i$ and $\partial_jp_i=p_i(\delta_{ij}-p_j)$, hence $\nabla^2L_m(z)=\operatorname{Diag}(p)-pp^T$. For every $w\in\mathbb R^m$, Cauchy–Schwarz with weights $p_i$ gives $(\sum_i p_iw_i)^2\le(\sum_i p_i)(\sum_i p_iw_i^2)=\sum_i p_iw_i^2$. Thus $w^T\nabla^2L_m(z)w\ge0$. The quadratic form is exactly $\operatorname{Var}_{I\sim p}(w_I)$: curvature measures variation among the score directions and vanishes for a common shift. For $m=1$ the Hessian is zero, as $L_1(z)=z_1$. This also proves convexity independently of the tangent test. The partial derivatives are positive, hence $L_m$ is increasing in each coordinate. In the residual model only the second coordinate varies, and $q$ is convex. For a convex combination of residuals, bound the second coordinate by the corresponding combination of energies, apply monotonicity, then apply convexity of $L_2$. This proves convexity of $\ell$. The outer map is finite on all of $\mathbb R^2$, so the monotonicity check covers its whole domain.
+
+
+On $v>0$, $b''(v)=1/v>0$, and $v\log v\to0$ as $v\downarrow0$. Thus $b$ is convex on $[0,\infty)$ by continuity at zero. The perspective is $u\log(u/t)$ with value $0$ at $u=0$ for $t>0$. For two pairs $(u_i,t_i)$ and convex weights $\theta_i$, the ratio of the combined pair is the weighted average of $u_i/t_i$ with weights $\theta_i t_i/(\sum_j\theta_jt_j)$. The convexity inequality for $b$, multiplied by $\sum_j\theta_jt_j$, proves joint convexity. At $(u,0)$ with $u>0$, the perspective tends to $+\infty$ as $(u',t')\to(u,0)$ from $t'>0$. At the origin, $t'b(u'/t')\ge -t'/e$ and the sequence $u'=0$, $t'\downarrow0$ gives zero. The closed extension therefore takes value $0$ at $(0,0)$ and $+\infty$ at $(u,0)$ with $u>0$. Closing the epigraph preserves convexity.
+
+
+\SolutionPart{c}
+
+The equality $ar-r^2/2=a^2/2-(r-a)^2/2$ gives $q^*(a)=a^2/2$ for all $a$, with maximizing $r=a$. For $f(r)=|r|$, if $|a|\le1$ then $ar-|r|\le0$ and $r=0$ attains zero. If $|a|>1$, choosing $r$ with the same sign as $a$ and increasing its magnitude gives unbounded values. Thus $f^*$ equals $0$ on $[-1,1]$ and $+\infty$ elsewhere. By definition $f^*(a)\ge ar-f(r)$. For the quadratic, equality holds exactly at $r=a$. For $|r|$, equality holds exactly if $r=0$ and $|a|\le1$, or $r>0$ and $a=1$, or $r<0$ and $a=-1$.
+
+
+\SolutionPart{d}
+
+The sum of the quadratics composed with the affine maps $(r,y)\mapsto y$ and $(r,y)\mapsto r-y$ is jointly convex. Interpolating minimizing corrections at two residuals yields a feasible correction at the interpolated residual. Joint convexity bounds its cost by the corresponding convex average, proving convexity of the value function. The minimizers used here exist because
+
+
+\[
+q(y)+q(r-y)=(y-r/2)^2+r^2/4.
+\]
+
+This gives $y=r/2$ and value $r^2/4$. In notation used later, $v=q\square q$ is an infimal convolution. The alternative function $G$ is affine in $r$ at fixed $y$ and convex quadratic in $y$ at fixed $r$. But $G(r,y)=(y+r/2)^2-r^2/4$ and its value is $-r^2/4$, strictly concave on $\mathbb R$. The midpoint of the residuals $-1,1$ violates the convexity inequality for this value function.
+
+
+\SolutionPart{e}
+
+The sublevel set for a fixed $\alpha\in\mathbb R$ is given by $t\ge0$ and $1+r\le\alpha(1+t)$. Since $1+t>0$ on $D$, this description is equivalent to the original inequality and the set is convex. This proves quasiconvexity. The epigraph contains $(r,t,R(r,t))=(-2,0,-1)$ and $(-2,2,-1/3)$. Their midpoint is $(-2,1,-2/3)$, below the function value $-1/2$ there. Thus the epigraph is nonconvex. On $[0,1]$, $s$ is nondecreasing and $-s^2$ is nonincreasing, so each has interval sublevels. Their sum has value zero at both endpoints and $1/4$ at the midpoint, so its zero sublevel is nonconvex.
+
+
+\SolutionPart{f}
+
+We have $\log p=-\ell$, concave by part (b), so $p$ is positive and log-concave globally. Since $q$ is even, $p(-1)=p(1)=1/(1+e^{1/2})<1/2=p(0)$. This violates the midpoint inequality for convexity of $p$.
+
+
+\ReflectionHeading{F03}
+
+\ReflectionSub{Central insight}
+
+A convexity claim includes a domain and a choice of variable. A change of scale, a monotone outer map, and minimization over an auxiliary variable each preserve convexity under different conditions. Sublevels can remain convex even when an epigraph fails to be convex.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Choose the convexity test for the representation.
+  \item \textbf{Recognition signals:} A domain boundary, nested loss, latent correction, matrix determinant, or ratio appears.
+  \item \textbf{Action:} Record domains, test monotonicity before composition, test joint curvature before minimizing, and fix ratio levels before clearing denominators.
+  \item \textbf{Mechanism:} Tangent bounds, PSD Hessians, epigraph projection and convex sublevels justify different transformations.
+  \item \textbf{Assumptions:} Convex finite domain and differentiability where used; positive scale in perspectives and positive denominator in the ratio.
+  \item \textbf{Transfer:} Softmax regression, relative entropy models, latent-error fitting and conic modeling.
+  \item \textbf{Failure modes:} Separate convexity misses cross terms; likelihood need not be convex; closing a perspective requires new boundary values.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+In multiclass classification, softmax cross-entropy loss takes the form
+\[
+\mathcal L(\theta)=\frac1N\sum_{k=1}^N\bigl(L_m(z_k(\theta))-z_{k,y_k}(\theta)\bigr).
+\]
+When logits $z_k(\theta)=W\phi(x_k)+b$ are affine in $(W,b)$, part (b) certifies convexity directly via $\nabla^2 L_m(z)=\operatorname{Diag}(p)-pp^T\succeq0$, whose quadratic form is the predicted logit variance under the softmax weights $p$. The same monotonicity test certifies the two-score loss $\ell(r)$, while the closed perspective $u\log(u/t)$ in part (b) is the building block of relative entropy (KL divergence) in variational inference and disciplined convex programming. By part (f), a negative log-likelihood is convex in fitted parameters when the likelihood is log-concave in affine residuals—a property that breaks for mixture models and when scores depend nonlinearly on trainable neural network layers.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Convexity of coordinate slices alone leaves cross terms uncontrolled. Multiplying an inequality by an unknown-sign denominator can reverse the sublevel test. Smoothness on the interior leaves boundary values to be checked separately. The matrix derivative relies on positive definiteness throughout the finite domain.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Replace $q(r)$ in (b) by a concave function. Does monotonicity alone settle the convexity of the composite? Construct contrasting examples.
+  \item Add $\gamma r^2$ to $G(r,y)=y^2+ry$. For which $\gamma$ is the joint function convex, and for which is its minimized value convex? Explain their agreement here.
+  \item For affine multiclass scores $z(w)$, compare the curvature of $L_m(z(w))-z_y(w)$ with that of its exponential. Which convexity operations justify each claim?
+\end{enumerate}
+
+\ExtensionHeading{A binary score in dual coordinates}{F03}
+
+Compute the conjugate of $s\mapsto\log(1+e^s)$ on its full effective domain. Identify when the supremum is attained and interpret the two boundary values using $0\log0=0$.
+
+
+\begin{hint}
+\hintitem{}{Relate the derivative of the log normalizer to the dual variable. Check the endpoints by limits of the original supremum expression.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+LECTURE & \path{bv_cvxslides.pdf}, slides 3.2, 3.6–3.14, 3.18–3.26 and 3.35–3.42 (PDF pp. 46, 50–58, 62–70 and 79–86) & Finite-domain tests, operations, perspectives, conjugacy and quasiconvexity. Fresh residual and scale examples integrate the material. \\
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-3.1, PDF p. 31, and TB-3.18, PDF p. 42 & Tangent and line-restriction technique. The matrix line applies it to the two-dimensional negative log determinant. \\
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-3.13, PDF p. 38 (statement), and TB-3.22, PDF pp. 44–45 & Entropy and composition prototypes. Added a scalar closed perspective and the binary score proof by finite Jensen. \\
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-3.36, PDF pp. 56–57, and TB-3.43, PDF p. 63 & Conjugate and quasiconvexity calibration. Used quadratic and absolute-value conjugates and a direct sublevel test in place of the source tasks. \\
+ORIGINAL & Residual, latent-score and budget variants, counterexamples, and optional extension & Integrated standard calculations with explicit boundary and equality checks. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}
+
+\ExerciseHeader{2.2}{A residual model with two noise mechanisms}{F04}{Research investigation}{Tier A}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Research adapted from ADD-3.58 and ADD-3.59. \textbf{Difficulty and time} — Level 4, about 120 minutes. \textbf{Prerequisite} — F03. \textbf{Priority} — Essential Tier A.
+\end{exmeta}
+
+\textbf{Learning objectives} — Derive a loss from an internal optimization problem, relate its value to dual data, and test which conclusions survive changes to the cost model. A scalar calculation will drive a vector result.
+
+
+\ProblemHeading
+
+Let $x\in\mathbb R^n$ be an observed residual and let $y\in\mathbb R^n$ be the share assigned to gross errors. The remaining residual is charged a quadratic cost. For $\lambda,\mu>0$, set
+
+
+\[
+h_\mu(x)=\inf_{y\in\mathbb R^n}\left\{\lambda\|y\|_1+\frac{1}{2\mu}\|x-y\|_2^2\right\},
+\qquad \|y\|_1=\sum_i|y_i|.
+\]
+
+The notation leaves the dependence on $\lambda$ implicit. Let $\phi(r)$ be the corresponding value with scalar residual $r$. Write $\|a\|_\infty=\max_i|a_i|$.
+
+
+\PartHeading{a}{The value of a split}{20}
+
+Show that the objective is jointly convex in $(x,y)$ and that its global value function is finite and convex. Prove that the optimization has a unique minimizer for each $x$ and reduce both its value and minimizer to scalar problems.
+
+
+\begin{hint}
+\hintitem{1}{Compare with $y=0$ and consider bounded sublevels at fixed $x$.}
+\hintitem{2}{To show that the value is convex, interpolate the two residuals and their two optimizing splits together.}
+\end{hint}
+
+\PartHeading{b}{Determine the split}{30}
+
+Find the scalar minimizing correction and the resulting value $\phi(r)$ for every real $r$. Identify all changes of formula and justify the solution at each joining point. Translate the result back to the vector model.
+
+
+\begin{hint}
+\hintitem{1}{Inspect first-order behavior on the smooth pieces of the scalar objective.}
+\hintitem{2}{At a point where the objective is nonsmooth, compare the derivatives from each side.}
+\end{hint}
+
+\PartHeading{c}{Smoothness of the value}{20}
+
+Determine the derivative of $\phi$ everywhere and characterize the differentiability of $h_\mu$. Find the sharp global Lipschitz constant of $\nabla h_\mu$ in Euclidean norm. Explain how the gradient is related to the minimizing correction from (b).
+
+
+\begin{hint}
+\hintitem{1}{Check values and slopes separately where the formulas change.}
+\hintitem{2}{To show sharpness, use two residuals within a single smooth piece and vary one coordinate.}
+\end{hint}
+
+\PartHeading{d}{The conjugate sees the two costs}{25}
+
+Let $f,g$ be proper closed convex functions on $\mathbb R^n$, meaning they are lower semicontinuous, never $-\infty$ and finite somewhere. Assume $\operatorname{dom} f^*\cap\operatorname{dom} g^*\ne\varnothing$. Define $(f\square g)(x)=\inf_y(f(y)+g(x-y))$. Identify which assumptions prevent a value of $-\infty$, then derive the conjugate of $f\square g$ in terms of $f^*,g^*$ without assuming every infimum is attained. Apply the result to $h_\mu$ and verify the representation
+
+
+\[
+h_\mu(x)=\sup_{a\in\mathbb R^n}\{a^Tx-h_\mu^*(a)\}
+\]
+
+by exhibiting a maximizing $a$ from (b)–(c) and checking equality.
+
+
+\begin{hint}
+\hintitem{1}{Start with a dual score finite for both costs and apply Fenchel's inequality twice.}
+\hintitem{2}{In the conjugate calculation use the split amounts as independent variables. For equality in the final representation, compare the two Fenchel inequalities on the optimizing split.}
+\end{hint}
+
+\PartHeading{e}{Sensitivity and failure}{25}
+
+Use the scalar and dual formulas to explain which parameter sets the limiting slope in the tails and which sets the curvature near zero. With $x$ fixed, determine the limits as $\mu\downarrow0$ with $\lambda$ fixed and as $\lambda\to\infty$ with $\mu$ fixed. Then construct two finite affine costs on the line with distinct slopes whose convolution is $-\infty$ everywhere. Identify the feature of their conjugates which permits the failure.
+
+
+\begin{hint}
+\hintitem{1}{Compare the same residual under different parameters, using the formulas from (b)–(d).}
+\hintitem{2}{Let one split amount diverge while their sum stays fixed.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{2.2}{F04}
+
+\SolutionPart{a}
+
+The first term is a convex norm composed with a projection and the second is a convex quadratic composed with $(x,y)\mapsto x-y$, so their sum is jointly convex. For fixed $x$, it is continuous, strictly convex in $y$ and tends to infinity as $\|y\|_2\to\infty$. It has a unique minimizer. Its value is between zero and $\|x\|_2^2/(2\mu)$ by choosing $y=0$. Interpolating the two minimizing splits at two residuals gives a trial split at the interpolated residual. Joint convexity bounds that trial cost by the interpolation of the two optimal costs. This proves convexity of the value. Because the objective is a sum of functions of $(x_i,y_i)$ and the $y_i$ have independent domains, the unique minimizing vector is obtained by solving the scalar problems coordinatewise, and $h_\mu(x)=\sum_i\phi(x_i)$.
+
+
+\SolutionPart{b}
+
+For fixed $r$, away from $y=0$ the derivative in $y$ is $(y-r)/\mu+\lambda$ on the positive half-line and $(y-r)/\mu-\lambda$ on the negative half-line. The positive critical point $r-\mu\lambda$ lies in its half-line precisely if $r>\mu\lambda$. The negative critical point $r+\mu\lambda$ lies in its half-line precisely if $r<-\mu\lambda$. At zero the left and right derivatives are $-r/\mu-\lambda$ and $-r/\mu+\lambda$. The convex scalar objective is minimized there when the left derivative is nonpositive and the right derivative is nonnegative. With $\operatorname{sign}(0)=0$ and $b_+=\max\{b,0\}$ this yields
+
+
+\[
+y_*(r)=\operatorname{sign}(r)(|r|-\mu\lambda)_+,
+\qquad
+\phi(r)=\begin{cases}
+r^2/(2\mu),& |r|\le\mu\lambda,\\
+\lambda|r|-\mu\lambda^2/2,& |r|>\mu\lambda.
+\end{cases}
+\]
+
+The values in the two expressions agree at $|r|=\mu\lambda$. At both threshold points the minimizer is zero and is unique by strict convexity. Substitution of $r=x_i$ gives each coordinate of $y_*(x)$ and each contribution to $h_\mu(x)$. The resulting value is the scaled Huber penalty, and the correction is the soft-thresholding map.
+
+
+\SolutionPart{c}
+
+The derivatives from the quadratic and linear pieces match at both joins. With $\operatorname{clip}(s,-\lambda,\lambda)=\max\{-\lambda,\min\{s,\lambda\}\}$ we have
+
+
+\[
+\phi'(r)=\operatorname{clip}(r/\mu,-\lambda,\lambda)=\frac{r-y_*(r)}{\mu}.
+\]
+
+This is the Moreau-envelope gradient identity for this model: the gradient is the residual left after its proximal correction, divided by $\mu$. It explains how a nonsmooth cost produces a smooth value. This is continuous. Coordinatewise clipping is $1$-Lipschitz on the line: for $a\le b$ its increment is between zero and $b-a$ by the piecewise affine formula. Squaring the coordinate bounds and summing, then composing clipping with the input scaling $r\mapsto r/\mu$, shows that the gradient of $h_\mu$ is globally $1/\mu$-Lipschitz. Equality in the Lipschitz inequality occurs for two distinct residual vectors that differ in just one coordinate inside the quadratic interval, so the constant is sharp. In general the value is $C^1$ and has a jump in its second derivative at each scalar threshold.
+
+
+\SolutionPart{d}
+
+The strategic change of variables is to make the split amounts independent: a linear score on their sum distributes over the two amounts. This is why conjugacy simplifies an additive constraint. For any $a$ in both conjugate domains, Fenchel's inequality gives $f(y)+g(z)\ge a^T(y+z)-f^*(a)-g^*(a)$. Setting $z=x-y$ bounds the infimum below by a finite affine function. The convolution is finite at some point $y+z$ with $y\in\operatorname{dom}f,z\in\operatorname{dom}g$. For any $a$, taking the conjugate now gives
+
+
+\[
+\begin{aligned}
+(f\square g)^*(a)
+&=\sup_{x,y}\{a^Tx-f(y)-g(x-y)\}\\
+&=\sup_{y,z}\{a^Ty-f(y)+a^Tz-g(z)\}\\
+&=f^*(a)+g^*(a).
+\end{aligned}
+\]
+
+This conjugate identity needs neither closedness nor the common-conjugate-domain assumption: it is a rearrangement of independent suprema. The common-domain assumption above prevents the convolution from taking value $-\infty$; closedness and convexity support the biconjugate representation used for the particular envelope. The variables in the second line range independently over the effective domains. Their suprema can be approximated independently when finite. If one is infinite, fix a point of finite score for the other. Hence the equality also covers infinite conjugate values.
+
+
+For $f(y)=\lambda\|y\|_1$, $a^Ty\le\|a\|_\infty\|y\|_1$, so the conjugate is $0$ when $\|a\|_\infty\le\lambda$. If this bound fails, a signed coordinate ray makes the supremum infinite. Completing a square gives $g^*(a)=\mu\|a\|_2^2/2$ for $g(z)=\|z\|_2^2/(2\mu)$. Thus $h_\mu^*$ equals the latter quadratic on the box $\|a\|_\infty\le\lambda$ and is infinite elsewhere.
+
+
+For equality, set $a=(x-y_*(x))/\mu=\nabla h_\mu(x)$ and $z=x-y_*(x)$. This $a$ lies in the box and $z=\mu a$, the maximizer in the conjugate of $g$. Each nonzero $y_{*,i}$ has $a_i=\lambda\operatorname{sign}(y_{*,i})$, so $a^Ty_*=\lambda\|y_*\|_1$. Both Fenchel inequalities are equalities on this split. Consequently $a^Tx-h_\mu^*(a)=h_\mu(x)$, verifying the requested representation together with the remaining upper bound from Fenchel's inequality.
+
+
+\SolutionPart{e}
+
+The limiting slopes are $\pm\lambda$ and the curvature in the quadratic region is $1/\mu$. The region extends out to $\mu\lambda$ in magnitude, which depends on both parameters. The conjugate box gives the slope limit, while the quadratic term in the conjugate sets the curvature within it. When $\mu\downarrow0$ at fixed $\lambda$, every fixed nonzero $x_i$ eventually lies in the linear region, and the limiting sum is $\lambda\|x\|_1$. A zero coordinate contributes zero throughout. When $\lambda\to\infty$ at fixed $\mu$, every coordinate eventually lies in the quadratic region and the value is then exactly $\|x\|_2^2/(2\mu)$.
+
+
+For $f(y)=y$ and $g(z)=2z$, $f(y)+g(r-y)=2r-y\to-\infty$ as $y\to+\infty$ at any fixed $r$. The two conjugates are zero on their respective singleton domains $\{1\}$ and $\{2\}$ and infinite elsewhere, since the supremum of a nonzero linear function on $\mathbb R$ is infinite. There is no common dual slope giving a finite affine lower bound of the kind used in (d).
+
+
+\ReflectionHeading{F04}
+
+\ReflectionSub{Central insight}
+
+An optimal split can keep the value smooth even though one of the two costs has a corner. The quadratic cost handles the small residuals. Beyond a threshold some residual is reassigned, keeping the slope of the value bounded. The conjugate exposes that bound as a restriction on dual scores.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Primal splitting becomes dual addition.
+  \item \textbf{Recognition signals:} An observed residual is decomposed into two independently charged components.
+  \item \textbf{Action:} Solve the scalar active regions, check value and slope joins, then write a linear score on $y+z$ as independent scores.
+  \item \textbf{Mechanism:} Partial minimization creates the envelope; conjugacy decouples the additive constraint; matching Fenchel equalities certify the primal-dual pair.
+  \item \textbf{Assumptions:} Positive quadratic scale, a proper closed convex regularizer, and independent coordinates for the scalar formula; a common finite dual score suffices to prevent collapse.
+  \item \textbf{Transfer:} Robust residual fitting, proximal gradient for sparse models, and grouped penalties.
+  \item \textbf{Failure modes:} A coupled metric destroys coordinatewise thresholding; bounded residual influence does not bound a parameter gradient; arbitrary proper costs can permit unbounded splits.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+Regression with occasional corrupted labels faces two competing demands: squared error is easy to optimize but gives large residuals unbounded influence; an absolute error is less sensitive but has a corner. The exercise models the cause of the residual instead of choosing a penalty by name. With a design matrix $A\in\mathbb R^{N\times d}$ and observations $b$, consider
+
+
+\[
+\min_{w,y}\frac{1}{2\mu}\|Aw-b-y\|_2^2+\lambda\|y\|_1
+=\min_w h_\mu(Aw-b).
+\]
+
+Part (a) justifies eliminating the outlier vector $y$ without losing convexity or existence of its minimizing value at fixed $w$. Part (b) computes that outlier estimate and reveals the scaled Huber penalty. Small residuals remain in the quadratic channel; a sufficiently large residual is partly assigned to a sparse gross-error channel. Part (c) quantifies the consequence: $\nabla h_\mu(r)=\operatorname{clip}(r/\mu,-\lambda,\lambda)$. Thus
+
+
+\[
+\nabla_w h_\mu(Aw-b)=A^T\operatorname{clip}((Aw-b)/\mu,-\lambda,\lambda),
+\qquad L_w\le\|A\|_{\mathrm{op}}^2/\mu.
+\]
+
+The gradient bound follows by composing the $1/\mu$-Lipschitz map from (c) with $A$ and $A^T$. For nonzero $A$, a step $s\le\mu/\|A\|_{\mathrm{op}}^2$ gives the usual smooth convex descent bound. An individual row contributes at most $\lambda\|a_i\|_2$ in parameter-gradient norm, so high-leverage features remain a problem. Bounding the residual derivative is a precise robustness property, not a general guarantee against corrupted data (Huber, 1964).
+
+
+The same scalar correction has a second algorithmic role. Define $\operatorname{prox}_{\mu f}(v)=\arg\min_y\{f(y)+\|v-y\|_2^2/(2\mu)\}$. Part (b) computes this map for $f=\lambda\|\cdot\|_1$; (c) gives the gradient of its Moreau envelope. For sparse training $\min_w F(w)+\lambda\|w\|_1$ with convex $L$-smooth $F$, linearizing $F$ and adding curvature $\|w-w_t\|^2/(2s)$ yields
+
+
+\[
+w_{t+1}=\operatorname{prox}_{s\lambda\|\cdot\|_1}(w_t-s\nabla F(w_t)),\qquad 0<s\le1/L.
+\]
+
+This is the proximal-gradient/ISTA mechanism: a dense gradient step followed by the derived thresholding operation. Using this exact proximal step yields $O(1/t)$ convergence for ISTA and $O(1/t^2)$ with Nesterov acceleration (FISTA; Beck and Teboulle, 2009), improving on the $O(1/\sqrt{t})$ rate of nonsmooth $\ell_1$ subgradient descent while preserving the original nonsmooth objective (whereas replacing the penalty by its envelope changes that objective). \href{https://web.stanford.edu/~boyd/papers/prox_algs.html}{Parikh and Boyd, *Proximal Algorithms* (2014)} develops both views.
+
+
+Part (d) explains rather than merely checks the capped derivative: the dual domain $\|a\|_\infty\le\lambda$ imposes a slope cap, and the quadratic conjugate gives the near-origin curvature. Part (e) exposes the trade-off. For every $x$, the scalar formula gives $0\le\lambda\|x\|_1-h_\mu(x)\le n\mu\lambda^2/2$. Smaller $\mu$ reduces this smoothing error but increases the gradient Lipschitz constant. This bound is about penalties at a fixed residual, not estimation error.
+
+
+At $\mu=\lambda=1$, the derived scalar value is exactly the Smooth-$L_1$ loss used for bounding-box regression in \href{https://arxiv.org/abs/1504.08083}{Girshick, *Fast R-CNN* (2015)} and for clipping large temporal-difference errors in deep Q-networks (DQN). This is a direct loss-function correspondence; training the network remains nonconvex because its residuals depend on neural parameters. As a research exercise, compare coordinatewise corruption with the grouped-error extension: derive its dual ball and determine whether a single corrupted coordinate should reduce the influence of the whole observation vector.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Coordinate separability uses the Euclidean squared cost together with the sum of absolute values. A coupled quadratic changes the split and can require solving a multivariable problem. The value is not twice differentiable at the thresholds. A proper convex cost in each term does not by itself preclude an unbounded split.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Under rescaling one feature row $a_j\mapsto c a_j$, can the clipped residual derivative still protect the parameter update uniformly in $c$? State what preprocessing or geometry would be needed.
+  \item If the target penalty approximation error is $\varepsilon$, what choice of $\mu$ follows from the bound above, and what happens to the stable gradient step size?
+  \item Replace the Euclidean quadratic by $(x-y)^TQ(x-y)/(2\mu)$ with $Q\succ0$ nondiagonal. Which existence, conjugate and smoothness arguments survive, and which scalar formulas fail?
+\end{enumerate}
+
+\ExtensionHeading{A grouped error}{F04}
+
+Replace $\lambda\|y\|_1$ by $\lambda\|y\|_2$ and keep the same quadratic cost. Derive the minimizing vector, the value as a function of $\|x\|_2$, and the dual feasible region. Include $x=0$.
+
+
+\begin{hint}
+\hintitem{}{Fix the length of $y$ before choosing its direction. Compare the dual norm with the one in part (d).}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+ADDITIONAL & \path{additional_exercises.pdf}, ADD-3.58, printed/PDF p. 23 & Specializes the many-function convolution to two functions. Adds the properness check and a conjugate proof covering unattained and infinite cases. \\
+ADDITIONAL & \path{additional_exercises.pdf}, ADD-3.59, printed/PDF p. 23 (statement) & Starts from the same unit-scale model and adds $\lambda,\mu$. The student derives the threshold, the minimizer, and the sharp smoothness constant before the penalty is named. \\
+LECTURE & \path{bv_cvxslides.pdf}, slides 3.23 and 3.36–3.37 (PDF pp. 67 and 80–81) & Joint convexity, partial minimization and the conjugate. \\
+ORIGINAL & Two-scale split derivation, gradient and sharpness analysis, collapse example, and optional grouped variant & Adds boundary cases and a direct verification of dual equality. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}
+
+\ExerciseHeader{2.3}{Convex scalar rules on matrix spectra}{F05}{Extended research}{Tier B}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Extended research adapted from ADD-3.23. \textbf{Difficulty and time} — Level 4, about 120 minutes. \textbf{Prerequisite} — F03 and the spectral theorem. \textbf{Priority} — Tier B.
+\end{exmeta}
+
+\textbf{Learning objectives} — Determine when a convex function of scalar inputs stays convex after applying it to the eigenvalues of a symmetric matrix. Compare the role of mixing, the choice of coordinates and the failure of an assumption.
+
+
+\ProblemHeading
+
+Let $f:\mathbb R^n\to\mathbb R$ be convex and invariant under permutations of its arguments. For $X\in\mathbb S^n$, let $\lambda(X)$ be its eigenvalue vector in nonincreasing order, counting multiplicities. For clarity, $\operatorname{diag}X$ extracts the diagonal of a matrix and $\operatorname{Diag}x$ forms a diagonal matrix from a vector. A doubly stochastic matrix is entrywise nonnegative with all row and column sums equal to one. You may use the Birkhoff theorem in the following form: every doubly stochastic matrix is a finite convex combination of permutation matrices.
+
+
+\PartHeading{a}{Mixing the inputs}{20}
+
+For any doubly stochastic $S$ and any $x\in\mathbb R^n$, compare $f(Sx)$ with $f(x)$. If $f$ is strictly convex, give an equality criterion in terms of the positively weighted permutations of $x$ in a Birkhoff decomposition of $S$, and a decomposition-free criterion.
+
+
+\begin{hint}
+\hintitem{1}{Apply finite Jensen after choosing a Birkhoff decomposition.}
+\hintitem{2}{Strict convexity distinguishes any two distinct atoms of positive weight.}
+\end{hint}
+
+\PartHeading{b}{Diagonal measurements}{20}
+
+If $Y=Q\operatorname{Diag}(x)Q^T$ with $Q$ orthogonal, find a doubly stochastic matrix that sends $x$ to $\operatorname{diag}Y$. Use (a) to give a bound on the value of $f$ at this diagonal. As a check, compute the diagonal when $x=(3,-1)^T$ and $Q=2^{-1/2}\begin{pmatrix}1&-1\\1&1\end{pmatrix}$.
+
+
+\begin{hint}
+\hintitem{1}{Expand a single diagonal entry.}
+\hintitem{2}{Orthogonality gives unit norm for each row and each column.}
+\end{hint}
+
+\PartHeading{c}{Recover the spectral value}{35}
+
+Prove, without differentiating eigenvalues, that $X\mapsto f(\lambda(X))$ is convex. Your proof should work when eigenvalues repeat and explain why the bound from part (b) is sharp for suitable coordinates.
+
+
+\begin{hint}
+\hintitem{1}{Can the spectral value be recovered from simpler convex functions of $X$?}
+\hintitem{2}{Apply (b) in an arbitrary orthonormal frame and then choose one adapted to $X$.}
+\end{hint}
+
+\PartHeading{d}{Transfer convexity}{25}
+
+Apply (c) to $X\mapsto\log\operatorname{tr}(e^X)$, where the matrix exponential is defined by applying the scalar exponential to the eigenvalues in an orthogonal diagonalization. For $\tau>0$, bound $\tau\log\operatorname{tr}(e^{X/\tau})-\lambda_{\max}(X)$ above and below.
+
+
+\begin{hint}
+\hintitem{1}{Compare the trace with its largest exponential term.}
+\hintitem{2}{Use the scalar log-sum-exp proof in F03(b) and bound the sum by $n$ times its largest term.}
+\end{hint}
+
+\PartHeading{e}{Remove permutation symmetry}{20}
+
+With $n=2$ and eigenvalues still sorted in nonincreasing order, find a linear scalar function $f$ that is not permutation invariant and for which $X\mapsto f(\lambda(X))$ is not convex. Give concrete matrices witnessing failure. Identify which step of the earlier argument loses its justification and explain how using the opposite sorting convention changes the coordinate you pick.
+
+
+\begin{hint}
+\hintitem{1}{Test coordinate selection as a scalar function.}
+\hintitem{2}{Use two diagonal matrices whose diagonal entries are exchanged, then average them.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{2.3}{F05}
+
+\SolutionPart{a}
+
+For $S=\sum_j\theta_jP_j$ with permutation matrices $P_j$, $\theta_j\ge0$ and $\sum_j\theta_j=1$, Jensen and symmetry give
+
+
+\[
+f(Sx)\le\sum_j\theta_j f(P_jx)=f(x).
+\]
+
+If $f$ is strictly convex, equality holds exactly when all $P_jx$ with $\theta_j>0$ coincide. If two such points differ, their normalized combination gives a strict Jensen inequality before combining it with the remaining points. When they all coincide, both sides equal the value at that common point. Equivalently, $Sx$ is a permutation of $x$: one direction follows from the equality condition; conversely, symmetry gives $f(Sx)=f(x)$ whenever $Sx$ is a permutation.
+
+
+\SolutionPart{b}
+
+Expansion gives $Y_{ii}=\sum_j Q_{ij}^2x_j$. Thus $S_{ij}=Q_{ij}^2$ gives the desired diagonal. All entries are nonnegative and the row and column sums are the squared Euclidean norms of rows and columns of $Q$, each equal to one. Part (a) yields $f(\operatorname{diag}Y)\le f(x)$. In the example all entries of $S$ equal $1/2$, and the diagonal is $(1,1)^T$.
+
+
+\SolutionPart{c}
+
+Individual ordered eigenvalues can fail to be differentiable at a tie. Instead of differentiating them, we seek convex functions of linear measurements, bounded above by the target and attaining it in a suitable frame. Part (b) provides exactly that comparison. Write $X=U\operatorname{Diag}(\lambda(X))U^T$ for an orthogonal $U$. For the matrix $V$ with columns $v_i$, the measurement vector is $\operatorname{diag}(V^TXV)$. Its matrix representation uses the orthogonal matrix $V^TU$ in part (b), hence
+
+
+\[
+f(\operatorname{diag}(V^TXV))\le f(\lambda(X)).
+\]
+
+At $V=U$ the diagonal is exactly the ordered eigenvalue vector. Therefore
+
+
+\[
+f(\lambda(X))=\max_{V^TV=I} f(\operatorname{diag}(V^TXV)).
+\]
+
+Repeated eigenvalues still admit an orthonormal eigenbasis. Such a basis can be ordered as specified, and its associated measurements attain the same value. No uniqueness of the maximizing frame is needed. For fixed $V$, the measured diagonal is linear in $X$, so its image under convex $f$ is convex. The displayed maximum is therefore convex, proving the requested claim.
+
+
+\SolutionPart{d}
+
+The function $f(z)=\log\sum_i e^{z_i}$ is symmetric and convex by F03(b). As $\operatorname{tr}(e^X)=\sum_i e^{\lambda_i(X)}>0$, the stated matrix function follows. If $L=\lambda_{\max}(X)$, then $e^{L/\tau}\le\sum_i e^{\lambda_i(X)/\tau}\le n e^{L/\tau}$, so $0\le\tau\log\operatorname{tr}(e^{X/\tau})-L\le\tau\log n$.
+
+
+\SolutionPart{e}
+
+Take $f(z)=z_2$ so that $f(\lambda(X))$ selects the smaller eigenvalue. The matrices $X=\operatorname{Diag}(1,0)$ and $Y=\operatorname{Diag}(0,1)$ both have value zero. Their average is $I_2/2$ with value $1/2$, which is greater than the average of their values. Symmetry was needed in (a) to replace $f(P_jx)$ by $f(x)$. Indeed, averaging the permutations of $(1,0)^T$ gives $(1/2,1/2)^T$, which has larger second coordinate. If eigenvalues are sorted in nondecreasing order, pick the first coordinate to reproduce the same counterexample.
+
+
+\ReflectionHeading{F05}
+
+\ReflectionSub{Central insight}
+
+Diagonals in arbitrary orthonormal frames mix the spectrum by a doubly stochastic matrix. A convex symmetric rule can only decrease under this mixing, while an eigenbasis retains the entire spectrum. This produces a maximum of ordinary convex functions of linear measurements.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Use invariant variational measurements instead of differentiating eigenvalues.
+  \item \textbf{Recognition signals:} A convex symmetric scalar rule is applied to an ordered spectrum, possibly with repeated eigenvalues.
+  \item \textbf{Action:} Bound every frame diagonal by doubly stochastic mixing; recover equality in an eigenbasis; take the maximum over frames.
+  \item \textbf{Mechanism:} Each fixed-frame diagonal is linear in the matrix, so its convex scalar composition remains convex.
+  \item \textbf{Assumptions:} Real symmetric input and permutation-invariant convex scalar rule; orthonormal frames for both row and column stochasticity.
+  \item \textbf{Transfer:} Smooth largest-eigenvalue penalties, matrix exponential updates, and rectangular norm models through symmetric dilation.
+  \item \textbf{Failure modes:} Coordinate selection without symmetry can fail; nonlinear matrix parameterizations need a new convexity proof; the frame maximum is a proof tool, not an efficient search algorithm.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+Learning a covariance or kernel matrix can require controlling its largest eigenvalue while maintaining positive semidefiniteness. The obstacle is that the largest eigenvalue may have several maximizing directions, so differentiating a chosen eigenvector is unreliable at ties. Parts (a)–(b) explain how changing an orthonormal frame mixes spectral coordinates; (c) turns this mixing into Davis's variational convexity certificate without spectral derivatives (Davis, 1957). Part (d) then supplies a smooth surrogate
+
+
+\[
+\Phi_\tau(X)=\tau\log\operatorname{tr}(e^{X/\tau}),\qquad
+0\le\Phi_\tau(X)-\lambda_{\max}(X)\le\tau\log n.
+\]
+
+For $n>1$, choosing $\tau=\varepsilon/\log n$ bounds the value approximation error by $\varepsilon$ while keeping the gradient Lipschitz constant on the order of $1/\tau=(\log n)/\varepsilon$ in operator norm. At $n=1$ there is no error. This is an approximation guarantee, not an iteration-complexity theorem. Small $\tau$ concentrates the gradient on the top eigenspace and makes numerical evaluation more demanding.
+
+
+The gradient is a matrix analogue of the softmax from F03. For symmetric $X,H$, the derivative of the trace exponential follows by differentiating its power series and cyclically moving each occurrence of $H$ in the trace: the $k$ terms from differentiating $X^k$ all have the same trace. Hence $D\operatorname{tr}(e^{X/\tau})[H]=\operatorname{tr}(e^{X/\tau}H)/\tau$, and
+
+
+\[
+\nabla\Phi_\tau(X)=\frac{e^{X/\tau}}{\operatorname{tr}(e^{X/\tau})}.
+\]
+
+This is positive definite and trace one even at repeated eigenvalues. The related Matrix Multiplicative Weights / matrix exponentiated-gradient (MEG) method updates a positive definite trace-one matrix $W_t$ by normalizing $\exp(\log W_t-\eta G_t)$. It uses the von Neumann entropy geometry, the matrix counterpart of F06. This is a direct research lineage: \href{https://jmlr.org/papers/v6/tsuda05a.html}{Tsuda, Rätsch and Warmuth (2005)} study matrix learning, including kernels from distance measurements. F05 establishes the spectral convexity and matrix-softmax calculation; the matrix-entropy optimization theorem requires additional matrix differential analysis.
+
+
+Neural weight matrices are often rectangular. The Jordan–Wielandt symmetric dilation in the extension below provides the necessary bridge, rather than applying the symmetric theorem directly to $W\in\mathbb R^{m\times n}$. Its linear dilation has paired eigenvalues $\pm\sigma_i(W)$, so symmetric convex scalar rules $\max_j|z_j|$ and $\frac12\sum_j|z_j|$ yield respectively $\|W\|_{\mathrm{op}}$ and $\|W\|_*$. This proves convexity in the entries of $W$. Spectral normalization uses the first of these objects to control layer amplification; if intervening activations are $1$-Lipschitz, repeated composition bounds network Lipschitz constant by the product of layer operator norms. \href{https://arxiv.org/abs/1802.05957}{Miyato, Kataoka, Koyama and Yoshida (2018)}.
+
+
+The advantages have limits. Dense symmetric eigendecomposition typically costs $O(n^3)$ arithmetic; a variational proof does not remove that cost. An approximate top singular value from power iteration can underestimate the true norm, so normalization by it is not an automatic rigorous Lipschitz certificate. Convexity of a matrix regularizer also does not make a multilayer network convex. Finally, part (e) diagnoses the role of permutation symmetry: a chosen ordered coordinate may define a concave quantity. Use the rectangular extension to decide which regularizers transfer, then compare exact and approximate norm evaluation on matrices with a small top singular-value gap.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The proof applies to real symmetric matrices and scalar rules invariant under permutations. It gives convexity in the matrix variable. A convex spectral lift can be nonsmooth even if a maximizing frame exists. The proof supplies a certificate for convexity rather than a recommendation to optimize over all frames computationally.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Compare $X\mapsto\lambda_{\max}(X)$, $X\mapsto\operatorname{tr}(X^2)$, and $\Phi_\tau(X)$ at $X=I_2$. Which are differentiable, and why is a repeated eigenvalue alone insufficient to decide?
+  \item If one power-iteration estimate underestimates $\|W\|_{\mathrm{op}}$, which direction of a claimed Lipschitz bound fails? Design a two-dimensional test with a nearly orthogonal initialization.
+  \item Can you select a nonsymmetric linear scalar rule whose ordered spectral lift is still convex? Why does this coexist with part (e)?
+\end{enumerate}
+
+\ExtensionHeading{Rectangular singular values}{F05}
+
+For $W\in\mathbb R^{m\times n}$ define the symmetric dilation
+
+
+\[
+\mathcal D(W)=\begin{pmatrix}0&W\\W^T&0\end{pmatrix}.
+\]
+
+Determine its eigenvalues from a singular value decomposition, including zero singular values and unequal dimensions. Use (c) to prove convexity of the operator and nuclear norms in $W$, without differentiating singular values.
+
+
+\begin{hint}
+\hintitem{}{For singular vectors satisfying $Wv_i=\sigma_i u_i$ and $W^Tu_i=\sigma_i v_i$, test the paired vectors $(u_i,v_i)$ and $(u_i,-v_i)$. Choose scalar rules that account for both signs and the multiplicity.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+ADDITIONAL & \path{additional_exercises.pdf}, ADD-3.23, printed/PDF pp. 13–14 & Uses the doubly stochastic mixing proof. The source states the variational formula. Here the learner must find its form and justify attainment before applying it to convexity. Added the equality criterion and an ordering counterexample. \\
+LECTURE & \path{bv_cvxslides.pdf}, slides 3.14 and 3.20–3.22 (PDF pp. 58 and 64–66) & Jensen, affine composition and pointwise supremum. \\
+ORIGINAL & Concrete diagonal check, symmetry-removal test and optional rectangular dilation & Adds direct checks of the proof's hypotheses and a distinct application of the spectral rule to rectangular singular values. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}
+
+\ExerciseHeader{2.4}{Projection with a different notion of discrepancy}{F06}{Extended research}{Tier B}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Extended research adapted from ADD-8.20. \textbf{Difficulty and time} — Level 4, about 130 minutes. \textbf{Prerequisites} — F03 and F04. In the complete curriculum take F07 before this exercise. The feasible-direction condition needed here is restated in part (c). \textbf{Priority} — Tier B.
+\end{exmeta}
+
+\textbf{Learning objectives} — Determine how changing the discrepancy changes a projection and a constrained update. Use conjugate coordinates to compare two descriptions of the same operation. Audit differentiability, orientation and boundary assumptions.
+
+
+\ProblemHeading
+
+Let $U\subseteq\mathbb R^n$ be open and convex and $f$ differentiable and strictly convex on $U$. For $x,y\in U$ define the Bregman divergence
+
+
+\[
+D_f(x,y)=f(x)-f(y)-\nabla f(y)^T(x-y).
+\]
+
+For the entropy generator $f(u)=\sum_i u_i\log u_i$, take $U=\mathbb R_{++}^n$. Extend $u_i\log u_i$ by continuity at $u_i=0$. This allows $x$ on the nonnegative boundary in $D_f(x,y)$ while keeping the second argument $y$ strictly positive. Use $\Delta_n=\{x\ge0:\mathbf 1^Tx=1\}$ for the closed probability simplex.
+
+
+\PartHeading{a}{Read the discrepancy}{20}
+
+Prove nonnegativity and the equality condition on $U$. Compute the divergence for $f(u)=\|u\|_2^2/2$ and for the entropy generator. For entropy, show how the formula simplifies for $x,y\in\Delta_n$ with $y>0$, including an $x$ that has zero coordinates.
+
+
+\begin{hint}
+\hintitem{1}{Compare the function with its tangent at the second argument.}
+\hintitem{2}{In the entropy calculation, collect the terms that are linear in the two mass vectors.}
+\end{hint}
+
+\PartHeading{b}{Three points and two arguments}{25}
+
+Expand $D_f(x,z)-D_f(x,y)-D_f(y,z)$ for $x,y,z\in U$ and express it using one pairing of differences. Determine whether $D_f$ is convex in the first argument for fixed second argument. For $f(t)=t^4/4$ on $t>0$, test convexity in the second argument with $x=2$. What does this imply about joint convexity in general?
+
+
+\begin{hint}
+\hintitem{1}{Group the terms by which point supplies the tangent.}
+\hintitem{2}{For the second argument test, examine the second derivative at $y=1$.}
+\end{hint}
+
+\PartHeading{c}{Project onto a convex set}{25}
+
+Let $C\subset U$ be nonempty, closed and convex and suppose the minimum of $D_f(u,y)$ over $C$ is attained at $u=p$. Justify uniqueness, derive the feasible-direction inequality at $p$ using segments in $C$, and combine it with (b) to get a lower bound on $D_f(x,y)$ involving $D_f(x,p)$ and $D_f(p,y)$ for every $x\in C$. Give a condition in terms of the pairing from (b) for equality at a particular $x$. The first-order condition used here states that a differentiable objective minimized at $p$ has a nonnegative derivative along every feasible segment starting at $p$.
+
+
+\begin{hint}
+\hintitem{1}{Differentiate with respect to the first argument of the divergence.}
+\hintitem{2}{The pairing in (b) can be written in terms of the gradient of the projection objective at $p$.}
+\end{hint}
+
+\PartHeading{d}{Move to conjugate coordinates}{25}
+
+For this part assume $f$ is the restriction to $U$ of a proper closed convex function with $U=\operatorname{int}(\operatorname{dom}f)$. Assume $f^*$ is differentiable on an open set containing $\nabla f(U)$ and that $\nabla f^*(\nabla f(u))=u$ for $u\in U$. These are the gradient-coordinate properties of a Legendre pair used here. Set $x^*=\nabla f(x)$ and $y^*=\nabla f(y)$. Express $D_f(x,y)$ as a divergence for $f^*$ between these two points, determining the order of its arguments. You may use Fenchel equality at $a=\nabla f(u)$ after justifying it briefly from the tangent inequality.
+
+
+\begin{hint}
+\hintitem{1}{At $x^*$ and $y^*$, write $f^*$ in terms of $f$ and a linear pairing.}
+\hintitem{2}{Check which choice of second argument yields the primal point needed in the tangent term.}
+\end{hint}
+
+\PartHeading{e}{Update a probability vector}{35}
+
+Part (c) does not apply directly to the closed simplex, since $\Delta_n\not\subset U$; the boundary will be handled by continuity. For the entropy generator, let $y\in\Delta_n$ with $y_i>0$, take $g\in\mathbb R^n$ and $\eta>0$, and consider
+
+
+\[
+\min_{x\in\Delta_n}\bigl\{\eta g^Tx+D_f(x,y)\bigr\}.
+\]
+
+Use the gradient coordinates to absorb the linear term into the second argument of a divergence, then derive the unique minimizing probability vector and justify its positivity even though $\Delta_n$ includes its boundary. Compare the resulting update with replacing $D_f(x,y)$ by $\|x-y\|_2^2/2$ when $y=(1/2,1/2)^T$, $g=(0,2)^T$ and $\eta=1$. Compute both updates and explain the difference in support.
+
+
+\begin{hint}
+\hintitem{1}{Adding a linear function changes the tangent slope in the objective.}
+\hintitem{2}{Use the inverse gradient map from (d) to recover the point with the shifted slope. Then apply the three-point identity from (b) to its normalized version, checking the normal pairing as in (c).}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{2.4}{F06}
+
+\SolutionPart{a}
+
+Convexity gives $f(x)\ge f(y)+\nabla f(y)^T(x-y)$. If $x\ne y$ and equality held, strict convexity would put the value at an interior point of the segment strictly below the interpolation of the endpoint values. With equality at both endpoints, that interpolation lies on the tangent at $y$, contradicting the tangent lower bound. This proves $D_f(x,y)\ge0$ with equality exactly at $x=y$. For the quadratic, expanding the square gives $D_f(x,y)=\|x-y\|_2^2/2$. For entropy, $\nabla_i f(y)=1+\log y_i$, so
+
+
+\[
+D_f(x,y)=\sum_i\bigl[x_i\log(x_i/y_i)-x_i+y_i\bigr].
+\]
+
+The terms $x_i\log(x_i/y_i)$ are interpreted as zero at $x_i=0$ because $y_i>0$ is fixed and $x_i\log x_i\to0$. On the simplex the linear mass terms cancel, giving $\sum_i x_i\log(x_i/y_i)$.
+
+
+\SolutionPart{b}
+
+Canceling function values and regrouping tangent terms gives
+
+
+\[
+D_f(x,z)-D_f(x,y)-D_f(y,z)
+=(\nabla f(y)-\nabla f(z))^T(x-y).
+\]
+
+At fixed $y$, the objective is $f(x)$ plus an affine function of $x$, so it is strictly convex in $x$. For the quartic generator, as a function of the second argument the divergence equals $x^4/4+3y^4/4-xy^3$. Its second derivative in $y$ is $9y^2-6xy$, which equals $-3$ at $x=2$, $y=1$. This refutes convexity in the second argument and therefore joint convexity in general.
+
+
+\SolutionPart{c}
+
+Strict convexity in the first argument and convexity of $C$ preclude two distinct minimizers. For each $x\in C$, evaluate $D_f(p+t(x-p),y)$ on $0\le t\le1$. Its right derivative at $0$ must be nonnegative and equals $(\nabla f(p)-\nabla f(y))^T(x-p)$. In the three-point identity take the intermediate point to be $p$ and the last point to be $y$. It follows that
+
+
+\[
+D_f(x,y)\ge D_f(x,p)+D_f(p,y).
+\]
+
+Equality holds exactly when $(\nabla f(p)-\nabla f(y))^T(x-p)=0$. This recovers the Euclidean projection inequality for the quadratic generator. The result uses an attained projection in the differentiability region, as stipulated.
+
+
+\SolutionPart{d}
+
+The tangent inequality at an interior point $u$ holds on the full effective domain. More explicitly, for $v$ in the effective domain and $0<t<1$, the point $u+t(v-u)$ lies in $U$. At this point the tangent bound at $u$ gives $f(u)+t\nabla f(u)^T(v-u)\le f(u+t(v-u))$, while convexity gives $f(u+t(v-u))\le (1-t)f(u)+tf(v)$. Dividing the resulting inequality by $t$ gives the tangent bound at $u$, evaluated at $v$. Hence $\nabla f(u)^Tv-f(v)\le\nabla f(u)^Tu-f(u)$ for all $v$ in the domain, with equality at $v=u$. This is Fenchel equality at $u^*=\nabla f(u)$. Using it and $\nabla f^*(x^*)=x$, we get
+
+
+\[
+\begin{aligned}
+D_{f^*}(y^*,x^*)
+&=(y^*)^Ty-f(y)-(x^*)^Tx+f(x)-x^T(y^*-x^*)\\
+&=f(x)-f(y)-(y^*)^T(x-y)=D_f(x,y).
+\end{aligned}
+\]
+
+The reversal of arguments supplies the primal point $x$ as the dual tangent location through the inverse gradient.
+
+
+\SolutionPart{e}
+
+The purpose of (d) is to turn a change of tangent slope into a computable point. For the entropy extended to the nonnegative orthant, the scalar supremum defining the conjugate is attained at $u_i=e^{a_i-1}>0$, since its derivative is $a_i-1-\log u_i$ and its second derivative is $-1/u_i$. Consequently
+
+
+\[
+f^*(a)=\sum_i e^{a_i-1},\qquad
+\nabla_i f^*(a)=e^{a_i-1}.
+\]
+
+Set $y^*=\nabla f(y)$, $w^*=y^*-\eta g$, and use the inverse gradient from (d):
+
+
+\[
+w=\nabla f^*(w^*),\qquad w_i=y_i e^{-\eta g_i}>0.
+\]
+
+Since $\nabla f(w)=\nabla f(y)-\eta g$, the original objective differs from $D_f(x,w)$ by a constant independent of $x$. For positive $x$, (d) also writes this discrepancy as $D_{f^*}(w^*,\nabla f(x))$. This is a representation in dual coordinates; it does not assert convexity in the second dual argument.
+
+
+Now (b)–(c) explain the constrained step. Put $Z=\sum_iw_i$ and $p=w/Z$. Then
+
+
+\[
+\nabla f(p)-\nabla f(w)=-(\log Z)\mathbf1,
+\qquad (\nabla f(p)-\nabla f(w))^T(x-p)=0
+\]
+
+for every $x$ of unit mass. Thus the three-point identity yields the exact projection equality
+
+
+\[
+D_f(x,w)=D_f(x,p)+D_f(p,w),\qquad
+D_f(p,w)=-\log Z-1+Z.
+\]
+
+The normal pairing is precisely the equality case of (c). We have applied its segment reasoning on the positive simplex, rather than applying the closed-set theorem to a set outside $U$. For boundary $x\in\Delta_n$, pass to the limit along $(1-t)p+tx$ using the continuous entropy extension from (a). Nonnegativity also extends this way. Equality $D_f(x,p)=0$ at a boundary point distinct from $p$ would, by convexity, force a nonpositive value on that positive segment, contradicting strict positivity from (a). Therefore the unique minimizer is
+
+
+\[
+p_i=\frac{y_i e^{-\eta g_i}}{\sum_j y_j e^{-\eta g_j}}>0.
+\]
+
+Parts (d) and (c) now serve different necessary roles in this derivation: the inverse gradient computes the unconstrained point, and the projection identity certifies its normalization.
+
+
+For the example, the update is $(1/(1+e^{-2}),e^{-2}/(1+e^{-2}))^T$. With the Euclidean discrepancy, write $x=(s,1-s)^T$, $s\in[0,1]$. The objective is $2(1-s)+(s-1/2)^2$. Its derivative $2s-3<0$ throughout $[0,1]$, so the optimizer is $(1,0)^T$. The entropy update preserves positive mass under any finite score, while the Euclidean update here moves to a face.
+
+
+\ReflectionHeading{F06}
+
+\ReflectionSub{Central insight}
+
+The tangent of the generator defines the geometry of a Bregman divergence. Reversing the arguments in conjugate coordinates preserves the discrepancy. A linear cost shifts the tangent slope, which can make a constrained update tractable in those coordinates.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Move a gradient in dual coordinates, then project in the induced geometry.
+  \item \textbf{Recognition signals:} A linearized cost is regularized by a Bregman divergence on a simplex or another convex set.
+  \item \textbf{Action:} Shift $y^*=\nabla f(y)$ by $-\eta g$, invert using $\nabla f^*$, then use the normal pairing to certify the Bregman projection.
+  \item \textbf{Mechanism:} The dual reversal explains the unconstrained step; the three-point identity converts the normal condition into generalized Pythagoras.
+  \item \textbf{Assumptions:} Inverse gradient defined at the shifted coordinate, attained projection, and explicit boundary treatment; positive reference for entropy.
+  \item \textbf{Transfer:} Exponentiated gradient for experts, mirror descent, and tabular KL-regularized policy improvement.
+  \item \textbf{Failure modes:} Zero mass cannot be revived by multiplicative updates; generic Bregman divergences need not be convex in their second argument; a parameterized policy may not represent the exact update.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+An ensemble or routing system repeatedly redistributes probability among many experts. A Euclidean step treats all coordinate displacements equally and can discard an expert by landing on a simplex face, as the example in (e) shows. The mathematical question is whether a geometry adapted to probability vectors gives a better update and a useful cumulative guarantee.
+
+
+Every subpart contributes. Part (a) identifies entropy divergence on equal-mass vectors as KL divergence. Part (b) supplies the three-point identity and warns against reversing arguments casually. Part (c) certifies projection via a normal pairing. Part (d) identifies the inverse gradient and reverses the divergence in dual coordinates. Part (e) combines them: subtract a gradient in dual coordinates, map back, then normalize. The result is exponentiated gradient, an instance of mirror descent (Nemirovski and Yudin, 1983; Beck and Teboulle, 2003); it retains positive weights under finite scores.
+
+
+The optional cumulative-loss investigation makes the advantage quantitative under a deterministic assumption $\|g_t\|_\infty\le G$. Let $Z_t=\sum_i y_{t,i}e^{-\eta g_{t,i}}$. The exact update gives, for any $u\in\Delta_n$,
+
+
+\[
+\operatorname{KL}(u\|y_{t+1})-\operatorname{KL}(u\|y_t)
+=\eta g_t^Tu+\log Z_t.
+\]
+
+For $\psi(s)=\log\sum_i y_{t,i}e^{-sg_{t,i}}$, $\psi(0)=0$, $\psi'(0)=-g_t^Ty_t$, and $\psi''(s)$ is a variance under tilted weights, at most $G^2$. Integrating twice gives $\log Z_t\le-\eta g_t^Ty_t+\eta^2G^2/2$. Rearranging and telescoping yields
+
+
+\[
+\sum_{t=1}^Tg_t^T(y_t-u)\le\frac{\operatorname{KL}(u\|y_1)}{\eta}+\frac{\eta G^2T}{2}
+\le\frac{\log n}{\eta}+\frac{\eta G^2T}{2}
+\]
+
+for uniform $y_1$. Choosing $\eta=\sqrt{2\log n/T}/G$ for $n>1,G>0$ gives average regret at most $G\sqrt{2\log n/T}$. At $n=1$ or $G=0$ regret is zero. Euclidean projected gradient instead has squared diameter at most $2$ and $\|g_t\|_2^2\le nG^2$, giving the standard bound $1/\eta+\eta nG^2T/2$ and average $G\sqrt{2n/T}$ after optimization. These are comparisons of worst-case guarantees under the same coordinate bound, not a universal runtime speedup. The ratio of the bounds is $\sqrt{n/\log n}$. Entropy's $\ell_1$ geometry can also be expressed by Pinsker's inequality $\operatorname{KL}(u\|v)\ge\|u-v\|_1^2/2$, but the derivation here does not require that additional theorem.
+
+
+For a finite action set at a fixed state, take $y=\pi_k(\cdot\mid s)$ and $g=-A_k(s,\cdot)$, where $A_k$ is a fixed advantage estimate. Then (e) exactly solves
+
+
+\[
+\max_{\pi\in\Delta}\left\{\sum_a\pi(a)A_k(s,a)-\frac1\eta\operatorname{KL}(\pi\|\pi_k)\right\},
+\qquad \pi_{k+1}(a\mid s)\propto\pi_k(a\mid s)e^{\eta A_k(s,a)}.
+\]
+
+The same algebra applies to a fixed reward and reference distribution in KL-regularized generation. The real research method MDPO approximately optimizes such proximity-regularized policy surrogates in parameter space. \href{https://arxiv.org/abs/2005.09814}{Tomar, Shani, Efroni and Ghavamzadeh (ICLR 2022)}.
+
+
+This exact tabular update is not the TRPO algorithm (Schulman, Levine, Moritz, Jordan and Abbeel, 2015): KL orientation, constraints versus penalties, state weighting, and policy parameterization matter. Shared neural parameters couple states and can prevent representing the normalized update. Neither the one-step algebra nor the online linear-loss regret bound proves deep-RL convergence or generalization. Investigate a two-state policy with a shared logit and compare its best attainable surrogate to the two independent tabular optima; this isolates representation error from optimization error.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+A Bregman divergence need not be symmetric or convex in its second argument. The projection proof assumes an attained point in the differentiability region, and the reversed dual identity needs the stated gradient-coordinate hypotheses. For entropy, a reference coordinate of zero lies outside the differentiable domain used here, so a proof starting from positive weights cannot simply be reused at that coordinate.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Replace the penalty by $\operatorname{KL}(y\|x)$ with $y>0$. Derive its stationarity condition on the simplex. Does convexity in $x$ survive, and is the update still exponential?
+  \item Suppose the first $T/2$ rounds favor one expert and later rounds favor another. Compare an exactly zero weight, an extremely small positive weight, and an explicitly mixed-in uniform weight. Which changes require new regret analysis?
+  \item If two states share one neural logit, construct rewards whose separate tabular exponential updates cannot both be represented. What part of the convex derivation remains valid?
+\end{enumerate}
+
+\ExtensionHeading{Cumulative linear losses}{F06}
+
+Start at the uniform $y_1\in\Delta_n$ and repeat the update in (e) with score vectors $g_t$ satisfying $|g_{t,i}|\le G$ and a fixed step $\eta>0$. For each fixed comparator $u\in\Delta_n$, derive the bound
+
+
+\[
+\sum_{t=1}^T g_t^T(y_t-u) \le \frac{\log n}{\eta}+\frac{\eta G^2T}{2}.
+\]
+
+The task concerns a deterministic sequence of bounded linear losses.
+
+
+\begin{hint}
+\hintitem{}{Track $D_f(u,y_t)-D_f(u,y_{t+1})$ using the exact update. To bound the normalization, differentiate $s\mapsto\log\sum_i y_{t,i}e^{-s g_{t,i}}$ twice and interpret its curvature under normalized weights.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+ADDITIONAL & \path{additional_exercises.pdf}, ADD-8.20, printed/PDF p. 143 (complete statement) & Positivity, examples, projection formulation, and conjugate identity. Rescaled the quadratic by $1/2$, separated boundary entropy from interior differentiation, and added a three-point identity, projection inequality, counterexample and simplex update. \\
+LECTURE & \path{bv_cvxslides.pdf}, slides 3.9 and 3.36–3.37 (PDF pp. 53 and 80–81) & Convex tangent bound and conjugacy; feasible segment reasoning also builds on the Chapter 1 projection proof. \\
+ORIGINAL & Three-point proof, quartic second-argument test, projection inequality, simplex comparison and optional cumulative-loss bound & Extends the source definitions to one implementable update and checks the limits of the geometry. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}

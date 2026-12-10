@@ -1,0 +1,218 @@
+% Standalone study module 2.
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\newif\ifpractice
+\practicefalse
+\input{preamble}
+\input{study-days}
+
+\newcommand{\cbox}{\raisebox{0.08ex}{\fboxsep=0pt\fbox{\phantom{\rule{0.62em}{0.62em}}}}}
+\fancyhead[R]{\small\itshape Module~2}
+
+\hypersetup{
+  pdftitle={Module 2: Optimization Formulations, Duality Certificates, and Discrete Relaxations},
+  pdfsubject={Convex Optimization Training Module 2},
+  pdfkeywords={convex optimization, module 2, AI research training}
+}
+
+\begin{document}
+
+\frontmatter
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\pdfbookmark[0]{Title page}{titlepage}
+\centering
+\vspace*{26mm}
+{\normalsize\scshape\color{black!70} Convex Optimization: Mathematical Problem-Solving and Research Training for AI\par}
+\vspace{6mm}
+{\color{rulegray}\rule{0.40\textwidth}{0.5pt}\par}
+\vspace{10mm}
+{\large\scshape\color{accent} Training Module 2 of 6\par}
+\vspace{5mm}
+{\fontsize{24}{30}\selectfont\bfseries\color{accent} Optimization Formulations, Duality Certificates, and Discrete Relaxations\par}
+\vspace{8mm}
+{\large Chapters 3--5 (Exercises F07--F17)\par}
+\vspace{14mm}
+{\color{rulegray}\rule{0.45\textwidth}{0.5pt}\par}
+\vspace{8mm}
+{\normalsize\textbf{Exercises:} 11 complete investigations (F07, F08, F09, F10, F11, F12, F13, F14, F15, F16, F17)\par}
+\vspace{2mm}
+{\normalsize\textbf{Independent solving budget:} 22.67\,h total \enspace\textperiodcentered\enspace 13.00\,h essential Tier A\par}
+\vspace{2mm}
+{\normalsize\textbf{Estimated total study time (incl.\ review \& reflection):} $\approx$30.75\,h\par}
+\vspace{2mm}
+{\normalsize\textbf{Prerequisite modules:} M01\par}
+\vfill
+{\small\scshape Workbook Edition (Questions, Hints, Solutions and Research Reflections)\par}
+\vspace{2mm}
+{\small Segmented from the Complete Workbook (Edition of 10 December 2026).\par}
+\vspace{6mm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ---------------------------------------------------------------- Module Study Guide
+\chapter*{Module 2 Study Guide}
+\pdfbookmark[0]{Module 2 Study Guide}{modguide}
+\markboth{Module 2 Study Guide}{}
+
+\section*{Mathematical purpose}
+Module~2 forms the structural core of convex optimization: turning raw engineering, combinatorial, and statistical problems into canonical convex programs, dualizing them to manufacture optimality certificates and sensitivity bounds, and determining when a continuous convex relaxation recovers an exact discrete or low-rank solution. Grouping Chapters~3, 4, and~5 closes every internal cross-chapter dependency among formulations (F07--F10), duality (F11--F14), and LP/network relaxations (F15--F17) inside a single self-contained volume.
+
+\section*{Prerequisites}
+Completion of Module~1 Tier~A (F01--F04), especially affine/cone geometry, dual cones, dual norms (F02(a)), convexity rules, and Fenchel conjugacy (F03). No algorithmic chapters are required.
+
+\section*{Learning objectives}
+After completing this module, you should be able to:
+\begin{itemize}
+  \item Translate optimization models across LP, QP, QCQP, SOCP, SDP, geometric-programming, and quasiconvex forms while proving exact equivalence and auditing sign/domain traps.
+  \item Analyze when continuous semidefinite relaxations of rank-constrained problems are exact, exploit finite-group symmetries to reduce problem dimension, and bound extreme-point PSD rank under linear constraints.
+  \item Derive Lagrange and conjugate duals, check relative-interior Slater qualifications, construct KKT optimality certificates, and interpret perturbation sensitivity bounds.
+  \item Investigate finite penalty reformulations of hard constraints, dual-based safe coordinate elimination, and global optimality certificates for nonconvex quadratic problems on a ball.
+  \item Formulate network-flow LPs and Boolean/Lagrangian relaxations, derive finite optimal transport duals and metric properties, and establish exactness conditions for nonlinear network-loss relaxations.
+\end{itemize}
+
+\section*{Internal progression}
+Chapter~3 opens with revision F07 across the conic modeling hierarchy, then moves into subspace relaxation (F08), symmetry-reduced enclosing ellipsoids (F09, Tier~B), and extreme-point PSD rank bounds (F10, Tier~C capstone). Chapter~4 builds the duality engine: revision F11 (Lagrangian, Slater, KKT, sensitivity, gap counterexamples), exact penalty reformulations (F12), dual coordinate screening (F13), and global certification of an indefinite quadratic (F14, Tier~B). Chapter~5 applies LP and Lagrangian duality to network flows and Boolean relaxations (F15), finite distribution transport (F16), and lossy network relaxations (F17, Tier~B).
+
+\section*{Mathematical connections}
+All four cross-chapter extended prerequisites close inside this module: F09 (Ch.~3) draws on duality from F11 (Ch.~4) and LP duality from F15 (Ch.~5); F10 (Ch.~3) and F14 (Ch.~4) both combine F08's spectral subspace reasoning with F11's duality framework; and F15--F17 (Ch.~5) apply F11 directly. Downstream, F11 is a prerequisite for every remaining module (M03--M06), F10 prepares Module~3's quadratic inverse-problem capstone (F22), and F15--F16 directly anchor Module~4's graph-Laplacian Newton revision (F31) and Module~6's tree-transport synthesis (Ch.~13).
+
+\section*{AI research significance}
+The techniques in Module~2 govern how AI researchers convert intractable nonconvex or discrete objectives into tractable convex surrogates with provable guarantees: subspace/PCA relaxations, low-rank SDP factorizations, penalty weights in constrained training, safe feature screening in ultra-high-dimensional sparse models, trust-region subproblems for escaping nonconvex saddles, LP relaxations for combinatorial MAP inference, and Wasserstein/optimal-transport distances for comparing probability distributions.
+
+\section*{Recommended study approach}
+Because Module~2 spans 11 exercises, work in two distinct milestones. \textbf{Milestone 2A --- Essential Tier A pass (7 exercises, 13.00\,h solving / $\approx$17.5\,h total):} Follow F07 $\to$ F08 $\to$ F11 $\to$ F12 $\to$ F13 $\to$ F15 $\to$ F16. Notice that you deliberately skip F09, F10, and F14 until F11 and F15 are complete! \textbf{Milestone 2B --- Extended \& Capstone pass (4 exercises, 9.67\,h solving / $\approx$13.25\,h total):} Study F09, F14, and F17 (Tier~B), then dedicate an unhurried 180-minute session to capstone F10.
+
+Study days follow the global essential pathway. Extended investigations and advanced capstones are optional.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l l c l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Study day} & \textbf{Tier} & \textbf{Role} & \textbf{Title} & \textbf{Solve}\\
+\midrule\endhead
+\hyperref[ex:F07]{3.1} (F07) & \StudyDay{F07} & A & Revision & A convex design model in several standard forms & 110\,min\\
+\hyperref[ex:F08]{3.2} (F08) & \StudyDay{F08} & A & Research & Selecting a low dimensional subspace & 110\,min\\
+\hyperref[ex:F09]{3.3} (F09) & \StudyDay{F09} & B & Extended & A symmetric enclosing shape & 130\,min\\
+\hyperref[ex:F10]{3.4} (F10) & \StudyDay{F10} & C & Capstone & How much rank can an extreme feasible matrix have? & 180\,min\\
+\hyperref[ex:F11]{4.1} (F11) & \StudyDay{F11} & A & Revision & Primal and dual prices of a constrained fit & 110\,min\\
+\hyperref[ex:F12]{4.2} (F12) & \StudyDay{F12} & A & Research & Replacing hard constraints by a loss term & 105\,min\\
+\hyperref[ex:F13]{4.3} (F13) & \StudyDay{F13} & A & Research & Certifying irrelevant coordinates & 115\,min\\
+\hyperref[ex:F14]{4.4} (F14) & \StudyDay{F14} & B & Extended & A nonconvex quadratic with a global certificate & 150\,min\\
+\hyperref[ex:F15]{5.1} (F15) & \StudyDay{F15} & A & Revision & Flow, binary decisions and relaxation bounds & 110\,min\\
+\hyperref[ex:F16]{5.2} (F16) & \StudyDay{F16} & A & Research & Transporting two finite distributions & 120\,min\\
+\hyperref[ex:F17]{5.3} (F17) & \StudyDay{F17} & B & Extended & Relaxing losses on a network & 120\,min\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Completion criteria}
+Before moving on to the next module, verify that you can independently execute each of the following without consulting the solutions:
+\begin{itemize}[label={}]
+  \item \cbox\enspace Classify an unfamiliar problem into LP/QP/SOCP/SDP/GP or quasiconvex form and justify every auxiliary variable or epigraph rewrite without silently changing feasibility.
+  \item \cbox\enspace Construct a Lagrange or conjugate dual from scratch, check Slater's condition, and test KKT conditions with exact signs and complementary slackness.
+  \item \cbox\enspace Distinguish relaxation tightness from integrality/rank failure by constructing concrete small counterexamples whenever an assumption (linearity, convexity, metric triangle inequality, monotonicity) is dropped.
+  \item \cbox\enspace Use dual certificates quantitatively to lower-bound discrete optima, screen zero coordinates, or certify nonconvex quadratic global minima.
+\end{itemize}
+
+\cleardoublepage
+\pdfbookmark[0]{Contents}{contents}
+\tableofcontents
+
+\mainmatter
+\setcounter{chapter}{2}
+\input{chapters/chapter03}
+\input{chapters/chapter04}
+\input{chapters/chapter05}
+
+\appendix
+\renewcommand{\currentpart}{app}
+\setcounter{chapter}{0}
+
+\chapter{Module 2 Source Attribution and Optional Extensions}\label{app:mod_sources}
+Every exercise in this module carries its full item-by-item attribution at the end of its section. The summary tables below collect the source prefixes, exercise seeds, and optional research extensions belonging to Module~2 with live internal links.
+
+\section*{Source document prefixes}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Prefix} & \textbf{Document}\\
+\midrule\endhead
+TB- & S.~Boyd and L.~Vandenberghe, \emph{Convex Optimization} --- Solutions Manual (\path{cvxbook_solutions.pdf}, 310 pp.). Original textbook exercise numbers; PDF page numbers as printed in each attribution.\\
+ADD- & S.~Boyd and L.~Vandenberghe, \emph{Additional Exercises for Convex Optimization}, 15 February 2026 (\path{additional_exercises.pdf}, 316 pp.; printed page = PDF page).\\
+SL- / LECTURE & S.~Boyd, L.~Vandenberghe and P.~Nobel, revised lecture slides (\path{bv_cvxslides.pdf}, 402 pp.; slide numbers \emph{chapter.slide}).\\
+ORIGINAL & Material newly constructed for this workbook; each attribution states what is new.\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Source seeds cited in Module 2}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Exercise} & \textbf{Seeds cited in its attribution}\\
+\midrule\endhead
+\hyperref[ex:F07]{3.1} F07 & TB-4.3, TB-4.7, TB-4.11, TB-4.26, TB-4.40, TB-8.23\\
+\hyperref[ex:F08]{3.2} F08 & ADD-4.31\\
+\hyperref[ex:F09]{3.3} F09 & TB-4.4, ADD-8.24\\
+\hyperref[ex:F10]{3.4} F10 & ADD-4.30\\
+\hyperref[ex:F11]{4.1} F11 & TB-5.1, TB-5.5, TB-5.21, TB-5.32\\
+\hyperref[ex:F12]{4.2} F12 & TB-5.21, ADD-5.18\\
+\hyperref[ex:F13]{4.3} F13 & ADD-5.26\\
+\hyperref[ex:F14]{4.4} F14 & ADD-5.6\\
+\hyperref[ex:F15]{5.1} F15 & TB-4.12, TB-4.15, TB-5.13, TB-5.23, ADD-4.17, LECTURE\\
+\hyperref[ex:F16]{5.2} F16 & ADD-21.1, LECTURE\\
+\hyperref[ex:F17]{5.3} F17 & ADD-19.8, LECTURE\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Optional research extensions in Module 2}
+None of these extensions counts toward the core solving budget. Each appears at the end of its exercise's research reflection.
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Optional research extension} & \textbf{Page}\\
+\midrule\endhead
+\hyperref[ext:F07]{3.1} F07 & Uncertain features & \pageref{ext:F07}\\
+\hyperref[ext:F08]{3.2} F08 & The entire relaxation set & \pageref{ext:F08}\\
+\hyperref[ext:F09]{3.3} F09 & Several aligned ellipsoids & \pageref{ext:F09}\\
+\hyperref[ext:F10]{3.4} F10 & Active inequalities & \pageref{ext:F10}\\
+\hyperref[ext:F11]{4.1} F11 & Trace the active set globally & \pageref{ext:F11}\\
+\hyperref[ext:F12]{4.2} F12 & When is the value preserved? & \pageref{ext:F12}\\
+\hyperref[ext:F13]{4.3} F13 & A weighted squared residual & \pageref{ext:F13}\\
+\hyperref[ext:F14]{4.4} F14 & Ellipsoidal trust region & \pageref{ext:F14}\\
+\hyperref[ext:F15]{5.1} F15 & Keep the same unit demand and exclusivity constraint, but use positive capacities … & \pageref{ext:F15}\\
+\hyperref[ext:F16]{5.2} F16 & If $C$ is symmetric with positive off-diagonal entries but is not necessarily … & \pageref{ext:F16}\\
+\hyperref[ext:F17]{5.3} F17 & Add an upper capacity on every $u_j$ and determine whether the repair … & \pageref{ext:F17}\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\chapter{Module 2 Completion Checklist}\label{app:mod_checklist}
+Use this tracking sheet to record independent mastery across every exercise in Module~2. Mark ``Solved'' only when you have written your own solution before consulting the printed proof.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l c >{\raggedright\arraybackslash}X c c c c@{}}
+\toprule
+\textbf{Exercise} & \textbf{Tier} & \textbf{Title} & \textbf{Solved} & \textbf{Verified} & \textbf{Technique} & \textbf{Reflected}\\
+\midrule\endhead
+\hyperref[ex:F07]{3.1} (F07) & A & A convex design model in several standard forms & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F08]{3.2} (F08) & A & Selecting a low dimensional subspace & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F09]{3.3} (F09) & B & A symmetric enclosing shape & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F10]{3.4} (F10) & C & How much rank can an extreme feasible matrix have? & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F11]{4.1} (F11) & A & Primal and dual prices of a constrained fit & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F12]{4.2} (F12) & A & Replacing hard constraints by a loss term & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F13]{4.3} (F13) & A & Certifying irrelevant coordinates & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F14]{4.4} (F14) & B & A nonconvex quadratic with a global certificate & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F15]{5.1} (F15) & A & Flow, binary decisions and relaxation bounds & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F16]{5.2} (F16) & A & Transporting two finite distributions & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F17]{5.3} (F17) & B & Relaxing losses on a network & \cbox & \cbox & \cbox & \cbox\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\vspace{6pt}
+\noindent\textbf{Module milestone sign-off:}\\[4pt]
+\cbox\enspace Completed the essential Tier A exercises in Module~2.\\[3pt]
+\cbox\enspace Completed Extended / Capstone / Supplemental exercises in Module~2 and extracted all transferable proof patterns.
+
+\end{document}

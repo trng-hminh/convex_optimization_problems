@@ -1,0 +1,25 @@
+% body.tex -- document body shared by both editions.
+\begin{document}
+
+\frontmatter
+\input{frontmatter/title}
+\input{frontmatter/preface}
+
+\cleardoublepage
+\pdfbookmark[0]{Contents}{contents}
+\tableofcontents
+
+\input{frontmatter/schedule}
+\input{frontmatter/coverage_overview}
+
+\mainmatter
+\input{chapters/all_chapters}
+
+\appendix
+\renewcommand{\currentpart}{app}
+\input{appendices/coverage}
+\input{appendices/techniques}
+\input{appendices/sources}
+\input{appendices/supplementary}
+
+\end{document}

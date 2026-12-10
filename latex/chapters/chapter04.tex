@@ -1,0 +1,928 @@
+
+\WorkbookChapter{4}{Duality, optimality and certificates}
+
+A dual variable can certify a lower bound, measure sensitivity to a constraint, or expose a variable that can be removed from an optimization problem. This chapter develops those uses from one constrained fit and extends them to exact penalties, sparse regression and a quadratic problem over a ball. For examination practice, distinguish weak duality, strong duality, attainment of each optimum, and the assumptions behind KKT conditions.
+
+
+\textbf{Prerequisites} — Convexity, conjugates and first-order optimality from F03 and F07. F14 also uses orthonormal eigenbases as in F08. All vector norms written $\|\cdot\|_2$ are Euclidean. Infima over empty feasible sets are $+\infty$.
+
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Exercise} & \textbf{Role} & \textbf{Level} & \textbf{Independent solving time} \\
+\midrule\endhead
+F11 & Tier A \textperiodcentered{} Comprehensive revision & 2 — Standard & 110 min \\
+F12 & Tier A \textperiodcentered{} Research & 4 — Challenging & 105 min \\
+F13 & Tier A \textperiodcentered{} Research & 4 — Challenging & 115 min \\
+F14 & Tier B \textperiodcentered{} Extended research & 4 — Challenging & 150 min \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+Prioritize F11 and then F12–F13 for the essential path. That path takes an estimated 330 minutes across three sessions. F14 adds a separate 150-minute extended session. Estimates exclude reflection, optional extensions and solution review.
+
+
+\ExerciseHeader{4.1}{Primal and dual prices of a constrained fit}{F11}{Comprehensive revision}{Tier A}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Comprehensive revision synthesized from lecture and textbook exercises. \textbf{Difficulty and time} — Level 2, about 110 minutes. \textbf{Prerequisites} — F03 and F07. \textbf{Priority} — High.
+\end{exmeta}
+
+\textbf{Learning objectives} — Derive and interpret the dual of a convex fit, check attainment and constraint qualifications, use KKT to certify an optimum, and connect the multipliers to changes in the value function. One numerical fit links these standard techniques.
+
+
+\ProblemHeading
+
+A two-coordinate fit targets $a=(4,2)^T$. The first coordinate consumes a limited resource and the sum is prescribed. Consider
+
+
+\[
+\min_{x\in\mathbb R^2} f_0(x)=\tfrac12\|x-a\|_2^2
+\quad\text{subject to}\quad x_1\le1,\qquad x_1+x_2=2.
+\]
+
+Use the convention $L=f_0+\lambda(x_1-1)+\nu(x_1+x_2-2)$ and $g(\lambda,\nu)=\inf_x L(x,\lambda,\nu)$. An inequality multiplier is nonnegative and an equality multiplier is unrestricted. You may use Slater's theorem for a convex problem with finite optimal value: a strictly feasible point for its inequalities in the relative interior of the common domain, satisfying the affine equalities, guarantees equality of optimal values and dual attainment. The theorem also permits a weaker condition for affine inequalities, which is unnecessary for this instance.
+
+
+\PartHeading{a}{Compute the lower bound}{20}
+
+Find the effective domain and the explicit feasible set of the primal. Derive $g$ by minimizing in $x$ and state the dual problem. Explain why $g$ is concave and prove weak duality by evaluating $L$ at a primal feasible point. Evaluate the lower bound at the dual feasible pair $(\lambda,\nu)=(1,1)$.
+
+
+\begin{hint}
+\hintitem{1}{Collect the coefficients of $x$ into one vector before minimizing the shifted quadratic.}
+\hintitem{2}{On a primal feasible point, the equality term vanishes and the inequality term has a fixed sign.}
+\end{hint}
+
+\PartHeading{b}{Check the assumptions for equality of values}{15}
+
+Identify the relative interior of the common domain and exhibit a strictly feasible point. Show separately that the primal optimum is attained and unique. State precisely the additional conclusions about the optimal values and dual attainment from Slater's theorem in this instance.
+
+
+\begin{hint}
+\hintitem{1}{The common domain is the domain of the functions before imposing the explicit constraints.}
+\hintitem{2}{Intersect a bounded objective sublevel with the closed feasible set.}
+\end{hint}
+
+\PartHeading{c}{Recover a primal–dual certificate}{25}
+
+Write the KKT conditions for this fit and solve them. Check both multiplier signs or sign freedoms, the slacks, stationarity and complementary slackness. Verify the equality of the primal objective and the dual bound at the solution.
+
+
+\begin{hint}
+\hintitem{1}{Check whether a zero inequality multiplier can be consistent with the equality and the resource bound.}
+\hintitem{2}{An active resource constraint gives both coordinates before the stationarity equations are solved.}
+\end{hint}
+
+\PartHeading{d}{Derive the dual through a split}{15}
+
+Introduce a residual variable $r=x-a$ and use a vector multiplier for the equality $x-a-r=0$. Derive the dual by separately minimizing over $x$ and $r$, using one conjugate from the quadratic case of F03. Show how to eliminate the vector multiplier to recover the dual from (a). If you have not finished (a), first derive the split version and compare it with a direct completion of the square.
+
+
+\begin{hint}
+\hintitem{1}{The infimum of an affine function over all $x$ is finite only if its linear coefficient vanishes.}
+\hintitem{2}{Treat the residual term in the Lagrangian as a signed conjugate calculation.}
+\end{hint}
+
+\PartHeading{e}{Perturb both right-hand sides}{20}
+
+Replace $1$ by $1+u$ and $2$ by $2+v$. Denote the optimal value by $p(u,v)$. Use the multipliers from (c) to give a global affine lower bound for $p(u,v)$. Explain what this bound implies for the gradient of $p$ at the origin if that gradient exists. Verify differentiability and both partial derivatives on this instance by solving the perturbed problem locally near the origin.
+
+
+\begin{hint}
+\hintitem{1}{Insert a perturbed feasible point in the unperturbed Lagrangian.}
+\hintitem{2}{Test the active-resource candidate near the origin and check that its inequality multiplier stays positive.}
+\end{hint}
+
+\PartHeading{f}{Failed qualification and the gap}{15}
+
+Compare the supplied textbook model $\inf\{e^{-s}:s^2/y\le0,\ s\in\mathbb R,\ y>0\}$ with $\min\{z^2:z^2\le0,\ z\in\mathbb R\}$. Verify convexity and the success or failure of strict feasibility, and compute the primal and dual optimal values of both. For the main fit, state a stopping test using any primal feasible point and dual feasible pair. Compute the gap at $x=(0,2)^T$ and $(\lambda,\nu)=(1,1)$.
+
+
+\begin{hint}
+\hintitem{1}{In the first model keep the domain $y>0$ in the infimum.}
+\hintitem{2}{Taking $s$ large and $y$ larger than $s^2$ tests the best lower bound.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{4.1}{F11}
+
+\SolutionPart{a}
+
+The objective and constraint functions are finite on $\mathbb R^2$, and the explicit feasible set is $\{(z,2-z)^T:z\le1\}$. Collecting the constraint normals into $w=(\lambda+\nu,\nu)^T$ makes the entire multiplier dependence in $x$ linear, so one completion of the square computes the dual. Minimizing $\tfrac12\|x-a\|_2^2+w^Tx-\lambda-2\nu$ gives $x=a-w$ and
+
+
+\[
+g(\lambda,\nu)=w^Ta-\tfrac12\|w\|_2^2-\lambda-2\nu.
+\]
+
+The dual maximizes this function over $\lambda\ge0$, $\nu\in\mathbb R$. It is concave as the pointwise infimum of affine functions of the multipliers, which is also apparent from the displayed negative quadratic. For any primal feasible $x$ and dual feasible pair,
+
+
+\[
+g(\lambda,\nu)\le L(x,\lambda,\nu)\le f_0(x).
+\]
+
+At $(1,1)$, $w=(2,1)^T$, so $g=10-5/2-1-2=9/2$.
+
+
+\SolutionPart{b}
+
+The common domain is $\mathbb R^2$ and equals its relative interior. The point $(0,2)^T$ satisfies the equality and has strict resource slack. The feasible set is closed and nonempty, and intersecting it with a nonempty sublevel of the coercive quadratic gives a compact set. This gives primal attainment. Strict convexity on the convex feasible set gives uniqueness. Slater's theorem then gives zero optimal duality gap and attainment of the dual maximum. Primal attainment here was proved from the fit itself.
+
+
+\SolutionPart{c}
+
+Besides primal feasibility, KKT requires $\lambda\ge0$, $\nu\in\mathbb R$, $\lambda(x_1-1)=0$ and
+
+
+\[
+x-a+\lambda e_1+\nu(1,1)^T=0,
+\]
+
+where $e_1=(1,0)^T$. Under Slater these conditions are necessary at a primal optimum with optimal multipliers. They are sufficient here: stationarity minimizes the convex Lagrangian over $\mathbb R^2$, and feasibility and complementarity make that value the primal objective. If $\lambda=0$, stationarity and the equality give $\nu=2$ and $x=(2,0)^T$, which violates the resource bound. Therefore $x_1=1$, the equality gives $x_2=1$, and stationarity gives $\nu=1$, $\lambda=2$. The cap slack $1-x_1$ is zero, the equality residual vanishes, $\lambda$ is positive and $\nu$ satisfies its unrestricted sign convention. The gradient of the Lagrangian is $(-3,-1)^T+(3,1)^T=0$. Both $f_0(x)$ and $g(2,1)$ equal $5$.
+
+
+\SolutionPart{d}
+
+Use $\zeta\in\mathbb R^2$ for $x-a-r=0$. The split Lagrangian is
+
+
+\[
+\tfrac12\|r\|_2^2-\zeta^Tr+(w+\zeta)^Tx-\zeta^Ta-\lambda-2\nu.
+\]
+
+The infimum over $x$ is finite exactly when $w+\zeta=0$. Minimizing in $r$ contributes $-\|\zeta\|_2^2/2$ by the conjugate of the squared norm divided by two. The resulting dual maximizes $-\|\zeta\|_2^2/2-\zeta^Ta-\lambda-2\nu$ subject to $\lambda\ge0$ and $\zeta=-w$, with $\nu$ unrestricted. Substituting $\zeta=-w$ gives (a). At the primal optimum the minimizing residual in the split Lagrangian is $r=\zeta=(-3,-1)^T$.
+
+
+\SolutionPart{e}
+
+If $x$ is feasible for $(u,v)$, then
+
+
+\[
+g(2,1)\le f_0(x)+2(x_1-1)+(x_1+x_2-2)\le f_0(x)+2u+v.
+\]
+
+Taking the infimum gives $p(u,v)\ge5-2u-v$, with equality at the origin. If $p$ is differentiable there, testing both signs of each coordinate perturbation shows $\nabla p(0,0)=(-2,-1)^T$. The active solution needs only $\lambda(u,v)=2-2u+v>0$; the convenient box $|u|,|v|<1/4$ guarantees $\lambda>2-1/2-1/4=5/4$. In that box take $x=(1+u,1+v-u)^T$, $\nu=1+u-v$ and $\lambda=2-2u+v>0$. They satisfy the perturbed KKT conditions, hence $p(u,v)=\tfrac12[(u-3)^2+(v-u-1)^2]$ in that neighborhood. The partial derivatives at zero are $-2$ and $-1$, as predicted. The global bound needs no differentiability.
+
+
+\SolutionPart{f}
+
+The first model is convex because $e^{-s}$ is convex and $s^2/y$ is the perspective of the square on $y>0$. Feasibility forces $s=0$, so $p^\star=1$ and strict feasibility fails. For any finite $\lambda\ge0$, the Lagrangian $e^{-s}+\lambda s^2/y$ is nonnegative. Taking $s=k,y=k^3$ with $k\to\infty$ makes it tend to zero. Thus $g(\lambda)=0$ for all feasible multipliers, $d^\star=0$, and the gap is one. In the second model both functions are convex and feasibility forces $z=0$, with no strict point. The dual function is $\inf_z(1+\lambda)z^2=0$ for every $\lambda\ge0$. Hence $p^\star=d^\star=0$. Neither model has a strict point, and their duality gaps differ. F12(e) adds a third regime: zero gap with no attained dual optimizer.
+
+
+For any feasible primal point and dual pair, $0\le f_0(x)-p^\star\le f_0(x)-g(\lambda,\nu)$. Stop with a feasible certified objective error at most $\varepsilon$ if the computable gap is at most $\varepsilon$. For the given pair the gap is $8-9/2=7/2$.
+
+
+\ReflectionHeading{F11}
+
+\ReflectionSub{Central insight}
+
+The Lagrangian balances the fitted residual against the constraint normals. An optimal multiplier makes the lower bound tight. Its sign and magnitude also specify an affine bound on what relaxing or shifting a constraint can achieve.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Primal–dual bounds with separate attainment and sensitivity checks.
+  \item \textbf{Recognition signals:} A constrained convex fit needs both a stopping certificate and a price for changing a budget.
+  \item \textbf{Action:} Collect constraint normals, minimize the Lagrangian, verify primal and dual feasibility, and compare objective values.
+  \item \textbf{Mechanism:} Weak duality bounds the unknown optimum between a feasible primal value and a dual value; optimal multipliers give a supporting plane to the perturbation value.
+  \item \textbf{Assumptions:} Convexity and an appropriate qualification for necessity/strong duality; separate primal attainment; differentiability for a derivative interpretation.
+  \item \textbf{Transfer:} Constrained regression, affine mean-score fairness constraints, and gap-based stopping in convex solvers.
+  \item \textbf{Failure modes:} Slater does not prove primal attainment; failed strict feasibility does not determine the gap; a local price need not predict a distant value change.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+A fixed-feature training problem may minimize prediction loss subject to a budget or an affine difference between group mean scores. The cap in this exercise is a small model of such a restriction. Part (a) derives an independently checkable lower bound; (b) checks when it becomes tight; (c) recovers a complete certificate; and (d) shows how residual splitting turns an unfamiliar objective into a conjugate calculation. Part (e) then interprets the resource multiplier as a marginal price: $\partial p/\partial u=-\lambda^\star=-2$ at the origin. The sign says that relaxing the cap can reduce the best fitted loss.
+
+
+Part (f) supplies a different practical use: a feasible primal point and a feasible dual point bound objective error even before the solver converges. Approximate iterates must first meet the feasibility assumptions; a small reported numerical residual is not automatically the exact certificate proved here. The optional active-set analysis also shows that a change of active constraint need not make the value nondifferentiable: in this example the squared positive part gives a continuous gradient with a change in second derivative. These facts concern a convex training model; learning a nonlinear representation requires new duality and optimization arguments.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Weak duality always gives the bound under the sign convention used here. A tight bound and recovery of a multiplier require separate conditions. A failed strict feasibility test alone cannot decide the duality gap. Even where the value is differentiable, a local multiplier prediction does not describe the exact value change at a distant constraint setting.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Rescale the inequality by a positive constant. What changes in its multiplier, and what remains invariant in the predicted physical value change?
+  \item The active-set boundary in the extension has a continuous value gradient. Which second derivatives change there? Why is “the active set changes” insufficient to conclude a kink in the value?
+  \item An iterative solver reports a primal point with a small constraint violation and a dual value exceeding its objective. Which hypotheses of the stopping certificate must you check before trusting the gap?
+\end{enumerate}
+
+\ExtensionHeading{Trace the active set globally}{F11}
+
+Solve the fit for every $(u,v)\in\mathbb R^2$ and find the boundary where the cap becomes inactive. Decide whether the value function has a continuous gradient across that boundary.
+
+
+\begin{hint}
+\hintitem{}{Eliminate $x_2$ and view the remaining problem as a scalar quadratic on a half-line. Express the optimum and value with a positive-part function.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-5.1 pp. 138–140, TB-5.5 p. 142, TB-5.21 p. 159 and TB-5.32 p. 170 (PDF pages) & Replaces the scalar fit by a two-coordinate model. Uses the affine infimum principle for the split dual, retains the TB-5.21 gap example on its original domain, and tests a new no-gap example and two-coordinate sensitivity. \\
+LECTURE & \path{bv_cvxslides.pdf}, slides 5.2–5.8, 5.10–5.15, 5.19–5.25 and 5.27–5.29 (PDF pp. 156–162, 164–169, 173–179 and 181–183) & Lagrangian, conjugate dual, strong duality, KKT, perturbations and reformulation. \\
+ORIGINAL & Fit data, perturbation formulas, no-gap comparison and optional active-set analysis & One consistent case for comparing the certificate and the exact solution. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}
+
+\ExerciseHeader{4.2}{Replacing hard constraints by a loss term}{F12}{Research investigation}{Tier A}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Research adapted from ADD-5.18. \textbf{Difficulty and time} — Level 4, about 105 minutes. \textbf{Prerequisite} — F11. \textbf{Priority} — Essential Tier A.
+\end{exmeta}
+
+\textbf{Learning objectives} — Compare a constrained objective with a penalty model, derive what the choice of penalty does to the dual, and test when minimizers of the new model still solve the original problem.
+
+
+\ProblemHeading
+
+Let $f_0,f_1,\ldots,f_m:\mathbb R^n\to\mathbb R$ be convex, with $m\ge1$. The problem of minimizing $f_0(x)$ subject to $f_i(x)\le0$ for $1\le i\le m$ attains its finite optimum $p^\star$. Its dual function is
+
+
+\[
+g(\lambda)=\inf_x \left(f_0(x)+\sum_{i=1}^m\lambda_i f_i(x)\right),\qquad \lambda\ge0.
+\]
+
+Assume strong duality and an attained dual optimum $\lambda^\star$. This assumption permits several optimal multipliers. For a real number $a$, let $a_+=\max\{a,0\}$. For $t>0$ consider
+
+
+\[
+F_t(x)=f_0(x)+tV(x),\qquad V(x)=\max_i (f_i(x))_+.
+\]
+
+\PartHeading{a}{Follow the auxiliary variable}{20}
+
+Show that $F_t$ is convex. Formulate minimizing it using one common violation variable, and derive that formulation's Lagrange dual in terms of $g$. Check the domain and sign of each introduced multiplier.
+
+
+\begin{hint}
+\hintitem{1}{At fixed $x$, ask for the smallest admissible violation variable.}
+\hintitem{2}{Leave that variable free in the Lagrangian and impose its lower bound as an explicit constraint.}
+\end{hint}
+
+\PartHeading{b}{Compare the two minimizer sets}{30}
+
+Find a sufficient condition on $t$ expressed through an optimal multiplier such that the penalized problem attains the original value and has precisely the same minimizers. Also determine what your proof gives at equality in that condition. Explain why the proof can use any one optimal multiplier even when others exist.
+
+
+\begin{hint}
+\hintitem{1}{Part (a) gives a dual. What does weak duality say at an optimal multiplier?}
+\hintitem{2}{Compare the penalized objective with the Lagrangian at a dual optimal point and track the difference at an infeasible point.}
+\end{hint}
+
+\PartHeading{c}{Test the boundary}{20}
+
+For $\min\{-x:x\le0\}$, compute the original dual optimum and solve the penalized problem in each range of $t$ identified in (b). Decide what can fail at equality and what can fail below it.
+
+
+\begin{hint}
+\hintitem{1}{Which affine slopes permit a finite infimum on the full line?}
+\hintitem{2}{For the penalized objective, examine the two half-lines separately and check their shared endpoint.}
+\end{hint}
+
+\PartHeading{d}{Change how violations are aggregated}{20}
+
+Replace $V(x)$ by $\sum_i(f_i(x))_+$. Introduce one violation variable per constraint, derive the new dual restriction, and obtain the corresponding sufficient condition for exactness. Then let $N$ be a norm nondecreasing on the nonnegative orthant: $0\le a\le b$ implies $N(a)\le N(b)$. Write $N_*(w)=\sup_{N(z)\le1}w^Tz$ for the dual norm. Show that using the penalty $tN((f_i(x))_{+,i=1}^m)$ preserves convexity and find a sufficient condition for exactness in terms of $N_*$.
+
+
+\begin{hint}
+\hintitem{1}{Track each coefficient of the new violation vector independently.}
+\hintitem{2}{For the general norm, compare the multiplier-weighted violation with the norm using its dual norm.}
+\end{hint}
+
+\PartHeading{e}{Check the limits of the proof}{15}
+
+Return to the affine scalar problem in (c) and replace the penalty by $t(x_+)^2$. Does it become exact for finite $t>0$? Next, test the importance of the assumptions in (b) using two short comparisons. For loss of strong duality while the dual optimum is attained, reuse the $e^{-s}$ model from F11(f). For strong duality without an attained dual optimum, use $\min\{-x:x^2\le0\}$. Compute the penalized infima or minimizers needed to decide exactness. Finally, state what can happen to attainment of the penalized problem if only the primal attainment assumption is removed and your strict multiplier condition holds.
+
+
+\begin{hint}
+\hintitem{1}{In the gap example, the same diverging sequence can be tested after penalization.}
+\hintitem{2}{In the quadratic-constraint example inspect the dual as the multiplier tends to infinity.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{4.2}{F12}
+
+\SolutionPart{a}
+
+$V$ is the pointwise maximum of the convex functions $0,f_1,\ldots,f_m$. Minimize $f_0(x)+ts$ over free $(x,s)\in\mathbb R^n\times\mathbb R$ subject to $f_i(x)-s\le0$ and $-s\le0$. Since $t>0$, at any fixed $x$ the optimal $s$ is $V(x)$. With $\lambda_i\ge0$ and $\alpha\ge0$ for the respective inequalities, the Lagrangian is
+
+
+\[
+f_0(x)+\lambda^Tf(x)+\bigl(t-\mathbf1^T\lambda-\alpha\bigr)s,
+\]
+
+where $f(x)=(f_1(x),\ldots,f_m(x))^T$. Its infimum in the free $s$ is finite only if $t-\mathbf1^T\lambda-\alpha=0$, which is possible with $\alpha\ge0$ exactly when $\mathbf1^T\lambda\le t$. The dual is therefore $\sup\{g(\lambda):\lambda\ge0,\mathbf1^T\lambda\le t\}$, with an optimum when attained. The new constraint budgets the total weight placed on the original inequalities.
+
+
+\SolutionPart{b}
+
+To use the tight lower bound $g(\lambda^\star)=p^\star$, add and subtract the multiplier-weighted constraint values in $F_t$. The remaining excess is controlled by $f_i(x)\le V(x)$ and nonnegative multipliers. This gives
+
+
+\[
+F_t(x)\ge f_0(x)+(\lambda^\star)^Tf(x)+\bigl(t-\mathbf1^T\lambda^\star\bigr)V(x)
+\ge p^\star+\bigl(t-\mathbf1^T\lambda^\star\bigr)V(x).
+\]
+
+When $t>\mathbf1^T\lambda^\star$, every infeasible point has $V(x)>0$ and strictly higher penalized value than $p^\star$. Every original optimizer is feasible and attains $p^\star$ with zero penalty. Every penalized optimizer is feasible and has original objective value $p^\star$, proving equality of the minimizer sets and attainment. At $t=\mathbf1^T\lambda^\star>0$ the bound still proves equality of the optimal values and preservation of all primal optimizers. It no longer rules out infeasible penalized optimizers. The proof uses only $g(\lambda^\star)=p^\star$ for the chosen multiplier. If several are optimal, any one meeting the stated strict bound suffices.
+
+
+\SolutionPart{c}
+
+For the original problem $x^\star=0$ and $p^\star=0$. Minimizing $(-1+\lambda)x$ over the line gives dual value $0$ when $\lambda=1$ and $-\infty$ otherwise. Thus $\lambda^\star=1$. With the penalty the objective equals $-x$ on $x\le0$ and $(t-1)x$ on $x\ge0$. If $t>1$ the unique minimizer is zero. At $t=1$ the value is still zero but all $x\ge0$ minimize, including the infeasible positive points. For $0<t<1$ the value is unbounded below as $x\to+\infty$.
+
+
+\SolutionPart{d}
+
+Impose $f_i(x)-s_i\le0$ and $-s_i\le0$ with free $s_i$ and objective $f_0(x)+t\sum_i s_i$. The coefficient of $s_i$ in the Lagrangian is $t-\lambda_i-\alpha_i$. Eliminating $s_i$ and the nonnegative $\alpha_i$ gives the restrictions $0\le\lambda_i\le t$ and objective $g(\lambda)$. For $v(x)=(f_i(x)_+)_{i=1}^m$ we have $(\lambda^\star)^Tf(x)\le(\lambda^\star)^Tv(x)\le\|\lambda^\star\|_\infty\sum_i v_i(x)$. The comparison from (b) now works with the strict threshold $t>\|\lambda^\star\|_\infty$.
+
+
+For the general norm, the components of $v$ are nonnegative and convex. At a convex combination of two points, $v$ is componentwise at most the corresponding average of the two vectors. Monotonicity of $N$ and then its convexity bound the penalty at the combination. Also $(\lambda^\star)^Tf(x)\le(\lambda^\star)^Tv(x)\le N_*(\lambda^\star)N(v(x))$ by nonnegative multipliers and the dual norm inequality. Thus $F_t(x)\ge p^\star+(t-N_*(\lambda^\star))N(v(x))$. For $t>N_*(\lambda^\star)$ this excludes every infeasible minimizer and preserves every original one, since $N(v(x))=0$ exactly for feasible $x$.
+
+
+\SolutionPart{e}
+
+In (c), $-x+t(x_+)^2$ is minimized uniquely at $x=1/(2t)>0$, with value $-1/(4t)$. The positive half-line gives this negative value, while the negative half-line gives a nonnegative value. Thus a squared violation need not be exact for any finite $t$.
+
+
+In F11's first gap example, the constrained value is one and the dual maximum is zero. For any finite $t>0$ the penalized infimum of $e^{-s}+ts^2/y$ over $y>0$ is zero by the same sequence $(s,y)=(k,k^3)$ and nonnegativity. It fails value exactness despite an attained dual maximum. For $\min\{-x:x^2\le0\}$, the primal value is zero at $x=0$. The dual function is $-1/(4\lambda)$ for $\lambda>0$ and $-\infty$ at $\lambda=0$. The dual supremum is zero and unattained. The positive-part penalty is $-x+tx^2$, with the same infeasible minimizer $1/(2t)$ and negative value as above. Hence equality of primal and dual values alone does not suffice for the multiplier proof.
+
+
+Finally, if only primal attainment is removed, the comparison in (b) and a sequence of feasible objective values tending to $p^\star$ still give $\inf F_t=p^\star$ under the strict bound. In that case the penalized infimum also cannot be attained: an optimizer would have to be feasible and attain $p^\star$. For example, minimize $e^{-x}$ subject to $x\ge0$. The value is zero with no primal minimizer, and $\lambda^\star=0$ is a dual optimum. For every $t>0$, the penalized infimum is likewise zero and unattained. Slater failure by itself has no such implication. For $\min\{x^2:x^2\le0\}$ the penalty $(1+t)x^2$ is exact for all $t>0$ despite failure of strict feasibility.
+
+
+\ReflectionHeading{F12}
+
+\ReflectionSub{Central insight}
+
+The way violations are aggregated determines what restrictions appear on the dual multipliers. A strict margin above the multiplier's dual norm has a primal consequence: every infeasible point pays a positive excess over the certified optimum.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Discover penalty exactness by exposing a dual budget.
+  \item \textbf{Recognition signals:} Hard convex constraints are replaced by a norm of positive violations.
+  \item \textbf{Action:} Introduce violation variables, derive the multiplier restrictions, and add/subtract an attained optimal Lagrangian in the penalized objective.
+  \item \textbf{Mechanism:} A strict excess of penalty strength over the multiplier dual norm charges every infeasible point above the certified optimum.
+  \item \textbf{Assumptions:} Finite primal optimum, strong duality and an attained optimal multiplier for the global proof; monotone aggregation on nonnegative violations.
+  \item \textbf{Transfer:} Exact merit functions, constrained learning and the motivation for multiplier-updating methods.
+  \item \textbf{Failure modes:} Threshold equality can admit infeasible ties; scaling constraints rescales multipliers; a smooth squared penalty can require nonzero violation; exactness does not give an efficient algorithm.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+Constrained learning asks for a low prediction loss while controlling an additional quantity, such as a group mean-score disparity, a cumulative safety cost in safe reinforcement learning, or a physical residual. Folding that constraint into a loss is convenient, but choosing a large coefficient does not by itself make the resulting minimizer feasible. The mathematical obstacle is to distinguish an approximation to a constraint from an exact replacement.
+
+
+The setup assumes convex finite functions and an attained primal–dual optimum. Part (a) shows that max violation gives a total multiplier budget. Part (b) turns the budget into a global inequality excluding infeasible minimizers, and (c) proves that a strict threshold matters. Part (d) identifies how the aggregation changes the dual norm: sum violation needs $t>\|\lambda^\star\|_\infty$, while max violation needs $t>\|\lambda^\star\|_1$. Thus the individual subparts teach both how to derive an exact penalty and how to choose its units. Replacing $f_i$ by $c_if_i$ preserves the constraint but changes the corresponding multiplier to $\lambda_i/c_i$; a numerical penalty coefficient has no scale-free meaning.
+
+
+Part (e) reveals why a smooth squared violation behaves differently. A concrete two-variable example makes the optimization cost visible:
+
+
+\[
+\min_{x\le0,y\in\mathbb R}\tfrac12[(x-1)^2+y^2],\qquad
+Q_\rho(x,y)=\tfrac12[(x-1)^2+y^2]+\tfrac\rho2(x_+)^2.
+\]
+
+The constrained optimum is $(0,0)$ with multiplier 1. The quadratic penalty instead minimizes at $(1/(1+\rho),0)$. In the violated region its Hessian is $\operatorname{Diag}(1+\rho,1)$, so its condition number is $1+\rho$. Feasibility error at most $\varepsilon<1$ requires $\rho\ge\varepsilon^{-1}-1$. By (d), a sum penalty $t x_+$ with $t>1$ gives exact feasibility at finite strength (cf. exact nonsmooth penalty theory in Han and Mangasarian, 1979), but introduces a kink. This example establishes a conditioning trade-off; it is not a theorem that every quadratic-penalty Hessian becomes ill-conditioned. In one dimension a positive Hessian has condition number one.
+
+
+Multiplier updates offer a third method. For inequalities, an augmented Lagrangian (Nocedal and Wright, 2006) uses
+
+
+\[
+\mathcal L_\rho(x,\lambda)=f_0(x)+\sum_i\frac{(\lambda_i+\rho f_i(x))_+^2-\lambda_i^2}{2\rho}.
+\]
+
+For differentiable $f_i$, its constraint-gradient coefficient is $(\lambda_i+\rho f_i(x))_+$. At a feasible KKT point with the correct multipliers this equals $\lambda_i$, by complementarity, so primal stationarity is possible at finite $\rho$. A typical multiplier step is $\lambda_i\leftarrow(\lambda_i+\rho f_i(x))_+$. This explains the mechanism; it does not prove global convergence of the alternating algorithm or uniformly good conditioning. The expression is continuously differentiable for smooth constraints but can have second-derivative changes at the positive-part transition.
+
+
+The research connection is to constrained-ML methods that update dual variables rather than relying on one fixed penalty. Cotter and colleagues study proxy-Lagrangian games for possibly nondifferentiable fairness and rate constraints; those guarantees are not this exercise's convex exactness theorem. \href{https://jmlr.org/papers/v20/18-616.html}{Cotter et al. (2019)}. Physics-informed networks also use weighted residual penalties, and difficult optimization of these penalties is a documented issue, but their nonlinear parameterization does not inherit our global proof. \href{https://proceedings.neurips.cc/paper/2021/hash/df438e5206f31600e6ae4af72f2725f1-Abstract.html}{Krishnapriyan et al. (2021)}.
+
+
+As a bounded research investigation, solve the two-variable example with fixed quadratic penalties, exact nonsmooth penalties and multiplier updates. Compare violation, objective error and curvature as tolerance decreases. Then rescale the constraint and test whether the same tuning still has the same interpretation.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+An exactness threshold is meaningful when an optimal multiplier exists and gives a tight lower bound. The required threshold can depend on the supplied multiplier and on how units across constraints are scaled. The proof concerns global minimizers and does not show how quickly a numerical method finds one.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Duplicate one constraint without changing feasibility. How can optimal multiplier nonuniqueness affect a sufficient penalty threshold? Which threshold would you seek?
+  \item Rescale the toy constraint to $10^{-3}x\le0$. Derive the exact-penalty coefficient required in the new units and compare the resulting physical objective.
+  \item In the two-variable example, compute the gradient of the augmented Lagrangian at the constrained optimum for the correct multiplier and for multiplier zero. Which part of stationarity can the shift restore?
+\end{enumerate}
+
+\ExtensionHeading{When is the value preserved?}{F12}
+
+Under the original hypotheses, prove that for the max-violation penalty and $t>0$, $\inf F_t=p^\star$ exactly when some optimal multiplier has $\mathbf1^T\lambda\le t$. Distinguish this value statement from exact recovery of the optimizer set.
+
+
+\begin{hint}
+\hintitem{}{The one-variable epigraph formulation always has a point strictly satisfying its inequalities. When its finite value equals the original one, apply the dual-attainment conclusion of Slater's theorem to that formulation.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+ADDITIONAL & \path{additional_exercises.pdf}, ADD-5.18, printed/PDF pp. 61–62 & Basis for the max penalty and auxiliary variable. Uses strong duality and an attained multiplier directly and removes the source's simplifying uniqueness assumption. Adds equality behavior, sum and norm penalties, and assumption checks. \\
+TEXTBOOK & \path{cvxbook_solutions.pdf}, TB-5.21, PDF p. 159 & Reuses the gap instance to test what happens to the penalized value without strong duality. \\
+ORIGINAL & Scalar threshold model, the broader norm comparison, and the unattained multiplier example & Separates the different guarantees made by an exact penalty argument. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}
+
+\ExerciseHeader{4.3}{Certifying irrelevant coordinates}{F13}{Research investigation}{Tier A}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Research adapted from ADD-5.26, with a second model for gap-based certification. \textbf{Difficulty and time} — Level 4, about 115 minutes. \textbf{Prerequisite} — F11. \textbf{Priority} — Essential Tier A.
+\end{exmeta}
+
+\textbf{Learning objectives} — Use dual information to decide when a feature can safely be removed, including when a residual vanishes. Compare which information is available for two closely related objective functions.
+
+
+\ProblemHeading
+
+For $A\in\mathbb R^{m\times n}$ with columns $a_i$, $b\in\mathbb R^m$ and $\gamma>0$, consider
+
+
+\[
+P(x)=\|b-Ax\|_2+\gamma\|x\|_1.
+\]
+
+Here $\|x\|_1=\sum_i|x_i|$ and $\|x\|_\infty=\max_i|x_i|$. A vector $s$ is a subgradient of a convex function $f$ at $x$ if $f(z)\ge f(x)+s^T(z-x)$ for all $z$ in its domain. Write $\partial f(x)$ for the set of such vectors. Exact screening means proving that a coordinate equals zero in \textbf{every} primal minimizer. Use the split residual $r=b-Ax$ and write its equality as $b-Ax-r=0$ with multiplier $\nu$.
+
+
+\PartHeading{a}{Derive the dual}{25}
+
+Derive the Lagrange dual using the given split. Establish equality of the optimal values and attainment of both optima. State explicitly which feasibility conditions appear in the dual and explain why the residual equality permits an unrestricted multiplier before minimization.
+
+
+\begin{hint}
+\hintitem{1}{Take infima in $x$ and $r$ separately.}
+\hintitem{2}{To test when the conjugate of a norm is infinite, scale a direction on which a purported dual score exceeds the norm.}
+\end{hint}
+
+\PartHeading{b}{Draw a coordinate conclusion}{25}
+
+For any optimal pair $(x^\star,\nu^\star)$, derive the residual and coordinate conditions from equality of the primal and dual values. Determine what $\nu^\star$ must be when $b-Ax^\star\ne0$ and what the residual condition states when $b-Ax^\star=0$. Find a test using $a_i^T\nu^\star$ that certifies a zero coefficient. Make clear why the conclusion applies to every primal optimizer paired with the same dual optimizer.
+
+
+\begin{hint}
+\hintitem{1}{Write the gap as a sum of nonnegative residual and coordinate terms.}
+\hintitem{2}{Compare the contribution of one nonzero coefficient with its absolute-value penalty.}
+\end{hint}
+
+\PartHeading{c}{A test before fitting}{20}
+
+Turn (b) into a sufficient test that uses only a column's Euclidean norm and $\gamma$. Check whether the test extends to equality by solving the scalar problem for $A=[1]$, $b=1$ and $\gamma=1$.
+
+
+\begin{hint}
+\hintitem{1}{Bound the dual correlation uniformly over all dual feasible points.}
+\hintitem{2}{On the scalar example, examine the entire interval between zero and the interpolating fit.}
+\end{hint}
+
+\PartHeading{d}{A certificate from an unfinished solve}{30}
+
+Now change the primal objective to
+
+
+\[
+P_2(x)=\tfrac12\|b-Ax\|_2^2+\gamma\|x\|_1.
+\]
+
+Derive its dual using the same split. For any trial vector $x$ and dual feasible $\nu$, use the gap $\Delta=P_2(x)-D_2(\nu)$, where $D_2$ is the dual objective you derived, to prove an explicit Euclidean bound on the distance from $\nu$ to the dual optimizer $\nu_2^\star$. Use that bound to derive a sufficient test for exact screening in the \textbf{squared-loss} problem. Establish that the certificate is for all primal optima.
+
+
+\begin{hint}
+\hintitem{1}{Compare the concave quadratic at a feasible point and at its maximizer.}
+\hintitem{2}{Separate the gradient term from the squared increment and use the direction inequality at the maximizer.}
+\end{hint}
+
+\PartHeading{e}{Apply and distinguish the tests}{15}
+
+Take $A=2I_2$, $b=(2,0)^T$ and $\gamma=1$. For the squared-loss model use the trial pair $x=(3/4,1/32)^T$ and $\nu=(1/2,1/32)^T$. Compute the gap and decide which coordinate can be screened by (d). For the unsquared model with the same data, compare this with the column test in (c). Explain why the sphere argument in (d) cannot locate the unsquared model's dual optimizer from a gap alone. For this last claim, inspect the dual optimum set and use the fact that a gap of zero can occur with two different dual points.
+
+
+\begin{hint}
+\hintitem{1}{Compare the feasible dual regions as well as the dual objectives of the two models.}
+\hintitem{2}{In the unsquared model, inspect all points of the feasible region with first coordinate $1/2$.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{4.3}{F13}
+
+\SolutionPart{a}
+
+The split Lagrangian is
+
+
+\[
+\|r\|_2-\nu^Tr+\gamma\|x\|_1-(A^T\nu)^Tx+b^T\nu.
+\]
+
+An equality residual vanishes at feasible points regardless of multiplier sign. Minimizing over $r$ gives zero if $\|\nu\|_2\le1$ and $-\infty$ otherwise. The first case follows from Cauchy–Schwarz and $r=0$. In the second case, a ray in the direction of $\nu$ makes the infimum $-\infty$. The $x$ infimum gives zero if $\|A^T\nu\|_\infty\le\gamma$, and $-\infty$ otherwise, using a signed coordinate ray for a violating coordinate. Hence the dual is
+
+
+\[
+\max_\nu b^T\nu\quad\text{subject to}\quad \|\nu\|_2\le1,\qquad\|A^T\nu\|_\infty\le\gamma.
+\]
+
+The primal objective is continuous and coercive since $P(x)\ge\gamma\|x\|_1$. Both norms have full domain in the split variables and the affine equality is feasible, for example at $(x,r)=(0,b)$. Slater for the equality-only split gives strong duality, and the dual feasible set is nonempty and compact, giving dual attainment.
+
+
+\SolutionPart{b}
+
+At any feasible $\nu$ and any $x$ with $r=b-Ax$, the gap is
+
+
+\[
+P(x)-b^T\nu=(\|r\|_2-\nu^Tr)+\sum_i\bigl(\gamma |x_i|-(a_i^T\nu)x_i\bigr).
+\]
+
+Each summand is nonnegative by the dual bounds. At an optimal pair their sum vanishes, so all summands are zero. A vector of dual norm at most one belongs to the subdifferential of a norm at $r$ exactly if its pairing with $r$ equals the norm value. Indeed the dual-norm bound gives the subgradient inequality in that case, and the converse follows by testing at zero to get $s^Tr\ge\|r\|_2$, then at $2r$ to get the reverse inequality, and at $r+tv$ for large $t>0$ to get $s^Tv\le\|v\|_2$ for every $v$. Thus $\nu^\star\in\partial\|r^\star\|_2$ and $A^T\nu^\star\in\gamma\partial\|x^\star\|_1$. If $r^\star\ne0$, the residual term forces $\nu^\star=r^\star/\|r^\star\|_2$ by equality in Cauchy–Schwarz. At $r^\star=0$ the residual term vanishes for every dual-feasible $\nu^\star$, and the residual subdifferential is the whole unit ball.
+
+
+If $x_i^\star\ne0$, equality in its coordinate term forces $a_i^T\nu^\star=\gamma\operatorname{sign}(x_i^\star)$. Therefore $|a_i^T\nu^\star|<\gamma$ certifies $x_i^\star=0$. Strong duality supplies a zero gap for any primal optimizer with the same dual optimizer. Interpolation leaves this coordinate argument intact.
+
+
+\SolutionPart{c}
+
+Every feasible $\nu$ satisfies $|a_i^T\nu|\le\|a_i\|_2\|\nu\|_2\le\|a_i\|_2$. Therefore $\|a_i\|_2<\gamma$ is sufficient even before computing an optimum. For the scalar example the objective is $|1-x|+|x|$, with value one exactly for $x\in[0,1]$ by the piecewise formula or equality in the triangle inequality. The column norm equals $\gamma$ and some minimizers have nonzero coefficient, so the strict threshold cannot be replaced by a weak one. In particular $x=1$ is an interpolating minimizer.
+
+
+\SolutionPart{d}
+
+In the squared-loss split the residual infimum is $-\|\nu\|_2^2/2$, attained at $r=\nu$. The coefficient infimum is unchanged. The dual maximizes
+
+
+\[
+D_2(\nu)=b^T\nu-\tfrac12\|\nu\|_2^2
+\quad\text{over}\quad C_2=\{\nu:\|A^T\nu\|_\infty\le\gamma\}.
+\]
+
+The primal again attains by continuity and coercivity, and the affine split with full domain gives strong duality. The dual objective tends to $-\infty$ as $\|\nu\|_2\to\infty$, and $C_2$ is closed and contains zero. Thus its maximizer exists and is unique by strict concavity. At $\nu_2^\star$, the optimality inequality on the convex set $C_2$ gives $(b-\nu_2^\star)^T(\nu-\nu_2^\star)\le0$ for any feasible $\nu$. Expanding the dual quadratic,
+
+
+\[
+D_2(\nu_2^\star)-D_2(\nu)
+=-(b-\nu_2^\star)^T(\nu-\nu_2^\star)+\tfrac12\|\nu-\nu_2^\star\|_2^2
+\ge\tfrac12\|\nu-\nu_2^\star\|_2^2.
+\]
+
+Since $P_2(x)\ge D_2(\nu_2^\star)$, the gap certifies $\|\nu-\nu_2^\star\|_2\le\sqrt{2\Delta}$. The zero-gap decomposition for the squared model has residual term $\|r-\nu\|_2^2/2$ and the same coordinate terms as (b). Therefore the strict-correlation conclusion still holds with $\nu_2^\star$. By Cauchy–Schwarz, a sufficient screening test for every squared-loss primal optimum is
+
+
+\[
+|a_i^T\nu|+\|a_i\|_2\sqrt{2\Delta}<\gamma.
+\]
+
+\SolutionPart{e}
+
+The trial $\nu$ is feasible because $A^T\nu=(1,1/16)^T$. Its squared-model residual is $r=(1/2,-1/16)^T$. Thus $P_2(x)=7/8+1/32+1/512$ and $D_2(\nu)=7/8-1/2048$, giving $\Delta=69/2048$. For column two the bound is $1/16+2\sqrt{69/1024}=(1+\sqrt{69})/16<1$, so the second coefficient is zero in every squared-loss optimum. Column one's bound is at least one, so this test does not screen it.
+
+
+Both column norms are two, so the static test in (c) certifies neither coordinate of the unsquared model. Its dual feasible region in this example is the box $[-1/2,1/2]^2$ because the entire box already lies in the unit ball. The optimal face has $\nu_1=1/2$, with arbitrary $\nu_2$ in that interval. At the primal point $x=(1,0)^T$, the unsquared value is one. Every dual point on that face gives the same value one and gap zero, although the face has positive diameter. Hence zero gap cannot bound the distance to a specified dual optimizer by zero. The squared-loss argument for the distance to its unique optimizer uses curvature absent from the linear objective. On the unsquared optimal face, $a_2^T\nu=2\nu_2$, so points with $|\nu_2|<1/2$ screen coordinate two by (b), while the face endpoints do not. Different optimal multipliers can therefore give different sufficient screening decisions.
+
+
+\ReflectionHeading{F13}
+
+\ReflectionSub{Central insight}
+
+At optimality the nonnegative terms in a primal–dual gap vanish separately. For a nonzero feature coefficient, equality forces its dual correlation onto the boundary of an interval. A strict upper bound below that boundary can exclude the feature without needing an exact primal minimizer.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Turn a duality gap into a safe region and a coordinate exclusion.
+  \item \textbf{Recognition signals:} A sparse convex problem has many columns, and an exact solve would waste work on zero coefficients.
+  \item \textbf{Action:} Decompose the gap, find the strict-correlation condition, use dual curvature to bound distance, and maximize each correlation over that region.
+  \item \textbf{Mechanism:} Nonnegative coordinate terms must vanish at optimality; strong concavity converts objective error into Euclidean location error.
+  \item \textbf{Assumptions:} Dual feasibility in the full problem, positive regularization and the correct model-specific curvature; strict inequality for exclusion.
+  \item \textbf{Transfer:} Gap Safe screening in sparse regression and weighted or group-sparse variants.
+  \item \textbf{Failure modes:} A failed test does not imply a nonzero coordinate; zero-gap points on a linear-dual face need not coincide; dropping constraints can invalidate a computed dual gap; floating-point safety needs explicit error control.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+A sparse linear probe or ultra-high-dimensional regression model (for instance with $n\sim 10^6$ features in genomics or neural activation probing) may have far more candidate features than nonzero fitted coefficients. Repeatedly updating all columns then spends most arithmetic on variables that will be zero. A screening method is useful only if it cannot discard a feature needed by any optimum; a plausible heuristic active set does not supply that guarantee.
+
+
+Parts (a)–(b) derive it from the unsquared-loss model. The split fixes the dual sign, and the nonnegative gap decomposition proves that a nonzero coefficient must have saturated dual correlation. This argument still works at an interpolating fit, where the normalized residual is undefined. Part (c) replaces the unknown dual optimum by the whole unit ball to obtain a static, sometimes weak exclusion rule. Part (d) deliberately changes the loss: its concave quadratic dual has curvature, so a computable gap gives the ball
+
+
+\[
+\nu_2^\star\in B(\nu_k,r_k),\qquad
+r_k=\sqrt{2\Delta_k},\qquad
+|a_i^T\nu_k|+\|a_i\|_2r_k<\gamma\ \Longrightarrow\ x_i^\star=0.
+\]
+
+The final inequality is the support of a Euclidean ball, linking the exercise back to F02. Part (e) shows a useful exclusion missed by static column norms and proves that the unsquared linear dual cannot use the same gap-to-distance formula. Its optimal face also demonstrates why the choice of optimal multiplier can affect a sufficient screening rule.
+
+
+A real implementation needs a dual-feasible point before it can use the bound. For a trial squared-loss residual $r=b-Ax$, set
+
+
+\[
+\nu=\frac{r}{\max\{1,\|A^Tr\|_\infty/\gamma\}}.
+\]
+
+Scaling makes every column correlation at most $\gamma$. With this point the gap is valid even if the primal trial is inaccurate. If a solver drives $\Delta_k\to0$, then $\nu_k\to\nu_2^\star$. For a fixed feature with strict margin $\delta_i=\gamma-|a_i^T\nu_2^\star|>0$, the screening score is at most $|a_i^T\nu_2^\star|+2\|a_i\|_2r_k$, so it eventually falls below $\gamma$. This proves finite identification of each strictly inactive feature along such a sequence. Features at equality are not covered.
+
+
+This is the mechanism of Gap Safe screening (Fercoq, Gramfort and Salmon, 2015), sharpening earlier static safe rules (El Ghaoui, Viallon and Rabbani, 2012). The unified framework extends it to other losses and sparsity penalties; the correct dual scaling and curvature constants must be rederived for each model. \href{https://jmlr.org/papers/v18/16-577.html}{Ndiaye, Fercoq, Gramfort and Salmon (2017)}.
+
+
+For a dense $m\times n$ matrix, a full coordinate-descent pass with maintained residual costs $O(mn)$; after certified screening leaves $s$ columns, an update pass can cost $O(ms)$. But forming $A^Tr$ and checking \emph{all} original dual constraints still costs $O(mn)$ if done from scratch. A screening theorem does not automatically make global dual certification an $O(ms)$ operation. One must retain valid bounds for discarded constraints, occasionally rescan, or derive a reduced-problem certificate carefully. Screening may also be too expensive if performed at every update. Numerical implementations must protect strict inequalities against accumulated arithmetic error.
+
+
+As a research extension, compare screening every pass with a less frequent schedule on a reproducible sparse synthetic design. Track time spent on coordinate updates separately from time spent certifying full dual feasibility. The mathematical objective is to preserve exact exclusions while explaining when the additional certification work pays for itself.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Failure of a sufficient test does not certify a nonzero coefficient. Equality in the correlation constraint is compatible with zero or nonzero coefficients. Approximate software must verify dual feasibility and leave numerical slack in the strict inequality. The unsquared model needs another argument for any gap-based distance bound.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item If a dual point is feasible only on the current working columns, can its gap certify screening for the full problem? Construct or rule out a violating omitted column.
+  \item A feature has $|a_i^T\nu_2^\star|=\gamma$ but zero primal coefficient. Does gap convergence alone guarantee it will eventually be screened? Explain the missing strict margin.
+  \item For the unsquared face in (e), choose two optimal multipliers with different screening decisions. What does this say about the converse of a failed test?
+\end{enumerate}
+
+\ExtensionHeading{A weighted squared residual}{F13}
+
+For $W\in\mathbb S_{++}^m$, replace the squared residual cost by $\tfrac12(b-Ax)^TW(b-Ax)$. Derive a gap region and screening bound that use the natural metric of the dual quadratic. Identify how the metric changes the column factor in (d).
+
+
+\begin{hint}
+\hintitem{}{Compute the conjugate by solving the residual normal equation. Apply Cauchy–Schwarz after transforming each side of the inner product into compatible metrics.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+ADDITIONAL & \path{additional_exercises.pdf}, ADD-5.26, printed/PDF p. 66 & Norm-loss split dual and column criterion. Uses $r=b-Ax$, so the multiplier is the negative of the source's normalized $Ax-b$ residual. Extends the proof to interpolation and all optima. \\
+LECTURE & \path{bv_cvxslides.pdf}, slides 5.8, 5.12–5.13, 5.19–5.21 and 5.28–5.29 (PDF pp. 162, 166–167, 173–175 and 182–183) & Conjugate dual, qualification, optimality and residual splitting. \\
+ORIGINAL & Squared-loss gap derivation, two-feature comparison and weighted extension & The second loss and its dual curvature are handled explicitly as a separate problem. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}
+
+\ExerciseHeader{4.4}{A nonconvex quadratic with a global certificate}{F14}{Extended research}{Tier B}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Extended research adapted from ADD-5.6. \textbf{Difficulty and time} — Level 4, about 150 minutes. \textbf{Prerequisites} — F11 and F08. \textbf{Priority} — Tier B.
+\end{exmeta}
+
+\textbf{Learning objectives} — Find a global certificate for a ball-constrained quadratic, prove when it exists, and use it to derive a method that also handles a singular endpoint.
+
+
+\ProblemHeading
+
+Let $A\in\mathbb S^n$ be real symmetric, possibly indefinite, with supplied orthogonal eigenbasis $Q$ and eigenvalues $\alpha_i$. Write $A=Q\operatorname{Diag}(\alpha_1,\ldots,\alpha_n)Q^T$, where $\operatorname{Diag}$ forms a diagonal matrix. Let $b\in\mathbb R^n$ and consider
+
+
+\[
+\min_{\|x\|_2\le1} f(x)=x^TAx+2b^Tx.
+\]
+
+Use the squared radius constraint $x^Tx-1\le0$. The notation $M^\dagger$ for a PSD matrix $M$ means the spectral inverse on the positive eigenspaces, with zero on its kernel.
+
+
+\PartHeading{a}{The dual domain}{25}
+
+Derive the Lagrange dual function. Determine when its value is finite, including the case of a singular shifted matrix. On its finite domain, compute its value via the pseudoinverse and describe all points attaining the Lagrangian infimum.
+
+
+\begin{hint}
+\hintitem{1}{In the supplied basis inspect separately negative, zero and positive quadratic coefficients.}
+\hintitem{2}{A nonzero linear term on a direction of zero curvature can diverge on a ray.}
+\end{hint}
+
+\PartHeading{b}{Look for a global certificate}{25}
+
+Suppose $x$ is feasible and $\lambda\ge0$ satisfies the first-order stationarity and complementarity equations. Find a condition on the curvature of the Lagrangian that makes the pair certify global optimality. Prove that your condition makes the primal and dual values at this pair equal, and write an identity for the objective difference between $x$ and any feasible $z$.
+
+
+\begin{hint}
+\hintitem{1}{At a stationary point the linear term disappears when you expand the Lagrangian about that point.}
+\hintitem{2}{Compare the sign of its remaining quadratic increment with the sign of the constraint term.}
+\end{hint}
+
+\PartHeading{c}{Prove necessity}{40}
+
+Prove that every global minimizer admits a multiplier and satisfies the certificate you obtained in (b). Treat an interior solution and a boundary solution separately. On the boundary, derive stationarity and the sign of the multiplier by feasible variations. Then, for each $v\ne0$ with $v^Tx\ne0$, use the second intersection of the line $x+tv$ with the unit sphere to recover the required curvature inequality on $v$. Extend the conclusion to directions orthogonal to $x$.
+
+
+\begin{hint}
+\hintitem{1}{On the sphere, vary along tangent arcs and also try an inward radial step.}
+\hintitem{2}{Solve the scalar norm equation for the nonzero intersection and compare two points with the same norm using (b).}
+\end{hint}
+
+\PartHeading{d}{Turn the certificate into an algorithm}{30}
+
+Let $\alpha_{\min}=\min_i\alpha_i$, $\lambda_0=\max\{0,-\alpha_{\min}\}$ and $\beta=Q^Tb$. For $\lambda>\lambda_0$, reduce the search to a scalar equation for $\lambda$. Prove monotonicity on the relevant range and find a finite, safe upper bracket for a root, including when the left endpoint is a pole. At $\lambda_0$, specify how to test for an optimal solution there before searching for a root. Treat $b=0$ and a feasible unconstrained minimizer. After attempting (c), you may use its conclusion that an optimum has a nonnegative multiplier at which it minimizes the Lagrangian and satisfies complementarity.
+
+
+\begin{hint}
+\hintitem{1}{Solve the stationarity equations in the supplied eigenbasis before imposing the radius.}
+\hintitem{2}{Compute the least-norm stationarity solution at the left endpoint when it exists, and examine what its missing eigenspace can contribute to the norm.}
+\end{hint}
+
+\PartHeading{e}{A singular endpoint instance}{30}
+
+Take $A=\operatorname{Diag}(-2,1)$ and $b=(0,-1)^T$. Test $\lambda_0$ as in (d), find all global minimizers and the optimum value, and give an explicit feasible pair satisfying ordinary KKT but failing global optimality. Explain why a procedure that searches only above $\lambda_0$ can miss this example.
+
+
+\begin{hint}
+\hintitem{1}{At the left endpoint, stationarity fixes one component and leaves the other free.}
+\hintitem{2}{For ordinary KKT, try the other stationary solution along the second coordinate axis with multiplier zero.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{4.4}{F14}
+
+\SolutionPart{a}
+
+The Lagrangian is $L(z,\lambda)=z^TMz+2b^Tz-\lambda$ with $M=A+\lambda I$ and dual constraint $\lambda\ge0$. If $M$ has a negative eigenvalue, the infimum is $-\infty$ along its eigenvector. If $M\succeq0$ but $b\notin\operatorname{range}M$, some vector in $\ker M$ has nonzero pairing with $b$, giving infimum $-\infty$ on that line. Here we use the orthogonal decomposition into range and kernel of a symmetric matrix. Otherwise $Mz=-b$ is solvable and $z_0=-M^\dagger b$ is its least-norm solution. Completing the square gives
+
+
+\[
+L(z,\lambda)=(z-z_0)^TM(z-z_0)-b^TM^\dagger b-\lambda.
+\]
+
+The dual maximizes $g(\lambda)=-b^TM^\dagger b-\lambda$ on $\lambda\ge0$ with $M\succeq0$ and $b\in\operatorname{range}M$. All Lagrangian minimizers at such a multiplier are $z_0+\ker M$.
+
+
+\SolutionPart{b}
+
+Stationarity is $Mx=-b$ and complementarity is $\lambda(\|x\|_2^2-1)=0$. If also $M\succeq0$, the Lagrangian expansion gives $L(z,\lambda)-L(x,\lambda)=(z-x)^TM(z-x)\ge0$. Together with complementarity this proves $g(\lambda)=L(x,\lambda)=f(x)$, and weak duality certifies $x$ as a global optimum and $\lambda$ as a dual optimum. More explicitly, by subtracting the constraint terms in the Lagrangian,
+
+
+\[
+f(z)-f(x)=(z-x)^TM(z-x)+\lambda(\|x\|_2^2-\|z\|_2^2).
+\]
+
+This identity needs stationarity. The first term is nonnegative under $M\succeq0$. For feasible $z$ the second term is zero if $\lambda=0$ and nonnegative if $\lambda>0$ since then $\|x\|_2=1$.
+
+
+\SolutionPart{c}
+
+The continuous objective attains a global minimum on the compact ball. At an interior minimizer, ordinary first-order conditions give $Ax+b=0$, and testing small steps in every direction gives $v^TAv\ge0$ for all $v$ by the quadratic expansion. Thus $\lambda=0$ gives the certificate.
+
+
+At a boundary minimizer $\|x\|_2=1$, for any unit tangent $v\perp x$ the sphere arc $x\cos t+v\sin t$ gives $(Ax+b)^Tv=0$ by differentiating at zero. It follows that $Ax+b$ is parallel to $x$, also true in dimension one where there is no nonzero tangent. The inward radial direction $-x$ is feasible for small positive steps, so $(Ax+b)^T(-x)\ge0$. Thus $Ax+b=-\lambda x$ with $\lambda\ge0$. This supplies stationarity and complementarity.
+
+
+Now take $v\ne0$ with $v^Tx\ne0$. The second sphere intersection has $z=x+tv$ where $t=-2v^Tx/\|v\|_2^2\ne0$. The purpose of this second intersection is to keep the two norms equal, eliminating the multiplier term and allowing a test of curvature in a direction that need not be tangent. The radius term in the difference identity vanishes, so global optimality gives $0\le f(z)-f(x)=t^2v^TMv$. Hence $v^TMv\ge0$. For a tangent $v$ use $v+\varepsilon x$ and let $\varepsilon\to0$ to obtain the same inequality by continuity. This proves $M\succeq0$. Both cases now meet (b), establishing strong duality and dual attainment for this problem even if $A$ is indefinite.
+
+
+\SolutionPart{d}
+
+At a multiplier $\lambda>\lambda_0$, all $\alpha_i+\lambda>0$ and stationarity gives the coordinates $y_i=-\beta_i/(\alpha_i+\lambda)$ for $y=Q^Tx$. The multiplier is positive, so the required equation is
+
+
+\[
+S(\lambda)=\sum_i\frac{\beta_i^2}{(\alpha_i+\lambda)^2}=1.
+\]
+
+For $b\ne0$ this function is continuous and strictly decreasing there, since its derivative is $-2\sum_i\beta_i^2/(\alpha_i+\lambda)^3<0$. At $\bar\lambda=\lambda_0+\|b\|_2$, the denominators before squaring are at least $\|b\|_2$, so $S(\bar\lambda)\le1$ by $\|\beta\|_2=\|b\|_2$. If $S(\bar\lambda)=1$ this gives the root exactly. Given a left limit above one (including $+\infty$), one can successively halve $\bar\lambda-\lambda_0$ to find a left trial strictly above $\lambda_0$ with $S>1$. This avoids evaluation at the pole and yields a bracket for bisection.
+
+
+At $\lambda_0$ test whether $b\in\operatorname{range}(A+\lambda_0 I)$, equivalently whether the components $\beta_i$ vanish at all zero shifted eigenvalues. If the test succeeds, form the least-norm solution $x_0=-(A+\lambda_0 I)^\dagger b$, which is orthogonal to the kernel. If $\|x_0\|_2\le1$ and $\lambda_0=0$, then $x_0$ gives a global solution with the unconstrained minimum value by (b). If $\|x_0\|_2\le1$ and $\lambda_0>0$, the shift is singular. Add a vector in its kernel of norm $\sqrt{1-\|x_0\|_2^2}$ to achieve the unit radius without altering stationarity. The zero addition is allowed when the norm already equals one. If the range test fails then $S$ has infinite left limit. If it passes but $\|x_0\|_2>1$, the left limit equals $\|x_0\|_2^2>1$. In each of those cases the root above $\lambda_0$ exists and gives a certificate. When $b=0$, the endpoint test succeeds with $x_0=0$. For $\lambda_0>0$ choose a unit vector in the lowest eigenspace, and for $\lambda_0=0$ use zero. No root search is needed in that case.
+
+
+\SolutionPart{e}
+
+Here $\lambda_0=2$ and $M=\operatorname{Diag}(0,3)$. The range test passes. The least-norm stationary point is $x_0=(0,1/3)^T$, and to reach unit radius in the kernel we must add $(\pm2\sqrt2/3,0)^T$. Both resulting points satisfy the certificate. They are all the global optima: at the dual optimum $\lambda=2$ the gap of any global optimum must vanish, which requires it to minimize the Lagrangian at this multiplier and to have unit norm. Those requirements force exactly the two stated points. Their common value is $-7/3$, also equal to $-b^TM^\dagger b-2=-1/3-2$.
+
+
+The point $(0,1)^T$ with $\lambda=0$ satisfies feasibility, stationarity and complementarity, so it satisfies ordinary KKT. Its value is $-1$ and its shifted matrix $A$ has a negative eigenvalue, so it fails the global certificate and is suboptimal. For all $\lambda>2$, $S(\lambda)=1/(1+\lambda)^2<1$. A solver restricted to the open root-search interval would miss the endpoint optimum and its kernel component.
+
+
+\ReflectionHeading{F14}
+
+\ReflectionSub{Central insight}
+
+At the optimum, the ball multiplier can add enough curvature to make the whole Lagrangian convex. A spherical reflection lets us prove the required nonnegative curvature even in directions that are not tangent at the solution. A singular shift can leave part of the step to be chosen from a null space.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Certify nonconvex quadratic optimality by a PSD shift and a boundary comparison.
+  \item \textbf{Recognition signals:} An indefinite quadratic is minimized over one Euclidean ball, with possible singular shifted curvature.
+  \item \textbf{Action:} Compute the finite dual domain; derive the global difference identity; use equal-radius points to prove necessity; test the singular endpoint before root search.
+  \item \textbf{Mechanism:} The shift makes the Lagrangian globally convex, and reflection cancels the radius term to test all curvature directions.
+  \item \textbf{Assumptions:} One ball, a symmetric quadratic, range consistency at a singular shift, and a separate model-accuracy argument for any outer learning algorithm.
+  \item \textbf{Transfer:} Trust-region Newton steps, negative-curvature detection and reduced Krylov subproblems.
+  \item \textbf{Failure modes:} Ordinary KKT may certify a nonglobal point; root search alone misses a hard case; a gradient-generated Krylov space can miss the minimum eigenspace; extra constraints can block reflection.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+Second-order learning methods approximate a loss near parameters $\theta$ by $q(s)=g^Ts+\tfrac12s^THs$ and limit the step by $\|s\|_2\le\Delta$. Near a saddle, $H$ can be indefinite: simply solving $Hs=-g$ neither guarantees a minimum of the model nor respects the radius. F14 is this trust-region subproblem after scaling to a unit ball; at unit radius its coefficients are $A=H/2$, $b=g/2$.
+
+
+Each part supplies a distinct ingredient of a reliable solver. Part (a) determines which shifts even define a finite dual bound, including the range condition at singularity. Part (b) discovers the PSD-shift global certificate. Part (c) proves it necessary by comparing points on the same sphere, rather than applying convex KKT to a nonconvex objective. Part (d) converts the certificate into a secular equation and a singular-endpoint test. Part (e) shows concretely why both checks are needed: the minimum-eigenspace component is invisible to an ordinary stationary solution.
+
+
+The negative-curvature benefit is quantitative. At an exact saddle, $g=0$ and a unit eigenvector $v$ with $Hv=-\alpha v$, $\alpha>0$, gives model decrease $\alpha\Delta^2/2$ at $s=\Delta v$. Under a local Hessian-Lipschitz bound $M$, Taylor's remainder has magnitude at most $M\Delta^3/6$, so this is also a true loss decrease when $0<\Delta<3\alpha/M$ and the bound holds along the step. Model optimality alone does not establish such a remainder bound. Practical trust-region methods compare actual and predicted reduction and adjust the radius.
+
+
+For large parameter vectors, forming and diagonalizing a dense Hessian—or running exact Cholesky secular solvers such as Moré–Sorensen (Moré and Sorensen, 1983; Conn, Gould and Toint, 2000)—costs $O(d^2)$ storage and typically $O(d^3)$ arithmetic. Hessian-vector products permit a matrix-free alternative: build an orthonormal basis $V_k$ of a Krylov subspace via Lanczos, set $s=V_ky$, and solve
+
+
+\[
+\min_{\|y\|_2\le\Delta}\ \tfrac12 y^T(V_k^THV_k)y+(V_k^Tg)^Ty.
+\]
+
+Orthonormality preserves the norm, so the same certificate and secular reasoning apply to the reduced symmetric matrix. The work includes $k$ Hessian-vector products, storage of basis vectors when retained, orthogonalization and a reduced solve; it is not automatically $O(k)$ total time. Carmon and Duchi analyze this Krylov approach and its difficult dependence on alignment with negative-curvature directions. \href{https://proceedings.neurips.cc/paper_files/paper/2018/hash/349f36aa789af083b8e26839bd498af9-Abstract.html}{Carmon and Duchi (2018)}. The closely related cubic-regularized Newton subproblem $\min_s g^Ts+\tfrac12 s^THs+\tfrac{M}{6}\|s\|_2^3$ (Nesterov and Polyak, 2006) shares the same global shifted-PSD certificate $(H+\lambda I)s=-g$, $H+\lambda I\succeq 0$ with $\lambda=\tfrac{M}{2}\|s\|_2$, because $t\mapsto t^{3/2}$ is convex on $\mathbb R_+$.
+
+
+F14(e) provides an exact failure test for a gradient-only Krylov space. Here $b$ lies on the second coordinate axis and $A$ is diagonal, so every $A^jb$ stays on that axis. The restricted optimum is $-1$, while the full optimum is $-7/3$. More iterations in the same space cannot recover the missing first-coordinate curvature. Random augmentation or a separate negative-curvature search addresses a different information source. Steihaug–Toint truncated CG (Nocedal and Wright, 2006) is another practical matrix-free approximation, but it must not be described as always finding the exact global trust-region solution.
+
+
+Investigate the example with a small first-coordinate component added to $b$. Compare reduced model gaps, endpoint behavior and numerical conditioning as that component tends to zero. This links the hard-case proof to an actual research-method limitation without claiming a convergence guarantee for an entire neural training run.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The proof uses a single Euclidean ball and equality of norms at the reflected points. Additional constraints can block the reflection. The exact secular procedure assumes access to a spectral decomposition, which can be expensive in high dimension, and near-singular arithmetic needs care. Ordinary KKT alone does not identify a global minimizer in this nonconvex model.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item For the example in (e), compute the best value on the span of $b,Ab,A^2b,\ldots$. Why can no number of iterations in that span reach the global optimum?
+  \item Add a small first component to $b$. What changes in the secular function near its left endpoint, and what numerical difficulty remains as the component tends to zero?
+  \item What additional local smoothness information would turn a certified quadratic-model decrease into an actual learning-loss decrease? Derive a radius condition at a strict saddle.
+\end{enumerate}
+
+\ExtensionHeading{Ellipsoidal trust region}{F14}
+
+Replace the ball by $x^TWx\le R^2$ for $W\succ0$ and $R>0$, keeping the same objective. Reduce the problem to a unit ball, convert the global certificate back to the original variables, and identify what breaks in this reduction if $W$ is singular.
+
+
+\begin{hint}
+\hintitem{}{Use $y=W^{1/2}x/R$ and relate the original multiplier to the multiplier of the unit squared radius constraint.}
+\end{hint}
+
+\SourceHeading
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Exact source} & \textbf{Role and modifications} \\
+\midrule\endhead
+ADDITIONAL & \path{additional_exercises.pdf}, ADD-5.6, printed/PDF p. 55 & Ball constraint, second intersection argument and secular method. The chapter asks the learner to derive the curvature certificate, gives the singular dual domain, and makes endpoint tests and finite bracketing explicit. \\
+LECTURE & \path{bv_cvxslides.pdf}, slides 5.2–5.3, 5.10–5.12 and 5.19–5.21 (PDF pp. 156–157, 164–166 and 173–175) & Lagrangian and certificate conventions. Strong duality here is established by the direct proof, without invoking convex Slater for the indefinite objective. \\
+ORIGINAL & Explicit upper bracket, singular example, ordinary-KKT comparison and ellipsoidal extension & Tests certificate reconstruction and cases missed by a root search alone. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\end{fullonly}

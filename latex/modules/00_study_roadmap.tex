@@ -1,0 +1,781 @@
+% 00_study_roadmap.tex -- Complete Study Roadmap and Global Reference Appendices
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\newif\ifpractice
+\practicefalse
+\input{preamble}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\fancyhead[R]{\small\itshape Study Roadmap and Curriculum Reference}
+\hypersetup{
+  pdftitle={Convex Optimization Training: Complete Study Roadmap and Curriculum Reference},
+  pdfsubject={Study roadmap for segmented convex optimization modules},
+  pdfkeywords={convex optimization, study roadmap, dependency graph, AI research}
+}
+
+\begin{document}
+
+\frontmatter
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\pdfbookmark[0]{Title page}{titlepage}
+\centering
+\vspace*{26mm}
+{\normalsize\scshape\color{black!70} Convex Optimization: Mathematical Problem-Solving and Research Training for AI\par}
+\vspace{6mm}
+{\color{rulegray}\rule{0.40\textwidth}{0.5pt}\par}
+\vspace{10mm}
+{\large\scshape\color{accent} Master Curriculum Guide\par}
+\vspace{5mm}
+{\fontsize{28}{34}\selectfont\bfseries\color{accent} Complete Study Roadmap\par}
+\vspace{4mm}
+{\Large Dependency Graph, Study Pathways and Global Reference Appendices\par}
+\vspace{12mm}
+{\color{rulegray}\rule{0.45\textwidth}{0.5pt}\par}
+\vspace{8mm}
+{\normalsize\textbf{Segmented Architecture:} 6 Coherent Training Modules \enspace\textperiodcentered\enspace 13 Chapters \enspace\textperiodcentered\enspace 43 Exercises\par}
+\vspace{2mm}
+{\normalsize\textbf{Core Collection:} 23 Tier A Essential (43.58\,h) \enspace\textperiodcentered\enspace 12 Tier B Extended (25.50\,h) \enspace\textperiodcentered\enspace 4 Tier C Capstones (12.00\,h)\par}
+\vspace{2mm}
+{\normalsize\textbf{Supplemental Synthesis:} 4 Tier S Investigations in Module~6 (8.00\,h)\par}
+\vfill
+{\small Companion guide to the six study modules in \path{pdf/modules/}.\par}
+\vspace{2mm}
+{\small Edition of 10 December 2026.\par}
+\vspace{6mm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\cleardoublepage
+\pdfbookmark[0]{Contents}{contents}
+\tableofcontents
+
+\mainmatter
+
+\chapter{Module Architecture and Dependency Graph}\label{ch:architecture}
+
+The workbook is also available in \textbf{six study modules}. Every module preserves original chapter numbering (Chapters~1--13), original exercise identifiers (F01--F39 and S40--S43), all 228 subproblems, graduated hint boxes, rigorous solutions, AI research reflections, and optional extensions verbatim from the complete workbook.
+
+\section*{Master module overview}
+\begingroup\scriptsize
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l r r@{}}
+\toprule
+\textbf{ID} & \textbf{Module Title} & \textbf{Scope} & \textbf{Prereqs} & \textbf{Solve (All / A)} & \textbf{Total Study}\\
+\midrule\endhead
+\textbf{M01} & Convex Geometry, Variational Analysis, and Bregman Calculus & Ch.\,1--2 (F01--F06) & None & 11.50\,h (7.33\,h A) & $\approx$15.50\,h\\
+\textbf{M02} & Optimization Formulations, Duality Certificates, and Discrete Relaxations & Ch.\,3--5 (F07--F17) & M01 & 22.67\,h (13.00\,h A) & $\approx$30.75\,h\\
+\textbf{M03} & Approximation, Robust Fitting, Statistical Estimation, and Kernels & Ch.\,6--7 (F18--F26) & M01, M02 & 18.67\,h (7.67\,h A) & $\approx$25.25\,h\\
+\textbf{M04} & First-Order, Second-Order, and Interior-Point Numerical Optimization & Ch.\,8--10 (F27--F35) & M01, M02 & 19.25\,h (11.75\,h A) & $\approx$26.00\,h\\
+\textbf{M05} & Stochastic Optimization, Nonconvex Surrogates, and Deep Learning Geometry & Ch.\,11 (F36--F39) & M02, M03, M04 & 9.00\,h (3.83\,h A) & $\approx$12.25\,h\\
+\textbf{M06} & Supplemental Research Synthesis: Convex Workflows, Factorized Training, and Graph Transport & Ch.\,12--13 (S40--S43) & M02, M03, M04, M05 & 8.00\,h (--- A) & $\approx$10.75\,h\\
+\midrule
+\textbf{All} & \textbf{Complete 6-Module Curriculum} & \textbf{Ch.\,1--13 (43 ex.)} & --- & \textbf{89.08\,h (43.58\,h A)} & \textbf{$\approx$120.50\,h}\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\noindent\textit{Workload convention:} Solving hours estimate time for an independent attempt. Total study hours add $\approx$20\% for solution comparison/proof auditing and $\approx$15\% for research reflection and technique extraction ($\approx 1.35\times$ solving time).
+
+\section*{Segmented PDF file map}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Module} & \textbf{Path within the repository} & \textbf{Size}\\
+\midrule\endhead
+\textbf{M00} & \path{pdf/study-roadmap.pdf} & Roadmap + Appendices A--D\\
+\textbf{M01} & \path{pdf/modules/module-01.pdf} & 6 exercises\\
+\textbf{M02} & \path{pdf/modules/module-02.pdf} & 11 exercises\\
+\textbf{M03} & \path{pdf/modules/module-03.pdf} & 9 exercises\\
+\textbf{M04} & \path{pdf/modules/module-04.pdf} & 9 exercises\\
+\textbf{M05} & \path{pdf/modules/module-05.pdf} & 4 exercises\\
+\textbf{M06} & \path{pdf/modules/module-06.pdf} & 4 exercises\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Mathematical dependency graph and parallelization}
+The diagram below distinguishes the strictly sequential foundation spine (M01 $\to$ M02) from the parallelizable middle stage (M03 $\parallel$ M04) and the two distinct entry points into supplemental Module~6.
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=10mm and 10mm,
+  mod/.style={rectangle, draw=accent, thick, fill=hintback, rounded corners=2pt,
+               text width=5.2cm, align=center, inner sep=5pt, font=\footnotesize},
+  supp/.style={rectangle, draw=accent!75, dashed, thick, fill=white, rounded corners=2pt,
+                text width=5.2cm, align=center, inner sep=5pt, font=\footnotesize},
+  arr/.style={-{Latex[length=2.4mm]}, thick, color=accent},
+  darr/.style={-{Latex[length=2.2mm]}, dashed, thick, color=black!65}
+]
+\node[mod] (m1) {\textbf{M01: Geometry \&}\\\textbf{Variational Analysis}\\Ch.\,1--2 (F01--F06) $\cdot$ 11.5\,h};
+\node[mod, right=12mm of m1] (m2) {\textbf{M02: Formulations,}\\\textbf{Duality \& Relaxations}\\Ch.\,3--5 (F07--F17) $\cdot$ 22.7\,h};
+
+\node[mod, below=11mm of m1] (m3) {\textbf{M03: Robust Fitting,}\\\textbf{Statistics \& Kernels}\\Ch.\,6--7 (F18--F26) $\cdot$ 18.7\,h};
+\node[mod, below=11mm of m2] (m4) {\textbf{M04: Numerical Newton}\\\textbf{\& Interior-Point}\\Ch.\,8--10 (F27--F35) $\cdot$ 19.3\,h};
+
+\node[mod, below=11mm of m3] (m5) {\textbf{M05: Stochastic, Nonconvex}\\\textbf{\& Deep Learning}\\Ch.\,11 (F36--F39) $\cdot$ 9.0\,h};
+\node[supp, below=11mm of m4] (m6b) {\textbf{M06 (Ch.\,13): Spectral}\\\textbf{Graphs \& Tree Transport}\\S42--S43 $\cdot$ 4.0\,h (Supplemental)};
+
+\node[supp, below=10mm of m5] (m6a) {\textbf{M06 (Ch.\,12): Convex}\\\textbf{Research Workflow}\\S40--S41 $\cdot$ 4.0\,h (Supplemental)};
+
+\draw[arr] (m1) -- (m2);
+\draw[arr] (m2.south west) -- (m3.north east);
+\draw[arr] (m2) -- (m4);
+\draw[arr] (m3) -- (m5);
+\draw[arr] (m4.south west) -- (m5.north east);
+\draw[darr] (m5) -- (m6a);
+\draw[darr] (m4) -- (m6b);
+\draw[darr] (m2.east) to[out=-25,in=25] (m6b.east);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Why Ch.\,1--2 unite in M01:} Set geometry, cones, projection separation, and support probes lead directly into function curvature, conjugacy, infimal convolution, spectral majorization, and Bregman geometry.
+  \item \textbf{Why Ch.\,3--5 unite in M02:} Four cross-chapter prerequisite links (F09 uses F11 and F15; F10 and F14 both link F08 and F11; F15--F17 use F11) close 100\% internally inside M02.
+  \item \textbf{Why M03 and M04 can run in parallel:} Once M01--M02 (Tier~A) are finished, M03 (Ch.\,6--7, closing F18 $\leftrightarrow$ F23 $\leftrightarrow$ F20) and M04 (Ch.\,8--10, following F27 $\to$ F31 $\to$ F32 $\to$ F33--F35) have zero Tier~A cross-dependencies.
+  \item \textbf{Why M05 and M06 stay separate:} M05 (Ch.\,11) closes the essential deep-learning sequence (F36--F37) and 39-exercise core, whereas M06 isolates optional supplemental synthesis (Ch.\,12 after M05; Ch.\,13 ready directly after M02 + M04).
+\end{itemize}
+
+\chapter{Complete Study Pathways and Cross-Module Connections}\label{ch:pathways}
+
+\section*{Pathway 1 --- Essential Study Pathway (23 Tier A Exercises, 43.58\,h solving)}
+The schedule uses relative days. Day~1 is the day you begin the curriculum. Follow the suggested order to build on earlier exercises, and adjust the pace to your background, available time, and the difficulty of each exercise. Mathematical understanding takes priority over finishing on a given day.
+
+The essential pathway spans Days~1--23 (113.7\,min/day solving; $\approx$59\,h total study including solution review and reflection). Tier~B, C, and S exercises are optional and have no assigned study days.
+
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{@{}l l l l l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Study day} & \textbf{ID} & \textbf{Mod.} & \textbf{Ch.} & \textbf{Type} & \textbf{Title} & \textbf{Solve}\\
+\midrule\endhead
+Day~1 & F01 & M01 & Ch. 1 & Revision & Geometry of a feasible allocation set & 100\,m\\
+Day~2 & F02 & M01 & Ch. 1 & Research & What linear probes reveal about a set & 110\,m\\
+Day~3 & F03 & M01 & Ch. 2 & Revision & Convex loss and risk transformations & 110\,m\\
+Day~4 & F04 & M01 & Ch. 2 & Research & A residual model with two noise mechanisms & 120\,m\\
+Day~5 & F07 & M02 & Ch. 3 & Revision & A convex design model in several standard forms & 110\,m\\
+Day~6 & F08 & M02 & Ch. 3 & Research & Selecting a low dimensional subspace & 110\,m\\
+Day~7 & F11 & M02 & Ch. 4 & Revision & Primal and dual prices of a constrained fit & 110\,m\\
+Day~8 & F12 & M02 & Ch. 4 & Research & Replacing hard constraints by a loss term & 105\,m\\
+Day~9 & F13 & M02 & Ch. 4 & Research & Certifying irrelevant coordinates & 115\,m\\
+Day~10 & F15 & M02 & Ch. 5 & Revision & Flow, binary decisions and relaxation bounds & 110\,m\\
+Day~11 & F16 & M02 & Ch. 5 & Research & Transporting two finite distributions & 120\,m\\
+Day~12 & F18 & M03 & Ch. 6 & Revision & Recovering a contaminated signal & 110\,m\\
+Day~13 & F19 & M03 & Ch. 6 & Research & Learning an additive response curve & 110\,m\\
+Day~14 & F23 & M03 & Ch. 7 & Revision & Likelihood and information in a small sensing model & 120\,m\\
+Day~15 & F24 & M03 & Ch. 7 & Research & Learning through pairwise inner products & 120\,m\\
+Day~16 & F27 & M04 & Ch. 8 & Revision & Choosing and validating a descent step & 120\,m\\
+Day~17 & F28 & M04 & Ch. 8 & Research & Second order computation with many features & 115\,m\\
+Day~18 & F31 & M04 & Ch. 9 & Revision & Feasible and infeasible Newton steps in a flow model & 120\,m\\
+Day~19 & F32 & M04 & Ch. 9 & Research & Newton computation on correlation matrices & 120\,m\\
+Day~20 & F33 & M04 & Ch. 10 & Revision & Following a barrier path with certificates & 110\,m\\
+Day~21 & F34 & M04 & Ch. 10 & Research & A certificate before centering is complete & 120\,m\\
+Day~22 & F36 & M05 & Ch. 11 & Revision & A small stochastic training experiment & 120\,m\\
+Day~23 & F37 & M05 & Ch. 11 & Research & A convex subproblem for a nonconvex objective & 110\,m\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Pathway 2 --- Extended Research Pathway (12 Tier B Exercises, 25.50\,h solving)}
+Recommended after completing Pathway~1 at 2--3 sessions per week ($\approx$34.5\,h total study):
+\[
+\text{F05 (M01)} \to \text{F06 (M01)} \to \text{F09 (M02)} \to \text{F14 (M02)} \to \text{F17 (M02)} \to \text{F20 (M03)}
+\]
+\[
+\to \text{F21 (M03)} \to \text{F25 (M03)} \to \text{F26 (M03)} \to \text{F29 (M04)} \to \text{F30 (M04)} \to \text{F38 (M05)}.
+\]
+Note the two internal ordering checkpoints: F06 benefits from F07 (M02), F20 benefits from F23 (M03), and F38 explicitly reuses F26's allocation lemma.
+
+\section*{Pathway 3 --- Advanced Capstone Pathway (4 Tier C Exercises, 12.00\,h solving)}
+Each capstone requires 180\,min of sustained independent proof construction ($\approx$16\,h total study):
+\[
+\text{F10 (M02)} \longrightarrow \text{F22 (M03)} \longrightarrow \text{F35 (M04)} \longrightarrow \text{F39 (M05)}.
+\]
+Complete F10 before F22 so PSD extreme-point rank structure informs your analysis of quadratic-measurement relaxation gaps.
+
+\section*{Pathway 4 --- Supplemental Synthesis Pathway (4 Tier S Exercises in M06, 8.00\,h solving)}
+\begin{itemize}
+  \item \textbf{Track 4A --- Graph \& Transport Geometry (Ch.\,13, ready after M02 + M04):} S42 (110\,m) $\to$ S43 (130\,m).
+  \item \textbf{Track 4B --- Convex Research Workflow (Ch.\,12, ready after M05 including F39):} S40 (110\,m) $\to$ S41 (130\,m).
+\end{itemize}
+
+\section*{Cross-module mathematical bridges}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.28\linewidth} l >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Recurring Principle} & \textbf{Origin} & \textbf{Reinforcement Across Later Modules}\\
+\midrule\endhead
+Envelope \& conjugate duality & M01 (F02--F06) & M02 (F11--F12 dual norms/budgets), M03 (F20, F22, F24), M04 (F30 support convexity)\\
+Spectral \& PSD structure & M01 (F01, F03, F05) & M02 (F08, F10), M03 (F21--F23), M04 (F29, F32, F34), M05--M06 (F39, S41--S42)\\
+Dual gap certificates & M01 (F01e, F02) & M02 (F11, F13--F15), M04 (F33--F34 early SDP bounds), M06 (S40)\\
+Structured linear algebra & M02 (F15 incidence) & M04 (F28 low-rank, F31 Laplacian, F32 Hadamard), M06 (S42--S43)\\
+Reciprocal allocation & M01 (F03b) & M03 (F26b sensor design) $\leftrightarrow$ M05 (F38b importance sampling)\\
+Exactness vs.\ counterexamples & M01 (F01b, F02e) & M02 (F08, F10, F15--F17), M03 (F22), M05 (F37, F39), M06 (S41, S43)\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\appendix
+\renewcommand{\currentpart}{app}
+\chapter{Concept coverage matrix}\label{app:coverage}
+A concept counts as tested only when a subproblem requires a calculation, formulation, proof, algorithm or counterexample involving it; appearing in a solution is not enough. The table maps each printed subproblem to the concepts it tests. The source column uses the prefixes of Appendix~\ref{app:sources}.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+\textbf{Subproblem} & \textbf{Tier} & \textbf{Concepts actively tested} & \textbf{Published sources and original material}\\
+\midrule\endhead
+1.1(a) [M01] F01 & A & affine hull; relative interior; convexity & TB-2.7, TB-2.15, TB-2.23, TB-2.31, SL-Ch2\\
+1.1(b) [M01] & A & set operations; perspective; PSD cone & TB-2.7, TB-2.15, TB-2.23, TB-2.31, SL-Ch2\\
+1.1(c) [M01] & A & dual cones; generalized inequalities & TB-2.7, TB-2.15, TB-2.23, TB-2.31, SL-Ch2\\
+1.1(d) [M01] & A & Pareto order; minimum versus minimal & TB-2.7, TB-2.15, TB-2.23, TB-2.31, SL-Ch2\\
+1.1(e) [M01] & A & projection; separation; supporting planes & TB-2.7, TB-2.15, TB-2.23, TB-2.31, SL-Ch2\\
+1.1(f) [M01] & A & closedness; strict separation & TB-2.7, TB-2.15, TB-2.23, TB-2.31, SL-Ch2\\
+\addlinespace[2pt]
+1.2(a) [M01] F02 & A & support function; dual norm & ADD-2.15, TB-2.31, ORIGINAL-support-extension\\
+1.2(b) [M01] & A & supremum calculus; set operations & ADD-2.15, TB-2.31, ORIGINAL-support-extension\\
+1.2(c) [M01] & A & separation; closed convex hull & ADD-2.15, TB-2.31, ORIGINAL-support-extension\\
+1.2(d) [M01] & A & polar; bipolar; closure & ADD-2.15, TB-2.31, ORIGINAL-support-extension\\
+1.2(e) [M01] & A & counterexample; identifiability & ADD-2.15, TB-2.31, ORIGINAL-support-extension\\
+\addlinespace[2pt]
+2.1(a) [M01] F03 & A & convexity tests; matrix derivatives & TB-3.1, TB-3.13, TB-3.18, TB-3.22, TB-3.36, TB-3.43, SL-Ch3\\
+2.1(b) [M01] & A & composition; perspective; relative entropy; multivariate Hessian & TB-3.1, TB-3.13, TB-3.18, TB-3.22, TB-3.36, TB-3.43, SL-Ch3\\
+2.1(c) [M01] & A & conjugate; Fenchel inequality & TB-3.1, TB-3.13, TB-3.18, TB-3.22, TB-3.36, TB-3.43, SL-Ch3\\
+2.1(d) [M01] & A & partial minimization; coordinate convexity & TB-3.1, TB-3.13, TB-3.18, TB-3.22, TB-3.36, TB-3.43, SL-Ch3\\
+2.1(e) [M01] & A & quasiconvexity; linear fractional & TB-3.1, TB-3.13, TB-3.18, TB-3.22, TB-3.36, TB-3.43, SL-Ch3\\
+2.1(f) [M01] & A & log concavity; likelihood & TB-3.1, TB-3.13, TB-3.18, TB-3.22, TB-3.36, TB-3.43, SL-Ch3\\
+\addlinespace[2pt]
+2.2(a) [M01] F04 & A & partial minimization; separability & ADD-3.58, ADD-3.59\\
+2.2(b) [M01] & A & subgradient; proximal map & ADD-3.58, ADD-3.59\\
+2.2(c) [M01] & A & smoothing; clipping & ADD-3.58, ADD-3.59\\
+2.2(d) [M01] & A & conjugacy; infimal convolution & ADD-3.58, ADD-3.59\\
+2.2(e) [M01] & A & limits; properness; counterexample & ADD-3.58, ADD-3.59\\
+\addlinespace[2pt]
+2.3(a) [M01] F05 & B & symmetry; Jensen & ADD-3.23\\
+2.3(b) [M01] & B & spectral theorem; majorization & ADD-3.23\\
+2.3(c) [M01] & B & variational representation; spectral convexity & ADD-3.23\\
+2.3(d) [M01] & B & spectral loss; smooth maximum & ADD-3.23\\
+2.3(e) [M01] & B & counterexample; assumptions & ADD-3.23\\
+\addlinespace[2pt]
+2.4(a) [M01] F06 & B & Bregman divergence; convexity & ADD-8.20\\
+2.4(b) [M01] & B & algebraic identity; counterexample & ADD-8.20\\
+2.4(c) [M01] & B & projection; variational inequality & ADD-8.20\\
+2.4(d) [M01] & B & Legendre duality & ADD-8.20\\
+2.4(e) [M01] & B & mirror descent; algorithm derivation & ADD-8.20\\
+\addlinespace[2pt]
+3.1(a) [M02] F07 & A & first order optimality; global convex optimum & TB-4.3, TB-4.7, TB-4.11, TB-4.26, TB-4.40, TB-8.23, SL-Ch4, SL-Ch8\\
+3.1(b) [M02] & A & epigraph; equivalence & TB-4.3, TB-4.7, TB-4.11, TB-4.26, TB-4.40, TB-8.23, SL-Ch4, SL-Ch8\\
+3.1(c) [M02] & A & LP; QP; SOCP; SDP; Schur complement & TB-4.3, TB-4.7, TB-4.11, TB-4.26, TB-4.40, TB-8.23, SL-Ch4, SL-Ch8\\
+3.1(d) [M02] & A & GP; log transformation & TB-4.3, TB-4.7, TB-4.11, TB-4.26, TB-4.40, TB-8.23, SL-Ch4, SL-Ch8\\
+3.1(e) [M02] & A & quasiconvex bisection & TB-4.3, TB-4.7, TB-4.11, TB-4.26, TB-4.40, TB-8.23, SL-Ch4, SL-Ch8\\
+3.1(f) [M02] & A & SVM; Chebyshev center; scalarization & TB-4.3, TB-4.7, TB-4.11, TB-4.26, TB-4.40, TB-8.23, SL-Ch4, SL-Ch8\\
+\addlinespace[2pt]
+3.2(a) [M02] F08 & A & symmetrization; relaxation & ADD-4.31\\
+3.2(b) [M02] & A & extreme points; exchange argument & ADD-4.31\\
+3.2(c) [M02] & A & spectral reduction; exactness & ADD-4.31\\
+3.2(d) [M02] & A & degeneracy; assumptions & ADD-4.31\\
+3.2(e) [M02] & A & counterexample; limits & \\
+\addlinespace[2pt]
+3.3(a) [M02] F09 & B & group averaging; symmetry & TB-4.4, ADD-8.24\\
+3.3(b) [M02] & B & invariance; log determinant & TB-4.4, ADD-8.24\\
+3.3(c) [M02] & B & LP duality; robust containment & TB-4.4, ADD-8.24\\
+3.3(d) [M02] & B & dimension reduction; algorithm & TB-4.4, ADD-8.24\\
+3.3(e) [M02] & B & counterexample & TB-4.4, ADD-8.24\\
+\addlinespace[2pt]
+3.4(a) [M02] F10 & C & PSD faces; range & ADD-4.30\\
+3.4(b) [M02] & C & dimension count; extreme points & ADD-4.30\\
+3.4(c) [M02] & C & compactness; optimal face & ADD-4.30\\
+3.4(d) [M02] & C & QCQP relaxation; rank one & ADD-4.30\\
+3.4(e) [M02] & C & sharpness; Burer Monteiro limitations & ADD-4.30\\
+\addlinespace[2pt]
+4.1(a) [M02] F11 & A & Lagrangian; dual concavity; weak duality & TB-5.1, TB-5.5, TB-5.21, TB-5.32, SL-Ch5\\
+4.1(b) [M02] & A & Slater; attainment & TB-5.1, TB-5.5, TB-5.21, TB-5.32, SL-Ch5\\
+4.1(c) [M02] & A & KKT; complementarity & TB-5.1, TB-5.5, TB-5.21, TB-5.32, SL-Ch5\\
+4.1(d) [M02] & A & conjugate duality; splitting & TB-5.1, TB-5.5, TB-5.21, TB-5.32, SL-Ch5\\
+4.1(e) [M02] & A & sensitivity; perturbation & TB-5.1, TB-5.5, TB-5.21, TB-5.32, SL-Ch5\\
+4.1(f) [M02] & A & duality gap; counterexample & TB-5.1, TB-5.5, TB-5.21, TB-5.32, SL-Ch5\\
+\addlinespace[2pt]
+4.2(a) [M02] F12 & A & epigraph; dual budget & ADD-5.18\\
+4.2(b) [M02] & A & saddle bound; exact penalty & ADD-5.18\\
+4.2(c) [M02] & A & sharp threshold; counterexample & ADD-5.18\\
+4.2(d) [M02] & A & dual norm; generalization & ADD-5.18\\
+4.2(e) [M02] & A & assumption audit & ADD-5.18\\
+\addlinespace[2pt]
+4.3(a) [M02] F13 & A & norm conjugate; duality & ADD-5.26\\
+4.3(b) [M02] & A & subgradient; safe screening & ADD-5.26\\
+4.3(c) [M02] & A & Cauchy Schwarz; boundary case & ADD-5.26\\
+4.3(d) [M02] & A & strong concavity; gap certificate & ADD-5.26\\
+4.3(e) [M02] & A & counterexample; limitations & ADD-5.26\\
+\addlinespace[2pt]
+4.4(a) [M02] F14 & B & quadratic dual; range condition & ADD-5.6\\
+4.4(b) [M02] & B & global lower bound & ADD-5.6\\
+4.4(c) [M02] & B & reflection; second order condition & ADD-5.6\\
+4.4(d) [M02] & B & spectral algorithm & ADD-5.6\\
+4.4(e) [M02] & B & hard case; counterexample & ADD-5.6\\
+\addlinespace[2pt]
+5.1(a) [M02] F15 & A & network flow; LP & TB-4.12, TB-4.15, TB-5.13, TB-5.23, ADD-4.17, SL-LP\\
+5.1(b) [M02] & A & LP dual; node potentials & TB-4.12, TB-4.15, TB-5.13, TB-5.23, ADD-4.17, SL-LP\\
+5.1(c) [M02] & A & Farkas; strong duality & TB-4.12, TB-4.15, TB-5.13, TB-5.23, ADD-4.17, SL-LP\\
+5.1(d) [M02] & A & Boolean relaxation; ILP & TB-4.12, TB-4.15, TB-5.13, TB-5.23, ADD-4.17, SL-LP\\
+5.1(e) [M02] & A & Lagrangian relaxation & TB-4.12, TB-4.15, TB-5.13, TB-5.23, ADD-4.17, SL-LP\\
+5.1(f) [M02] & A & rounding; gap certificate & TB-4.12, TB-4.15, TB-5.13, TB-5.23, ADD-4.17, SL-LP\\
+\addlinespace[2pt]
+5.2(a) [M02] F16 & A & transport LP; duality & ADD-21.1\\
+5.2(b) [M02] & A & metric assumptions; counterexample & ADD-21.1\\
+5.2(c) [M02] & A & c transform; Lipschitz dual & ADD-21.1\\
+5.2(d) [M02] & A & dual metric proof & ADD-21.1\\
+5.2(e) [M02] & A & integrality; assignment & ADD-21.1\\
+\addlinespace[2pt]
+5.3(a) [M02] F17 & B & graph relaxation & ADD-19.8\\
+5.3(b) [M02] & B & monotonicity; exact relaxation & ADD-19.8\\
+5.3(c) [M02] & B & strict versus weak monotonicity & ADD-19.8\\
+5.3(d) [M02] & B & counterexample; domain & ADD-19.8\\
+5.3(e) [M02] & B & duality; shadow price & ADD-19.8\\
+\addlinespace[2pt]
+6.1(a) [M03] F18 & A & norm approximation; robust penalties & TB-6.2, TB-6.3, TB-6.6, TB-6.7, SL-Ch6\\
+6.1(b) [M03] & A & regularization; SVD; sparsity & TB-6.2, TB-6.3, TB-6.6, TB-6.7, SL-Ch6\\
+6.1(c) [M03] & A & TV; least norm & \\
+6.1(d) [M03] & A & worst case robustness; dual norm & \\
+6.1(e) [M03] & A & stochastic robust fitting & \\
+6.1(f) [M03] & A & tradeoff; limits & TB-6.2, TB-6.3, TB-6.6, TB-6.7, SL-Ch6\\
+\addlinespace[2pt]
+6.2(a) [M03] F19 & A & basis construction; continuity & ADD-6.18\\
+6.2(b) [M03] & A & total variation; sparsity & ADD-6.18\\
+6.2(c) [M03] & A & GAM; QP & ADD-6.18\\
+6.2(d) [M03] & A & computation; identifiability & ADD-6.18\\
+6.2(e) [M03] & A & generalization; convexity constraints & ADD-6.18\\
+\addlinespace[2pt]
+6.3(a) [M03] F20 & B & supremum; convexity & ADD-6.30\\
+6.3(b) [M03] & B & dual norm; robust counterpart & ADD-6.30\\
+6.3(c) [M03] & B & DCP; conic modeling & ADD-6.30\\
+6.3(d) [M03] & B & optimality; counterexample & ADD-6.30\\
+6.3(e) [M03] & B & subgradient; attainment & \\
+\addlinespace[2pt]
+6.4(a) [M03] F21 & B & hidden convexity; boundary & ADD-6.16\\
+6.4(b) [M03] & B & PSD variable; SOC & ADD-6.16\\
+6.4(c) [M03] & B & linear operator; identifiability & ADD-6.16\\
+6.4(d) [M03] & B & counterexample; generalization & ADD-6.16\\
+6.4(e) [M03] & B & assumptions & ADD-6.16\\
+\addlinespace[2pt]
+6.5(a) [M03] F22 & C & quadratic dual; conjugate & ADD-6.25\\
+6.5(b) [M03] & C & biduality; lifting & ADD-6.25\\
+6.5(c) [M03] & C & rank recovery; certificate & ADD-6.25\\
+6.5(d) [M03] & C & robust penalty & ADD-6.25\\
+6.5(e) [M03] & C & gap construction; counterexample & ADD-6.25\\
+\addlinespace[2pt]
+7.1(a) [M03] F23 & A & MLE; MAP & TB-7.1, TB-7.3, TB-7.4, TB-7.13, ADD-7.3, ADD-7.22, SL-Ch7\\
+7.1(b) [M03] & A & logistic; probit; exponential family & TB-7.1, TB-7.3, TB-7.4, TB-7.13, ADD-7.3, ADD-7.22, SL-Ch7\\
+7.1(c) [M03] & A & precision estimation; log determinant & TB-7.1, TB-7.3, TB-7.4, TB-7.13, ADD-7.3, ADD-7.22, SL-Ch7\\
+7.1(d) [M03] & A & hypothesis testing; LP & TB-7.1, TB-7.3, TB-7.4, TB-7.13, ADD-7.3, ADD-7.22, SL-Ch7\\
+7.1(e) [M03] & A & experiment design & TB-7.1, TB-7.3, TB-7.4, TB-7.13, ADD-7.3, ADD-7.22, SL-Ch7\\
+7.1(f) [M03] & A & Poisson MLE; regularization limit & TB-7.1, TB-7.3, TB-7.4, TB-7.13, ADD-7.3, ADD-7.22, SL-Ch7\\
+\addlinespace[2pt]
+7.2(a) [M03] F24 & A & Fenchel duality; Gram matrix & ADD-7.30\\
+7.2(b) [M03] & A & representer theorem & ADD-7.30\\
+7.2(c) [M03] & A & orthogonal projection; proof comparison & ADD-7.30\\
+7.2(d) [M03] & A & kernel algorithms & ADD-7.30\\
+7.2(e) [M03] & A & counterexample; regularization geometry & ADD-7.30\\
+\addlinespace[2pt]
+7.3(a) [M03] F25 & B & infimum expectation order & ADD-4.28\\
+7.3(b) [M03] & B & sample mean; variance & ADD-4.28\\
+7.3(c) [M03] & B & exchangeability; leave one out & ADD-4.28\\
+7.3(d) [M03] & B & infimum inequality & ADD-4.28\\
+7.3(e) [M03] & B & counterexample; validation & ADD-4.28\\
+\addlinespace[2pt]
+7.4(a) [M03] F26 & B & variational lifting; pseudoinverse & ADD-7.25\\
+7.4(b) [M03] & B & minimization order; Cauchy Schwarz & ADD-7.25\\
+7.4(c) [M03] & B & LP sparsity & ADD-7.25\\
+7.4(d) [M03] & B & range condition; Schur complement & ADD-7.25\\
+7.4(e) [M03] & B & complexity audit & ADD-7.25\\
+\addlinespace[2pt]
+8.1(a) [M04] F27 & A & strong convexity; smoothness & TB-9.5, TB-9.7, TB-9.9, TB-9.10, TB-9.15, SL-Ch9, SL-AppB\\
+8.1(b) [M04] & A & line search; domain & TB-9.5, TB-9.7, TB-9.9, TB-9.10, TB-9.15, SL-Ch9, SL-AppB\\
+8.1(c) [M04] & A & dual norms; steepest descent & TB-9.5, TB-9.7, TB-9.9, TB-9.10, TB-9.15, SL-Ch9, SL-AppB\\
+8.1(d) [M04] & A & Newton decrement; affine invariance & TB-9.5, TB-9.7, TB-9.9, TB-9.10, TB-9.15, SL-Ch9, SL-AppB\\
+8.1(e) [M04] & A & convergence; self concordance & TB-9.5, TB-9.7, TB-9.9, TB-9.10, TB-9.15, SL-Ch9, SL-AppB\\
+8.1(f) [M04] & A & factor solve; flops; sparsity & TB-9.5, TB-9.7, TB-9.9, TB-9.10, TB-9.15, SL-Ch9, SL-AppB\\
+\addlinespace[2pt]
+8.2(a) [M04] F28 & A & softmax derivatives; Hessian & ADD-9.6\\
+8.2(b) [M04] & A & covariance; rank & ADD-9.6\\
+8.2(c) [M04] & A & PSD factorization; Householder reflector; rank-sized Newton solve & ADD-9.6\\
+8.2(d) [M04] & A & complexity & ADD-9.6\\
+8.2(e) [M04] & A & regularization; nullspace & ADD-9.6\\
+\addlinespace[2pt]
+8.3(a) [M04] F29 & B & conditioning; congruence & ADD-21.26, ADD-5.14\\
+8.3(b) [M04] & B & hidden convexity; SDP & ADD-21.26, ADD-5.14\\
+8.3(c) [M04] & B & Kantorovich; sharp inequality & ADD-21.26, ADD-5.14\\
+8.3(d) [M04] & B & convergence rate & ADD-21.26, ADD-5.14\\
+8.3(e) [M04] & B & preconditioning; SDP certificate; Jacobi counterexample & ADD-21.26, ADD-5.14\\
+\addlinespace[2pt]
+8.4(a) [M04] F30 & B & support function; convexity & ADD-9.1\\
+8.4(b) [M04] & B & differentiability; boundary & ADD-9.1\\
+8.4(c) [M04] & B & exact trajectory; counterexample & ADD-9.1\\
+8.4(d) [M04] & B & stationarity; limits & ADD-9.1\\
+8.4(e) [M04] & B & algorithmic limitations & ADD-9.1\\
+\addlinespace[2pt]
+9.1(a) [M04] F31 & A & KKT; reduced Hessian & TB-10.1, TB-10.2, TB-10.6, TB-10.9, SL-Ch10\\
+9.1(b) [M04] & A & null space; decrement & TB-10.1, TB-10.2, TB-10.6, TB-10.9, SL-Ch10\\
+9.1(c) [M04] & A & Schur complement; graph Laplacian & TB-10.1, TB-10.2, TB-10.6, TB-10.9, SL-Ch10\\
+9.1(d) [M04] & A & infeasible start; residual & TB-10.1, TB-10.2, TB-10.6, TB-10.9, SL-Ch10\\
+9.1(e) [M04] & A & augmentation; equivalence & TB-10.1, TB-10.2, TB-10.6, TB-10.9, SL-Ch10\\
+9.1(f) [M04] & A & closed sublevel; assumption audit & TB-10.1, TB-10.2, TB-10.6, TB-10.9, SL-Ch10\\
+\addlinespace[2pt]
+9.2(a) [M04] F32 & A & matrix calculus; KKT & ADD-10.2\\
+9.2(b) [M04] & A & Hadamard product; elimination & ADD-10.2\\
+9.2(c) [M04] & A & positivity; linear operator & ADD-10.2\\
+9.2(d) [M04] & A & line search; complexity & ADD-10.2\\
+9.2(e) [M04] & A & dual Newton; matrix duality & ADD-10.2\\
+\addlinespace[2pt]
+10.1(a) [M04] F33 & A & barrier; central path & TB-11.1, TB-11.2, TB-11.4, TB-11.5, TB-11.16, SL-Ch11\\
+10.1(b) [M04] & A & duality gap; stopping & TB-11.1, TB-11.2, TB-11.4, TB-11.5, TB-11.16, SL-Ch11\\
+10.1(c) [M04] & A & path following & TB-11.1, TB-11.2, TB-11.4, TB-11.5, TB-11.16, SL-Ch11\\
+10.1(d) [M04] & A & Phase I & TB-11.1, TB-11.2, TB-11.4, TB-11.5, TB-11.16, SL-Ch11\\
+10.1(e) [M04] & A & complexity; cone degree; primal dual & TB-11.1, TB-11.2, TB-11.4, TB-11.5, TB-11.16, SL-Ch11\\
+10.1(f) [M04] & A & counterexample; attainment & TB-11.1, TB-11.2, TB-11.4, TB-11.5, TB-11.16, SL-Ch11\\
+\addlinespace[2pt]
+10.2(a) [M04] F34 & A & matrix derivatives; barrier sign & ADD-11.4\\
+10.2(b) [M04] & A & Newton equation; certificate repair & ADD-11.4\\
+10.2(c) [M04] & A & PSD congruence & ADD-11.4\\
+10.2(d) [M04] & A & Newton decrement; norm inequality & ADD-11.4\\
+10.2(e) [M04] & A & duality gap; counterexample & ADD-11.4\\
+\addlinespace[2pt]
+10.3(a) [M04] F35 & C & directional calculus; self concordance & ADD-11.12\\
+10.3(b) [M04] & C & derivative inequality & ADD-11.12\\
+10.3(c) [M04] & C & relative entropy; factorization & ADD-11.12\\
+10.3(d) [M04] & C & exponential cone; homogeneity & ADD-11.12\\
+10.3(e) [M04] & C & conic modeling; application & ADD-11.12\\
+\addlinespace[2pt]
+11.1(a) [M05] F36 & A & SGD; variance & ---\\
+11.1(b) [M05] & A & descent versus expectation & ---\\
+11.1(c) [M05] & A & momentum; local dynamics & ---\\
+11.1(d) [M05] & A & Adam; bias correction & ---\\
+11.1(e) [M05] & A & Glorot; variance propagation & ---\\
+11.1(f) [M05] & A & batch normalization; scale symmetry & ---\\
+\addlinespace[2pt]
+11.2(a) [M05] F37 & A & DC model; majorization & ADD-22.1\\
+11.2(b) [M05] & A & monotone descent & ADD-22.1\\
+11.2(c) [M05] & A & algorithm derivation; power iteration & ADD-22.1\\
+11.2(d) [M05] & A & counterexample; stationarity & ADD-22.1\\
+11.2(e) [M05] & A & generalization; limitations & ADD-22.1\\
+\addlinespace[2pt]
+11.3(a) [M05] F38 & B & importance sampling; unbiasedness & ORIGINAL-geometry-variance-extension\\
+11.3(b) [M05] & B & Cauchy Schwarz; variance design & ORIGINAL-geometry-variance-extension\\
+11.3(c) [M05] & B & weighted covariance; stale importance sampling; variance bound & ORIGINAL-geometry-variance-extension\\
+11.3(d) [M05] & B & expected descent; curvature & ORIGINAL-geometry-variance-extension\\
+11.3(e) [M05] & B & KKT; algorithm design & ORIGINAL-geometry-variance-extension\\
+\addlinespace[2pt]
+11.4(a) [M05] F39 & C & symmetry; Hessian & ORIGINAL-depth-and-matrix-generalization\\
+11.4(b) [M05] & C & AM GM; balanced factors & ORIGINAL-depth-and-matrix-generalization\\
+11.4(c) [M05] & C & gradient flow; conservation & ORIGINAL-depth-and-matrix-generalization\\
+11.4(d) [M05] & C & discrete dynamics; stability & ORIGINAL-depth-and-matrix-generalization\\
+11.4(e) [M05] & C & matrix factorization; nuclear norm; degenerate saddle & \\
+\addlinespace[2pt]
+12.1(a) [M06] S40 & S & Prototype a tractable convex fitting model & Slide 12.1 and 12.4; essential synthesis\\
+12.1(b) [M06] & S & Interpret optimality and dual lower bounds & Slide 12.2 and 12.4; essential synthesis\\
+12.1(c) [M06] & S & Execute and assess a numerical method & Slide 12.3 and 12.4; important synthesis\\
+12.1(d) [M06] & S & Interpret optimality and dual lower bounds; Execute and assess a numerical method & Slide 12.2 and 12.4; essential synthesis; Slide 12.3 and 12.4; important synthesis\\
+12.1(e) [M06] & S & Test an uncertainty model & Slide 12.1; ADD-6.10 design reference\\
+12.1(f) [M06] & S & Test an uncertainty model & Slide 12.1; ADD-6.10 design reference\\
+\addlinespace[2pt]
+12.2(a) [M06] S41 & S & Recognize convex structure behind nonconvex parameters & Slide 12.4\\
+12.2(b) [M06] & S & Recognize convex structure behind nonconvex parameters & Slide 12.4\\
+12.2(c) [M06] & S & Interpret optimality and dual lower bounds; Recognize convex structure behind nonconvex parameters & Slide 12.2 and 12.4; essential synthesis; Slide 12.4\\
+12.2(d) [M06] & S & Recognize convex structure behind nonconvex parameters; Check representability and algorithmic limitations & Slide 12.1–12.4; original; Slide 12.4\\
+12.2(e) [M06] & S & Recognize convex structure behind nonconvex parameters; Check representability and algorithmic limitations & Slide 12.1–12.4; original; Slide 12.4\\
+\addlinespace[2pt]
+13.1(a) [M06] S42 & S & Incidence energy, kernel and Rayleigh quotient & Revision; ADD-19.6 pp. 266–267; F31 prerequisite\\
+13.1(b) [M06] & S & Algebraic-connectivity SDP and concavity & Revision; ADD-19.6 pp. 266–267\\
+13.1(c) [M06] & S & Algebraic-connectivity SDP and concavity & Revision; ADD-19.6 pp. 266–267\\
+13.1(d) [M06] & S & Finite transport LP and two-potential dual & Revision; ADD-21.1 pp. 292–293; F16 prerequisite\\
+13.1(e) [M06] & S & Finite transport LP and two-potential dual; Primal transport and Lipschitz-potential certificates & Revision/research bridge; ADD-21.1; Revision; ADD-21.1 pp. 292–293; F16 prerequisite\\
+13.1(f) [M06] & S & Electrical energy, reciprocal conductance and transport across a bottleneck & Revision synthesis; F31 elimination and original limit\\
+\addlinespace[2pt]
+13.2(a) [M06] S43 & S & Tree cut conservation and unique edge flow & Research discovery; original extension\\
+13.2(b) [M06] & S & Tree cut conservation and unique edge flow; Exact tree transport formula and linear-time evaluation & Research discovery; original extension\\
+13.2(c) [M06] & S & Primal transport and Lipschitz-potential certificates; Exact tree transport formula and linear-time evaluation & Research discovery; original extension; Revision/research bridge; ADD-21.1\\
+13.2(d) [M06] & S & Primal transport and Lipschitz-potential certificates; Exact tree transport formula and linear-time evaluation & Research discovery; original extension; Revision/research bridge; ADD-21.1\\
+13.2(e) [M06] & S & Cycle limitation and general graph transshipment & Research limitation; original extension\\
+\addlinespace[2pt]
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\paragraph{Declared coverage gaps.}
+The approved ledger records these boundaries. Each topic is tested elsewhere in part, but the item named in the right-hand column is not claimed as tested.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Essential concept} & \textbf{Recorded boundary}\\
+\midrule\endhead
+Supporting Hyperplane Theorem (and Converse Supporting Hyperplane Theorem) & Supporting boundary distinction tested; full converse theorem proof remains a gap.\\
+Scalar \& vector composition rules: $f(x) = h(g_1(x),\dots,g_k(x))$ & Extended-domain monotonicity included; full necessity theorem is a gap.\\
+Standard problem hierarchy: LP $\subset$ QP $\subset$ QCQP $\subset$ SOCP $\subset$ SDP $\subset$ Conic form & Convex hierarchy tested; Gaussian chance constraint not actively derived (gap).\\
+Penalty function approximation $\min \sum \phi(r_i)$: deadzone-linear, log-barrier, Huber penalty & Huber and norm variants tested; deadzone/log-barrier residual penalty computations remain gap.\\
+Logistic regression (binary \& multiclass) and Probit regression & Binary logistic/probit tested; multiclass softmax NLL is used structurally in F28, full multiclass derivation is a gap.\\
+Euclidean projection onto convex sets, uniqueness under strictly convex norm, variational inequality $(z-x)^T(y-x) \le 0$, closed-form projections onto cones ($\mathbb{R}_+^n, \mathbb{S}_+^n$, SOC) \& simplex & Projection VI tested; explicit SOC/PSD/simplex projection formulas are an identified gap.\\
+Linear discrimination, robust linear discrimination (max-margin), Support Vector Machine (SVM) with hinge loss, nonlinear (quadratic/polynomial) discrimination & Hard/soft margins tested; polynomial discrimination is an identified gap.\\
+Flop counts \& BLAS hierarchy (Level 1 $O(n)$, Level 2 $O(n^2)$, Level 3 $O(n^3)$); memory-hierarchy effects & Dense factorization/solve counts tested; full BLAS/memory-hierarchy benchmark is a gap.\\
+Gradient descent linear convergence: $f(x^{(k)}) - p^\star \le c^k (f(x^{(0)}) - p^\star)$, with sharp quadratic rate $c = ((M-m)/(M+m))^2$ (exact LS) and $c = 1 - \min\{2m\alpha, 2\beta\alpha m/M\}$ (backtracking) & Constant-step rate tested in A; the sharp exact-search rate is recalled and applied in Tier B F29. The backtracking-rate derivation is a gap.\\
+Phase I methods to find strictly feasible starting point: Basic Phase I ($\min s$ s.t. $f_i(x) \le s, Ax=b$) and Sum-of-infeasibilities Phase I ($\min \mathbf{1}^T s$ s.t. $f_i(x) \le s_i, s \succeq 0$) & Scalar-slack Phase I tested; sum-of-infeasibilities variant is a gap.\\
+Full primal–dual interior-point Newton system & Assembly and comparison of the full primal–dual Newton systems are gaps.\\
+Stochastic Gradient Descent (SGD) \& minibatch variance: unbiasedness ($\mathbb{E}[\hat{g}] = g$) does NOT guarantee per-step descent; with-replacement vs. without-replacement variance gap & One-step behavior tested. Multi-step SGD convergence and rates are gaps.\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+The supplied materials also do not establish whether simplex tableaux, branch-and-bound, cutting planes, total-unimodularity proofs or max-flow/min-cut are examinable; the workbook neither asserts that they are examinable nor that they are covered.
+
+\chapter{Transferable technique index}\label{app:techniques}
+Techniques are listed alphabetically, each with the exercises whose solution depends on it. \textbf{Spoiler warning:} a technique name can reveal the key step of an exercise; consult this index after attempting the exercise, or when reviewing a technique across the course.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Technique} & \textbf{Exercises}\\
+\midrule\endhead
+AM GM & 11.4~(F39) [M05]\\
+Basis construction & 6.2~(F19) [M03]\\
+Biduality & 6.5~(F22) [M03]\\
+Bregman geometry & 2.4~(F06) [M01]\\
+C transform & 5.2~(F16) [M02]\\
+Cauchy Schwarz & 11.3~(F38) [M05]\\
+Central path & 10.1~(F33) [M04]\\
+Certificate & 10.2~(F34) [M04]\\
+Compactness & 3.4~(F10) [M02]\\
+Complexity & 8.2~(F28) [M04], 9.2~(F32) [M04], 10.1~(F33) [M04], 13.2~(S43) [M06]\\
+Composition & 2.1~(F03) [M01]\\
+Cone duality & 1.1~(F01) [M01]\\
+Conic encoding & 10.3~(F35) [M04]\\
+Conic reformulation & 3.1~(F07) [M02]\\
+Conjugacy & 2.1~(F03) [M01], 2.2~(F04) [M01]\\
+Convex regression & 6.2~(F19) [M03]\\
+Counterexample & 1.2~(F02) [M01], 4.2~(F12) [M02], 5.2~(F16) [M02], 5.3~(F17) [M02], 6.5~(F22) [M03], 7.3~(F25) [M03], 8.4~(F30) [M04], 11.2~(F37) [M05], 12.2~(S41) [M06], 13.2~(S43) [M06]\\
+Covariance & 11.3~(F38) [M05]\\
+Cut conservation & 13.2~(S43) [M06]\\
+Definition audit & 1.1~(F01) [M01]\\
+Dimension count & 3.4~(F10) [M02]\\
+Dual budget & 4.2~(F12) [M02]\\
+Dual norm & 6.3~(F20) [M03], 12.2~(S41) [M06]\\
+Duality & 4.3~(F13) [M02]\\
+Epigraph & 3.1~(F07) [M02]\\
+Exact recurrence & 8.4~(F30) [M04]\\
+Exactness & 4.2~(F12) [M02]\\
+Exchange argument & 3.2~(F08) [M02]\\
+Expectation order & 7.3~(F25) [M03]\\
+Extreme point & 3.2~(F08) [M02]\\
+Factorization & 8.1~(F27) [M04]\\
+Farkas & 5.1~(F15) [M02]\\
+Fenchel duality & 7.2~(F24) [M03]\\
+Fenchel equality & 2.4~(F06) [M01]\\
+Gap certificate & 10.1~(F33) [M04], 12.1~(S40) [M06]\\
+Gradient flow & 11.4~(F39) [M05]\\
+Graph Laplacian & 9.1~(F31) [M04], 13.1~(S42) [M06]\\
+Group averaging & 3.3~(F09) [M02]\\
+Hadamard Schur & 9.2~(F32) [M04]\\
+Hessian test & 2.1~(F03) [M01]\\
+Hidden convexity & 6.4~(F21) [M03], 12.2~(S41) [M06]\\
+Identifiability & 6.4~(F21) [M03]\\
+Infimal convolution & 2.2~(F04) [M01]\\
+Information matrix & 7.1~(F23) [M03]\\
+Kernelization & 7.2~(F24) [M03]\\
+KKT & 4.1~(F11) [M02], 12.1~(S40) [M06]\\
+KKT algebra & 9.1~(F31) [M04]\\
+KKT sampling & 11.3~(F38) [M05]\\
+Lagrangian & 4.1~(F11) [M02]\\
+Leave one out & 7.3~(F25) [M03]\\
+Likelihood & 7.1~(F23) [M03]\\
+Line search & 8.1~(F27) [M04]\\
+Local dynamics & 11.4~(F39) [M05]\\
+Local model & 8.1~(F27) [M04]\\
+Low rank curvature & 8.2~(F28) [M04]\\
+LP duality & 3.3~(F09) [M02], 5.1~(F15) [M02]\\
+LP sparsity & 7.4~(F26) [M03]\\
+Majorization & 2.3~(F05) [M01]\\
+Majorization minimization & 11.2~(F37) [M05]\\
+Matrix calculus & 9.2~(F32) [M04]\\
+Minimization order & 7.4~(F26) [M03]\\
+Mirror update & 2.4~(F06) [M01]\\
+Monotone repair & 5.3~(F17) [M02]\\
+Network modeling & 5.3~(F17) [M02]\\
+Newton correction & 10.2~(F34) [M04]\\
+Nonconvex duality & 4.4~(F14) [M02]\\
+Norm reformulation & 6.1~(F18) [M03]\\
+Null space & 9.1~(F31) [M04]\\
+Optimality & 3.1~(F07) [M02]\\
+Parameterization & 11.1~(F36) [M05]\\
+Power iteration & 11.2~(F37) [M05]\\
+Precision parameterization & 7.1~(F23) [M03]\\
+Preconditioning & 8.3~(F29) [M04]\\
+Projection & 1.1~(F01) [M01], 7.2~(F24) [M03]\\
+PSD congruence & 10.2~(F34) [M04]\\
+PSD faces & 3.4~(F10) [M02]\\
+Rank certificate & 6.5~(F22) [M03]\\
+Reflection & 4.4~(F14) [M02]\\
+Regularization & 6.1~(F18) [M03]\\
+Relaxation & 5.1~(F15) [M02]\\
+Robust counterpart & 6.1~(F18) [M03], 6.3~(F20) [M03], 12.1~(S40) [M06]\\
+Root stability & 11.1~(F36) [M05]\\
+Safe screening & 4.3~(F13) [M02]\\
+SDP scaling & 8.3~(F29) [M04]\\
+Secular equation & 4.4~(F14) [M02]\\
+Self concordance & 10.3~(F35) [M04]\\
+Sensitivity & 4.1~(F11) [M02]\\
+Separation & 1.2~(F02) [M01]\\
+Sharp inequality & 8.3~(F29) [M04]\\
+SOC epigraph & 6.4~(F21) [M03]\\
+Spectral reduction & 3.2~(F08) [M02], 12.2~(S41) [M06]\\
+Spectral theorem & 2.3~(F05) [M01]\\
+Strong concavity & 4.3~(F13) [M02]\\
+Subgradient & 2.2~(F04) [M01], 6.3~(F20) [M03], 12.1~(S40) [M06]\\
+Support function & 8.4~(F30) [M04]\\
+Support functions & 1.2~(F02) [M01]\\
+Symmetry & 11.4~(F39) [M05]\\
+Third derivatives & 10.3~(F35) [M04]\\
+Transport duality & 5.2~(F16) [M02], 13.1~(S42) [M06], 13.2~(S43) [M06]\\
+Variable elimination & 3.3~(F09) [M02], 13.1~(S42) [M06]\\
+Variance & 11.1~(F36) [M05]\\
+Variation penalty & 6.2~(F19) [M03]\\
+Variational lifting & 7.4~(F26) [M03]\\
+Variational representation & 2.3~(F05) [M01], 12.2~(S41) [M06], 13.1~(S42) [M06]\\
+Woodbury & 8.2~(F28) [M04]\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\chapter{Source inventory}\label{app:sources}
+Textbook and additional exercises have separate numbering and distinct prefixes. Exercise attributions identify the source material adapted and the material developed for this workbook. See \path{SOURCES.md} in the repository for links.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Prefix} & \textbf{Document}\\
+\midrule\endhead
+TB- & S.~Boyd and L.~Vandenberghe, \emph{Convex Optimization} --- Solutions Manual (\path{cvxbook_solutions.pdf}, 310 pp.). Original textbook exercise numbers; PDF page numbers as printed in each attribution.\\
+ADD- & S.~Boyd and L.~Vandenberghe, \emph{Additional Exercises for Convex Optimization}, 15 February 2026 (\path{additional_exercises.pdf}, 316 pp.; printed page = PDF page).\\
+SL- / LECTURE & S.~Boyd, L.~Vandenberghe and P.~Nobel, revised lecture slides (\path{bv_cvxslides.pdf}, 402 pp.; slide numbers \emph{chapter.slide}).\\
+ORIGINAL & Material newly constructed for this workbook; each attribution states what is new.\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+The underlying textbook is S.~Boyd and L.~Vandenberghe, \href{https://web.stanford.edu/~boyd/cvxbook/}{\emph{Convex Optimization}}, Cambridge University Press, 2004.
+
+\section*{Sources used by each printed exercise}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Exercise} & \textbf{Seeds cited in its attribution}\\
+\midrule\endhead
+1.1 [M01] F01 & TB-2.7, TB-2.15, TB-2.23, TB-2.31\\
+1.2 [M01] F02 & TB-2.31, ADD-2.15\\
+2.1 [M01] F03 & TB-3.1, TB-3.13, TB-3.18, TB-3.22, TB-3.36, TB-3.43\\
+2.2 [M01] F04 & ADD-3.58, ADD-3.59\\
+2.3 [M01] F05 & ADD-3.23\\
+2.4 [M01] F06 & ADD-8.20\\
+3.1 [M02] F07 & TB-4.3, TB-4.7, TB-4.11, TB-4.26, TB-4.40, TB-8.23\\
+3.2 [M02] F08 & ADD-4.31\\
+3.3 [M02] F09 & TB-4.4, ADD-8.24\\
+3.4 [M02] F10 & ADD-4.30\\
+4.1 [M02] F11 & TB-5.1, TB-5.5, TB-5.21, TB-5.32\\
+4.2 [M02] F12 & TB-5.21, ADD-5.18\\
+4.3 [M02] F13 & ADD-5.26\\
+4.4 [M02] F14 & ADD-5.6\\
+5.1 [M02] F15 & TB-4.12, TB-4.15, TB-5.13, TB-5.23, ADD-4.17, LECTURE\\
+5.2 [M02] F16 & ADD-21.1, LECTURE\\
+5.3 [M02] F17 & ADD-19.8, LECTURE\\
+6.1 [M03] F18 & TB-6.2, TB-6.3, TB-6.6, TB-6.7, LECTURE\\
+6.2 [M03] F19 & ADD-6.18, LECTURE\\
+6.3 [M03] F20 & ADD-6.30, LECTURE\\
+6.4 [M03] F21 & ADD-6.16, LECTURE\\
+6.5 [M03] F22 & ADD-6.25, LECTURE\\
+7.1 [M03] F23 & TB-7.1, TB-7.3, TB-7.4, TB-7.13, ADD-7.3, ADD-7.22, LECTURE\\
+7.2 [M03] F24 & ADD-7.30, LECTURE\\
+7.3 [M03] F25 & ADD-4.28, LECTURE\\
+7.4 [M03] F26 & ADD-7.25, LECTURE\\
+8.1 [M04] F27 & TB-9.5, TB-9.7, TB-9.9, TB-9.10, TB-9.15, LECTURE\\
+8.2 [M04] F28 & ADD-9.6, LECTURE\\
+8.3 [M04] F29 & ADD-5.14, ADD-21.26, LECTURE\\
+8.4 [M04] F30 & ADD-9.1, LECTURE\\
+9.1 [M04] F31 & TB-10.1, TB-10.2, TB-10.6, TB-10.9, LECTURE\\
+9.2 [M04] F32 & ADD-10.2, LECTURE\\
+10.1 [M04] F33 & TB-11.1, TB-11.2, TB-11.4, TB-11.5, TB-11.16, LECTURE\\
+10.2 [M04] F34 & ADD-11.4, LECTURE\\
+10.3 [M04] F35 & ADD-11.12, LECTURE\\
+11.1 [M05] F36 & LECTURE\\
+11.2 [M05] F37 & ADD-22.1, LECTURE\\
+11.3 [M05] F38 & LECTURE\\
+11.4 [M05] F39 & LECTURE\\
+12.1 [M06] S40 & ADD-6.10, LECTURE\\
+12.2 [M06] S41 & LECTURE\\
+13.1 [M06] S42 & ADD-19.6, ADD-21.1, LECTURE\\
+13.2 [M06] S43 & ADD-19.6, ADD-21.1, ADD-21.25, LECTURE\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\chapter{Optional supplementary questions}\label{app:supplementary}
+None of the questions below counts toward the exercise budget or the time estimates.
+
+\begin{fullonly}
+In this edition each optional research extension is printed at the end of its exercise's research reflection; this list locates them.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Optional research extension} & \textbf{Module}\\
+\midrule\endhead
+1.1 [M01] F01 & Changing the projection metric & M01\\
+1.2 [M01] F02 & Quantify inconsistency & M01\\
+2.1 [M01] F03 & A binary score in dual coordinates & M01\\
+2.2 [M01] F04 & A grouped error & M01\\
+2.3 [M01] F05 & Rectangular singular values & M01\\
+2.4 [M01] F06 & Cumulative linear losses & M01\\
+3.1 [M02] F07 & Uncertain features & M02\\
+3.2 [M02] F08 & The entire relaxation set & M02\\
+3.3 [M02] F09 & Several aligned ellipsoids & M02\\
+3.4 [M02] F10 & Active inequalities & M02\\
+4.1 [M02] F11 & Trace the active set globally & M02\\
+4.2 [M02] F12 & When is the value preserved? & M02\\
+4.3 [M02] F13 & A weighted squared residual & M02\\
+4.4 [M02] F14 & Ellipsoidal trust region & M02\\
+5.1 [M02] F15 & Keep the same unit demand and exclusivity constraint, but use positive capacities … & M02\\
+5.2 [M02] F16 & If $C$ is symmetric with positive off-diagonal entries but is not necessarily … & M02\\
+5.3 [M02] F17 & Add an upper capacity on every $u_j$ and determine whether the repair … & M02\\
+6.1 [M03] F18 & For the same constant calibration $b=(0,0,1,9)$, use the deadzone loss $\psi(r)=(|r|-1)_+$ and, … & M03\\
+6.2 [M03] F19 & Replace the squared loss by $N^{-1}\sum_iH_1(y_i-D_i\beta)$ with Huber normalization from F18, keep … & M03\\
+6.3 [M03] F20 & Add a free unperturbed intercept $b$ to $\theta^Tx+b$. & M03\\
+6.4 [M03] F21 & For $\eta>0$, add $\eta\operatorname{tr}P$ to $J(P)$. & M03\\
+6.5 [M03] F22 & Replace the hard radius bound by a trace penalty in both models: … & M03\\
+7.1 [M03] F23 & Derive the full Neyman–Pearson detector for the two-outcome table, then find its … & M03\\
+7.2 [M03] F24 & In the projection argument, replace the squared norm by a nondecreasing function … & M03\\
+7.3 [M03] F25 & For a finite decision set and bounded losses, use the strong law … & M03\\
+7.4 [M03] F26 & Replace the simplex budget by unequal sensor costs $\sum_jd_jx_j=1$ with $d_j>0$; derive … & M03\\
+8.1 [M04] F27 & Derive the unnormalized steepest direction in each norm and a backtracking linear-rate … & M04\\
+8.2 [M04] F28 & Replace $\mu I$ with an easily invertible positive diagonal matrix and derive … & M04\\
+8.3 [M04] F29 & For a block-diagonal preconditioner class, formulate a fixed-condition-number feasibility test and identify … & M04\\
+8.4 [M04] F30 & Add a compact convex constraint containing the initial point and a portion … & M04\\
+9.1 [M04] F31 & For the triangle, derive the one-dimensional reduced Newton solve and compare its … & M04\\
+9.2 [M04] F32 & For $n=10$, draw an $n\times n$ matrix $G$ with independent standard-normal entries … & M04\\
+10.1 [M04] F33 & Form the sum-of-infeasibilities Phase I variant and explain why an optimum of … & M04\\
+10.2 [M04] F34 & Design a line search that maintains the exact $\lambda_{\max}(B)\le1$ test and compare … & M04\\
+10.3 [M04] F35 & For a family of perspective functions $f(y,z)=z\varphi(y/z)$, derive a condition on $\varphi'''$ … & M04\\
+11.1 [M05] F36 & Repeat part (b) for a two-dimensional quadratic with a non-diagonal Hessian and … & M05\\
+11.2 [M05] F37 & Add a linear perturbation to the spectral objective and investigate which stationary … & M05\\
+11.3 [M05] F38 & For a two-dimensional non-diagonal Hessian, compare exact curvature-weighted sampling with a diagonal-Hessian … & M05\\
+11.4 [M05] F39 & Analyze a small weight-decay term $\gamma\sum_iw_i^2/2$ in the scalar factorization and determine … & M05\\
+12.1 [M06] S40 & Repeat the scaled-residual certificate at $p^{(1)}$ and compare its gap with the … & M06\\
+12.2 [M06] S41 & Replace the full observation loss by $\tfrac12\|\mathcal A(M)-y\|^2$ for a specified linear … & M06\\
+13.1 [M06] S42 & Add a direct edge $1$–$3$ under the same total conductance budget. & M06\\
+13.2 [M06] S43 & Treat the positive edge lengths as learnable. & M06\\
+\bottomrule
+\end{xltabular}
+\endgroup
+\end{fullonly}
+
+
+
+\section*{Chapter-level optional supplements}
+\textbf{Chapter 5.} On nodes $s,a,b,t$, use directed arcs $s\to a,s\to b,a\to t,a\to b,b\to t$ with capacities $2,1,1,1,2$, respectively. Find a maximum $s$–$t$ flow and a cut of matching capacity. This is outside the required exercises.
+
+
+
+\end{document}

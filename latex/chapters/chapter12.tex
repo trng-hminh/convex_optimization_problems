@@ -1,0 +1,353 @@
+
+\WorkbookChapter{12}{Convexity as a research workflow}
+
+This is a \textbf{supplemental synthesis chapter} requested after the approved eleven-chapter architecture was completed. Slides Chapter 12 gives conclusions about modeling, certificates, tractability and convex subproblems, rather than an exercise allocation. The mathematical reason to add this chapter is to practice a complete research workflow: build a small model, derive a certificate, test its assumptions, and then discover when a nonconvex parameterization hides a convex prediction problem. Exercises S40–S41 sit \textbf{outside} the approved 39-exercise collection and have no assigned study days. The essential pathway still contains 23 Tier A exercises.
+
+
+\textbf{Prerequisites} — F04 (convexity), F11 (duality), F18 (fitting), F27 (optimization steps), F39 (factorized geometry). \textbf{Examination role} — S40 revises standard modeling, KKT, duality, proximal updates and uncertainty; S41 extends the research theme in slides 12.4. \textbf{Time} — 110 minutes for revision and 130 minutes for research, each in a separate optional session.
+
+
+\ExerciseHeader{12.1}{Prototype, certify, and stress-test a sparse fit}{S40}{Comprehensive revision}{Supplemental}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Supplemental comprehensive revision; newly synthesized. \textbf{Difficulty and time} — Level 2, 110 minutes. \textbf{Prerequisites} — F04, F11, F18, F27. \textbf{Priority} — Optional after the approved path. \textbf{Concepts} — Convex formulation, optimality, dual certificates, proximal gradient, robust counterpart and model interpretation. \textbf{Reason for selection} — A single two-coordinate fit connects the concrete steps recommended in lecture slide 12.4 as an optional exercise.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $A=\operatorname{diag}(1,2)$, $y=(1,2)^T$, and $\gamma=1/2$. Fit $p\in\mathbb R^2$ by
+
+
+\[
+P(p)=\tfrac12\|Ap-y\|_2^2+\gamma\|p\|_1.
+\]
+
+The $\ell_1$ penalty promotes coordinate sparsity. For a separate uncertainty audit, suppose observations can change to $y+\delta$ with $\|\delta\|_\infty\le\rho$, where $\rho\ge0$ is known. Use $\operatorname{soft}_\tau(z)=\operatorname{sign}(z)\max\{|z|-\tau,0\}$ coordinatewise.
+
+
+\PartHeading{a}{A small convex prototype}{20}
+
+Prove $P$ is strictly convex and coercive. Derive its subgradient optimality conditions and solve for its unique optimizer $p^\star$ and objective value.
+
+
+\begin{hint}
+\hintitem{1}{The diagonal quadratic separates; for each positive coordinate, test the positive-sign branch and then check it is consistent.}
+\hintitem{2}{On the branch $p_i>0$ the condition reads $(A^TA)_{ii}p_i-(A^Ty)_i+\gamma=0$. Solve it and confirm that $p_i>0$.}
+\end{hint}
+
+\PartHeading{b}{Derive a lower-bound certificate}{25}
+
+Introduce $r=Ap-y$ and derive the Lagrange dual, including its feasible set. Recover a dual point from $p^\star$ and verify equality of the primal and dual values. State what a feasible primal-dual gap certifies for any other primal candidate.
+
+
+\begin{hint}
+\hintitem{1}{Minimize the Lagrangian over $r$ and $p$ separately; the conjugate of $\gamma\|p\|_1$ is an indicator of an $\ell_\infty$ ball.}
+\hintitem{2}{$\inf_p\{\gamma\|p\|_1+(A^Tu)^Tp\}$ is $0$ or $-\infty$. Stationarity in $r$ gives the dual point from the optimal residual.}
+\end{hint}
+
+\PartHeading{c}{One algorithm step}{20}
+
+Derive a proximal-gradient step for $P$ with step length $1/L$, $L=\|A^TA\|_2$. Starting at $p^{(0)}=0$, compute $p^{(1)}$ and compare it with $p^\star$. Explain why the step is defined even though $\|p\|_1$ is nondifferentiable at zero.
+
+
+\begin{hint}
+\hintitem{1}{Apply soft thresholding to a gradient step on the smooth quadratic.}
+\hintitem{2}{The threshold is $\gamma/L$, and the proximal map of $\tau\|\cdot\|_1$ is a separate one-dimensional minimization in each coordinate.}
+\end{hint}
+
+\PartHeading{d}{A certified but loose early bound}{15}
+
+At $p^{(0)}=0$, scale its residual $r^{(0)}=-y$ by the largest positive scalar that makes it dual feasible. Compute the resulting dual value and primal-dual gap. Compare the certified upper bound on suboptimality with the actual error at $p^{(0)}$.
+
+
+\begin{hint}
+\hintitem{1}{Check $\|A^Tr^{(0)}\|_\infty$ before scaling.}
+\hintitem{2}{Scale by $\gamma/\|A^Tr^{(0)}\|_\infty$. The actual error uses $P(p^\star)$ from (a).}
+\end{hint}
+
+\PartHeading{e}{Test the data model}{20}
+
+Derive the exact robust counterpart of the squared residual term $\sup_{\|\delta\|_\infty\le\rho}\tfrac12\|Ap-(y+\delta)\|_2^2$. Prove it is convex in $p$ and evaluate it at $p^\star$ for $\rho=1/4$. With the same $\gamma$, compute the robust optimizer at $\rho=1/4$ and compare the change in its coordinates with the effect of increasing $\gamma$ in the nominal model.
+
+
+\begin{hint}
+\hintitem{1}{The uncertainty set is a Cartesian product; maximize each squared scalar residual separately.}
+\hintitem{2}{$\max_{|\delta|\le\rho}(r-\delta)^2=(|r|+\rho)^2$. For the robust optimizer, check the second coordinate at zero residual using the subdifferential of $|r_2|$.}
+\end{hint}
+
+\PartHeading{f}{Interpret the certificate}{10}
+
+State separately what the exact dual certificate, the robust objective and a low training error establish. Identify one claim about predictive performance or nonconvex neural-network training that none of them establishes.
+
+
+\begin{hint}
+\hintitem{1}{An optimization gap is a statement about this specified objective and data, not future samples.}
+\hintitem{2}{For each object, name the set of data or parameters over which its guarantee quantifies.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{12.1}{S40}
+
+\SolutionPart{a}
+
+The Hessian of the smooth part is $A^TA=\operatorname{diag}(1,4)\succ0$, so the sum with a convex norm is strictly convex. The quadratic grows at least as $\tfrac12\|p\|^2-O(\|p\|)$, hence $P$ is coercive and has a unique minimizer. Optimality is $0\in A^T(Ap-y)+\gamma\partial\|p\|_1$. Both coordinates are positive at the solution: $p_1-1+1/2=0$ gives $p_1=1/2$, and $4p_2-4+1/2=0$ gives $p_2=7/8$. The signs check. Thus $p^\star=(1/2,7/8)^T$, $r^\star=(-1/2,-1/4)^T$, and $P(p^\star)=\tfrac12(1/4+1/16)+\tfrac12(1/2+7/8)=5/32+11/16=27/32$.
+
+
+\SolutionPart{b}
+
+With multiplier $u$ for $Ap-y-r=0$, the Lagrangian is $\tfrac12\|r\|^2+\gamma\|p\|_1+u^T(Ap-y-r)$. Minimization over $r$ gives $r=u$ and contribution $-\tfrac12\|u\|^2$; minimization over $p$ is finite exactly when $\|A^Tu\|_\infty\le\gamma$, contributing zero. The dual is
+
+
+\[
+\max_{\|A^Tu\|_\infty\le\gamma}D(u),\qquad D(u)=-\tfrac12\|u\|_2^2-y^Tu.
+\]
+
+Stationarity in the split residual requires $u^\star=r^\star$ for any matching primal and dual optimizers in this sign convention. Here $u^\star=r^\star=(-1/2,-1/4)$. Then $A^Tu^\star=(-1/2,-1/2)$ is feasible and $D(u^\star)=-5/32+1=27/32=P(p^\star)$. Weak duality says $D(u)\le P(p^\star)\le P(p)$ for every dual-feasible $u$ and primal $p$; therefore $P(p)-D(u)$ is a certified upper bound on the unknown objective error $P(p)-P(p^\star)$. Here equality of the two values also proves global optimality without reliance on a numerical solver.
+
+
+\SolutionPart{c}
+
+The smooth term has gradient $A^T(Ap-y)$ with Lipschitz constant $L=\lambda_{\max}(A^TA)=4$. Its proximal step is $p^+=\operatorname{soft}_{\gamma/L}\bigl(p-L^{-1}A^T(Ap-y)\bigr)$. At zero, the gradient is $(-1,-4)$, so the pre-threshold point is $(1/4,1)$; threshold $\gamma/L=1/8$ gives $p^{(1)}=(1/8,7/8)$. The second coordinate is already optimal, but the first is not. The proximal map handles the nonsmooth norm exactly through a one-dimensional minimization at each coordinate; differentiability of $\|p\|_1$ at zero is unnecessary.
+
+
+\SolutionPart{d}
+
+At zero, $r^{(0)}=(-1,-2)$ and $\|A^Tr^{(0)}\|_\infty=4$. The largest feasible positive scaling is $1/8$, giving $u=(-1/8,-1/4)$. Its dual value is $D(u)=-\tfrac12(1/64+1/16)-[(-1/8)+2(-1/4)]=-5/128+5/8=75/128$. Since $P(0)=\tfrac12\|y\|^2=5/2=320/128$, the certified gap is $245/128$. The actual objective error is $P(0)-P(p^\star)=5/2-27/32=53/32=212/128$. The certificate is valid but loose by $33/128$.
+
+
+\SolutionPart{e}
+
+For residual $r=Ap-y$, separability gives $\sup_{|\delta_i|\le\rho}(r_i-\delta_i)^2=(|r_i|+\rho)^2$. Hence the robust loss is $\tfrac12\sum_i(|(Ap-y)_i|+\rho)^2$. Each term is convex: it equals $\tfrac12 r_i^2+\rho|r_i|+\tfrac12\rho^2$, and affine composition preserves convexity. At $p^\star$, $|r^\star|=(1/2,1/4)$; with $\rho=1/4$ the robust squared loss is $\tfrac12[(3/4)^2+(1/2)^2]=13/32$, compared with nominal squared loss $5/32$. If the penalty is retained, the robust total at this fixed $p^\star$ is $13/32+11/16=35/32$; this is not claimed to be the robust optimum. The robust total separates over the two coordinates. For the first, at $0<p_1<1$ stationarity is $(p_1-1)-\rho+\gamma=0$, giving $p_1=3/4$. At $p_2=1$ the residual is zero, and $0\in 2\rho[-1,1]+\gamma$ because $2\rho=\gamma=1/2$. These conditions certify $p^{\mathrm{rob}}=(3/4,1)$, uniquely since the squared loss with invertible $A$ is strictly convex. In the nominal model larger $\gamma$ decreases each positive coefficient until it reaches zero by the coordinate soft-threshold formula. Here the robust penalty on residual magnitude moves both coordinates toward the least-squares fit.
+
+
+\SolutionPart{f}
+
+The matching feasible primal-dual values prove global optimality for the specified nominal convex program. The robust objective is a worst-case training-residual calculation under the stipulated coordinatewise bounded perturbation model. Low training error concerns the supplied two observations. None of these establishes out-of-sample generalization, that the perturbation set captures real future data, or global convergence for a nonconvex neural-network parameterization.
+
+
+\ReflectionHeading{S40}
+
+\ReflectionSub{Central insight}
+
+A small convex prototype becomes scientifically useful when it has both a solvable model and a checkable lower bound; uncertainty then tests whether the model itself is stable.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} A five-step workflow: model, optimality conditions, one algorithm step, certificate at any iterate, stress test of the data model.
+  \item \textbf{Recognition signals:} A convex fitting problem solved numerically, where solver error, modeling error and data error must be told apart.
+  \item \textbf{Action:} Introduce the residual as a variable and derive the dual; scale any residual into the dual feasible set to get a lower bound; compute the gap at each iterate; derive the robust counterpart from the stated uncertainty set.
+  \item \textbf{Mechanism:} Weak duality: $D(u)\le P(p^\star)\le P(p)$ for every feasible $u$, so $P(p)-D(u)$ bounds the unknown error.
+  \item \textbf{Assumptions:} Convexity of the specified objective; an exactly stated uncertainty set.
+  \item \textbf{Transfer:} Stopping rules and feature screening for sparse regression, solver debugging, and robust fitting.
+  \item \textbf{Failure modes:} Reading a small gap as good prediction; scaling that is not feasible; uncertainty sets that do not describe real data.
+\end{itemize}
+
+\ReflectionSub{AI relevance (foundational)}
+
+Sparse regression solvers stop when the gap $P(p)-D(u)$ from part (d) falls below a tolerance, so the gap is a routine stopping rule. The same certificate also removes features before solving. The dual $D(u)=-\tfrac12\|u\|^2-y^Tu$ is $1$-strongly concave, so $\tfrac12\|u-u^\star\|^2\le D(u^\star)-D(u)\le P(p)-D(u)=G$. The optimal dual point therefore lies in a ball of radius $\sqrt{2G}$ around any feasible $u$. If $|a_j^Tu|+\|a_j\|\sqrt{2G}<\gamma$ for a column $a_j$ of $A$, then $|a_j^Tu^\star|<\gamma$, and part (a)'s optimality condition forces $p^\star_j=0$. This is the Gap Safe screening rule of Ndiaye et al., which removes zero coefficients safely as the gap shrinks (studied further for LASSO in F13). \href{https://jmlr.org/papers/v18/16-577.html}{Ndiaye et al. (2017)}. The workflow also unifies duality (F11) and proximal splitting (F27) to separate questions that are easily confused in experiments. A large gap means the solver has not converged, a large robust loss means the fit is sensitive to the data, and neither says anything about test error.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The robust result assumes coordinatewise bounded response perturbations; it says nothing about distribution shift outside that set. The dual gap certifies the objective, not prediction quality.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Apply the screening test at $p^{(0)}$ with the dual point of (d). Can either feature be removed? Explain the answer using $p^\star$.
+  \item Using (e), show that the robust term $\rho|r_i|$ acts like an $\ell_1$ penalty on residuals. Explain why it moves coefficients toward the least-squares fit, the opposite of increasing $\gamma$.
+  \item Give a two-point training set and a third test point for which the gap is zero and the test error is large. What would have to be added to the model to detect this?
+\end{enumerate}
+
+\ExtensionHeading{}{S40}
+
+Repeat the scaled-residual certificate at $p^{(1)}$ and compare its gap with the actual error and with the gap at zero.
+
+
+\begin{hint}
+\hintitem{}{The residual at $p^{(1)}$ is $(-7/8,-1/4)$ and $\|A^Tr^{(1)}\|_\infty=7/8$. Then compute $P(p^{(1)})$ and $D(u^{(1)})$.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{LECTURE:} \path{bv_cvxslides.pdf}, Chapter 12 PDF pp. 397–400, slides 12.1–12.4 (modeling, dual interpretation, prototyping and convex subproblems). \textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-6.10 PDF p. 80, original interval-matrix robust least-squares statement, inspected as a robustness design reference; this exercise instead uses a smaller response-uncertainty model and derives its own counterpart. \textbf{ORIGINAL:} The two-coordinate sparse-fit data, dual calculation, proximal step and all numerical values are newly constructed. No source exercise's numerical instance is copied.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{12.2}{When factorized training hides a convex problem}{S41}{Supplemental research}{Supplemental}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Supplemental research on matrix factorization. \textbf{Difficulty and time} — Level 4, 130 minutes. \textbf{Prerequisites} — F11, F27, F39 and S40. \textbf{Priority} — Optional after the approved path. \textbf{Concepts} — Variational nuclear norm, singular-value thresholding, dual spectral certificate, stationary saddles and rank-capacity limits. \textbf{Reason for selection} — A seemingly nonconvex matrix-factor training problem has an exactly equivalent convex prediction-space model when its factor width is sufficient; this unifies the slide's advice to exploit convex structure with the factorized geometry studied in F39.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $Y\in\mathbb R^{m\times n}$ and $\lambda>0$. For factor width $r$, consider
+
+
+\[
+\mathcal F(U,V)=\tfrac12\|UV^T-Y\|_F^2+\frac\lambda2(\|U\|_F^2+\|V\|_F^2),\quad U\in\mathbb R^{m\times r},\ V\in\mathbb R^{n\times r}.
+\]
+
+For the main equivalence assume $r\ge\min(m,n)$ so every prediction matrix has a factorization of the stated width. Part (e) examines the width that the optimal prediction actually needs. Write $\|M\|_*$ for the sum of singular values and $\|Z\|_{\mathrm{op}}$ for the largest singular value. For numerical checks use $m=n=2$, $Y=\operatorname{diag}(3,1)$, $\lambda=2$ and $r=2$. A separate rank-capacity counterexample may use different data.
+
+
+\PartHeading{a}{Eliminate a hidden parameterization}{30}
+
+For a fixed matrix $M$, determine $\inf_{UV^T=M}\tfrac12(\|U\|_F^2+\|V\|_F^2)$ when $r\ge\operatorname{rank}M$. Prove both inequalities, including attainment, and infer the prediction-space problem equivalent in global optimal value to minimizing $\mathcal F$.
+
+
+\begin{hint}
+\hintitem{1}{What is the cost of sharing each singular value between the two factors?}
+\hintitem{2}{A thin SVD constructs factors; for the reverse inequality, test $M$ against a matrix of operator norm at most one.}
+\end{hint}
+
+\PartHeading{b}{Solve by singular values}{30}
+
+Derive the optimizer of $\min_M\tfrac12\|M-Y\|_F^2+\lambda\|M\|_*$ from an SVD of $Y$. Apply it to the specified $2\times2$ data, give an optimal factor pair, and compute the objective value. Prove uniqueness in prediction space.
+
+
+\begin{hint}
+\hintitem{1}{Which part of the expanded objective depends on the relative singular-vector directions?}
+\hintitem{2}{Align singular vectors using the trace inequality, then solve one nonnegative scalar problem per singular value.}
+\end{hint}
+
+\PartHeading{c}{A global dual certificate}{25}
+
+Derive a dual problem for the convex prediction-space objective using a residual variable. Produce a dual-feasible matrix for the numerical instance and verify equality of primal and dual objectives. Explain how this certificate applies to the nonconvex factor objective's \emph{global value}.
+
+
+\begin{hint}
+\hintitem{1}{Use the dual characterization of $\|M\|_*$ from (a) to evaluate $\inf_M\{\lambda\|M\|_*+\langle Z,M\rangle\}$.}
+\hintitem{2}{That infimum is $0$ if $\|Z\|_{\mathrm{op}}\le\lambda$ and $-\infty$ otherwise; a natural dual candidate is the optimal residual.}
+\end{hint}
+
+\PartHeading{d}{A stationary point that misleads}{25}
+
+Show $(U,V)=(0,0)$ is stationary for the factor objective. For the specified data, exhibit an explicit factor perturbation with decreasing objective and identify the sign of the origin's curvature along it. Explain why stationarity or a small factor-gradient norm is not the global certificate from (c).
+
+
+\begin{hint}
+\hintitem{1}{Activate one matching left-right singular-vector pair with factors of size $t$.}
+\hintitem{2}{Expand $\tfrac12\|t^2e_1e_1^T-Y\|_F^2$ and the regularizer, and compare the coefficient of $t^2$ with zero.}
+\end{hint}
+
+\PartHeading{e}{Where the equivalence stops}{20}
+
+Give a concrete $2\times2$ instance and width $r=1$ for which the convex optimizer has rank two, so the factorized model cannot reach it. State the exact general rank condition for equality of global optimal values and distinguish this from a claim about the convergence of a factor-training algorithm.
+
+
+\begin{hint}
+\hintitem{1}{Choose two singular values strictly larger than $\lambda$.}
+\hintitem{2}{The set $\{M:\operatorname{rank}M\le r\}$ is closed. Combine this with uniqueness of the convex optimizer.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{12.2}{S41}
+
+\SolutionPart{a}
+
+Let $M=P\Sigma Q^T$ be a thin SVD with singular values $\sigma_1,\ldots,\sigma_k>0$ and $k\le r$. Padding zero columns, set $U=P\Sigma^{1/2}$ and $V=Q\Sigma^{1/2}$; then $UV^T=M$ and $\tfrac12(\|U\|_F^2+\|V\|_F^2)=\sum_j\sigma_j=\|M\|_*$. For the reverse inequality, first prove the dual characterization $\|M\|_*=\max_{\|Z\|_{\mathrm{op}}\le1}\langle Z,M\rangle$: for such $Z$, $\langle Z,M\rangle=\sum_j\sigma_j p_j^TZq_j\le\sum_j\sigma_j$, and equality holds at $Z=PQ^T$. Therefore, for any factors, $\langle Z,UV^T\rangle=\langle Z^TU,V\rangle\le\|Z^TU\|_F\|V\|_F\le\|Z\|_{\mathrm{op}}\|U\|_F\|V\|_F\le\|U\|_F\|V\|_F\le\tfrac12(\|U\|_F^2+\|V\|_F^2)$. Thus the infimum equals $\|M\|_*$ and is attained. With $r\ge\min(m,n)$ every matrix is representable, so the factor objective and the convex problem $\min_M\tfrac12\|M-Y\|_F^2+\lambda\|M\|_*$ have identical global optimal values and corresponding optimal predictions. This does not make the factor objective convex in $(U,V)$.
+
+
+\SolutionPart{b}
+
+If $Y=P\operatorname{Diag}(s_j)Q^T$ is an SVD, von Neumann's trace inequality says that for fixed singular values $d_j\ge0$ of $M$, $\langle M,Y\rangle\le\sum_jd_js_j$, with equality when singular vectors align. The objective then separates into $\sum_j[\tfrac12(d_j-s_j)^2+\lambda d_j]$ plus any zero-padding terms, minimized by $d_j=(s_j-\lambda)_+$. The quadratic data term is strictly convex in $M$, so the prediction optimizer is unique. For $Y=\operatorname{diag}(3,1)$ and $\lambda=2$, $M^\star=\operatorname{diag}(1,0)$. One optimal factor pair is $U=V=\begin{pmatrix}1&0\\0&0\end{pmatrix}$. The value is $\tfrac12[(1-3)^2+(0-1)^2]+2\|M^\star\|_*=5/2+2=9/2$.
+
+
+\SolutionPart{c}
+
+Introduce $R=M-Y$ and multiplier $Z$ for $M-Y-R=0$. Minimizing $\tfrac12\|R\|_F^2+\lambda\|M\|_*+\langle Z,M-Y-R\rangle$ over $R$ gives $-\tfrac12\|Z\|_F^2$, and over $M$ gives zero exactly when $\|Z\|_{\mathrm{op}}\le\lambda$. Thus the dual maximizes $-\tfrac12\|Z\|_F^2-\langle Z,Y\rangle$ on that operator-norm ball. For the numerical instance $Z^\star=M^\star-Y=\operatorname{diag}(-2,-1)$ has operator norm $2$ and dual value $-\tfrac12(4+1)-[(-2)3+(-1)1]=-5/2+7=9/2$. Weak duality and equality certify the convex global optimum. By (a), the same value is the global minimum over sufficiently wide factors; the certificate is on predictions, not proof that a particular factor optimizer has converged.
+
+
+\SolutionPart{d}
+
+With $R=UV^T-Y$, the factor gradients are $\nabla_U\mathcal F=RV+\lambda U$ and $\nabla_V\mathcal F=R^TU+\lambda V$, both zero at the origin. Set $U(t)=V(t)=t e_1e_1^T$ in the $2\times2$ instance, so $UV^T=t^2 e_1e_1^T$. Direct expansion gives $\mathcal F(U(t),V(t))=\tfrac12\|Y\|_F^2+(\lambda-3)t^2+\tfrac12t^4=5-t^2+\tfrac12t^4$. It decreases for small nonzero $t$, and its second derivative at zero along this curve is $2(\lambda-s_1)=-2<0$, where $s_1=3$ is the top singular value of $Y$. This is the dual condition of (c) failing at the origin: the residual $R(0)=-Y$ has $\|R(0)\|_{\mathrm{op}}=3>\lambda=2$. Hence the origin is a strict saddle for this instance despite its zero factor gradient and its prediction being far from optimum. Only a feasible dual lower bound compared with a primal objective gives the certificate in (c).
+
+
+\SolutionPart{e}
+
+Take $Y=\operatorname{diag}(3,2)$ and $\lambda=1$. Singular-value thresholding gives $M^\star=\operatorname{diag}(2,1)$ of rank two, whereas every $UV^T$ with $r=1$ has rank at most one. By (a), the factor minimum equals the minimum of the convex prediction objective restricted to $\operatorname{rank}M\le r$. This set is closed because its $(r+1)$-minors vanish, and the prediction objective is continuous and coercive. The restricted minimum is attained, so uniqueness of the full convex minimizer gives a strict value gap in this example. In general the two global values coincide exactly when the unique convex optimizer has rank at most $r$: then it has balanced factors realizing its nuclear norm; if its rank exceeds $r$, no factor prediction equals it, and coercivity of the factor objective ensures an attained factor minimum strictly above the unique convex value. This rank condition concerns representability and global values; it does not guarantee that gradient descent on factors reaches a global minimizer.
+
+
+\ReflectionHeading{S41}
+
+\ReflectionSub{Central insight}
+
+A nonconvex factor parameterization can hide a convex objective in the matrix it predicts. Balanced factors attain the nuclear norm, and a spectral-norm dual point can certify the global optimum even when factor gradients vanish at a saddle.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Eliminate redundant parameters by minimizing the regularizer at a fixed prediction, then certify in prediction space.
+  \item \textbf{Recognition signals:} A factorized model $UV^T$ trained with weight decay on both factors; a loss that depends only on the product.
+  \item \textbf{Action:} Prove $\min_{UV^T=M}\tfrac12(\|U\|_F^2+\|V\|_F^2)=\|M\|_*$ in both directions; solve or bound the convex problem in $M$; at a factor point, test the residual condition $\|UV^T-Y\|_{\mathrm{op}}\le\lambda$.
+  \item \textbf{Mechanism:} The variational identity transfers values between the two problems; the conjugate of the nuclear norm is the indicator of an operator-norm ball.
+  \item \textbf{Assumptions:} Factor width at least the rank of the convex optimizer; the loss depends on $(U,V)$ only through $UV^T$.
+  \item \textbf{Transfer:} Matrix completion by factorization, low-rank adapters trained with weight decay, and checking whether a factor solution is global.
+  \item \textbf{Failure modes:} Width below the optimal rank; mistaking a stationary point for a global one; carrying the certificate over to the path of a training algorithm.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} Large models are often adapted or compressed with low-rank factors $UV^T$, because the factors are cheap to store and train. The factor objective is nonconvex, so a training run that stops gives no guarantee: it may sit at a saddle, and the chosen width may be too small.
+
+
+\textbf{What each part contributes.} Part (a) proves that weight decay on the factors is exactly a nuclear-norm penalty on the product. Part (b) solves the convex problem by singular-value thresholding. Part (c) gives a certificate that a value is globally optimal. Part (d) shows that a zero factor gradient is not enough. Part (e) shows exactly when a small width loses optimality.
+
+
+\textbf{Mechanism: a checkable global test for factor points.} At a stationary point, $RV+\lambda U=0$ and $R^TU+\lambda V=0$ with $R=UV^T-Y$. Multiplying gives $U^TRV=-\lambda U^TU=-\lambda V^TV$, so the factors are balanced, and then $-\langle R,UV^T\rangle=\lambda\|UV^T\|_*$. By (c), the point attains the convex global optimum of (b) exactly when, in addition, $\|R\|_{\mathrm{op}}\le\lambda$. If this fails and some column of both $U$ and $V$ is zero, put $tp$ and $tq$ in that column, where $(p,q)$ is the top singular pair of $-R$. The objective then changes by exactly $t^2(\lambda-\|R\|_{\mathrm{op}})+\tfrac12t^4$, which is negative for small $t$. Because $U^TU=V^TV$ has the same rank as $UV^T$, any stationary point of rank below $r$ has a common null vector in $\ker U\cap\ker V$ and can be rotated orthogonally via $(UQ,VQ)$ to have such a zero column; therefore every local minimizer of rank below $r$ attains the convex global optimum. In the wide regime $r\ge\min(m,n)$, a full-rank stationary point can occur only at $r=\min(m,n)$, where the square factor is invertible and $U^TU=V^TV$ forces $\|R\|_{\mathrm{op}}=\lambda$, so every local minimizer of $\mathcal F$ is globally optimal. Part (d) is the case $U=V=0$. Haeffele and Vidal develop this global-optimality principle for general positively homogeneous factorizations, including some neural networks. \href{https://proceedings.mlr.press/v32/haeffele14.html}{Haeffele, Young and Vidal (2014)}; \href{https://openaccess.thecvf.com/content_cvpr_2017/html/Haeffele_Global_Optimality_in_CVPR_2017_paper.html}{Haeffele and Vidal (2017)}.
+
+
+\textbf{Research methods.} Srebro, Rennie and Jaakkola introduced the variational identity of (a) for collaborative filtering, regularizing factors to obtain a trace-norm penalty. \href{https://papers.nips.cc/paper/2004/hash/e0688d13958a19e087e123148555e4b4-Abstract.html}{Srebro, Rennie and Jaakkola (2004)}. Recht, Fazel and Parrilo give conditions under which nuclear-norm minimization recovers a low-rank matrix from few linear measurements. \href{https://doi.org/10.1137/070697835}{Recht, Fazel and Parrilo (2010)}. For matrix completion, Soft-Impute iterates the thresholding of (b). The alternating method of Hastie et al. instead minimizes the factor objective of this exercise, and relates its solutions to the convex problem when the width is large enough. \href{https://jmlr.org/papers/v11/mazumder10a.html}{Mazumder, Hastie and Tibshirani (2010)}; \href{https://jmlr.org/papers/v16/hastie15a.html}{Hastie et al. (2015)}. LoRA adapts a pretrained weight matrix by a trainable product $BA$ of small width $r\ll\min(m,n)$, trading optimizer memory $O((m+n)r)$ against $O(mn)$. \href{https://arxiv.org/abs/2106.09685}{Hu et al. (2022)}. If both factors carry the same $\ell_2$ penalty, (a) shows that the penalty equals a nuclear-norm penalty on the update restricted to rank $r$, and (e) identifies the exact rank cap $r<\operatorname{rank}(M^\star)$ at which that bottleneck incurs strict suboptimality.
+
+
+\textbf{Cross-chapter links.} This exercise lifts F39's scalar rank-one balance ($|u|=|v|$) and scaling symmetry $(cu,v/c)$ to arbitrary-rank Gram balance $U^TU=V^TV$ and $O(r)$ rotational symmetry $(UQ,VQ)$. It also supplies the factorized counterpart of F10's spectral/SDP geometry: writing $W_1=UU^T$ and $W_2=VV^T$ maps the variational nuclear norm directly to the semidefinite epigraph $\begin{pmatrix}W_1 & M \\ M^T & W_2\end{pmatrix}\succeq 0$ with $\tfrac12(\operatorname{tr}W_1+\operatorname{tr}W_2)=\|M\|_*$, paralleling Burer–Monteiro low-rank factorization. On the dual side, (c) lifts S40's $\ell_1/\ell_\infty$ split-residual certificate directly to nuclear-norm/operator-norm matrix duality.
+
+
+\textbf{Advantages.} The convex view gives a target value, a residual test that any factor solution can be checked against, and a precise rank condition.
+
+
+\textbf{Limits.} For a general loss $\ell(M)$ the residual is replaced by $\nabla\ell(UV^T)$, and the test certifies global optimality only when $\ell$ is convex in the product, which a network loss usually is not. Weight decay in AdamW is applied outside the adaptive update, so it does not exactly minimize the penalized objective. The local-minimum argument says nothing about how long gradient methods take to escape saddles.
+
+
+\textbf{Research extension.} For a matrix-completion instance with a random observation mask, train factors of widths $1$ to $5$. Record the final objective and $\|R_\Omega\|_{\mathrm{op}}$, where $R_\Omega$ is the residual on the observed entries, and compare both with the convex optimum.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Width below the convex solution's rank breaks equivalence. The dual certificate concerns the convex prediction objective and its global value, not the path taken by factor training or out-of-sample performance.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Verify the escape formula $t^2(\lambda-\|R\|_{\mathrm{op}})+\tfrac12t^4$ for adding a new column to a factor pair. Which cross terms vanish, and why?
+  \item For $Y=\operatorname{diag}(3,1)$, $\lambda=1/2$ and $r=2$, show that $U=V=\operatorname{diag}(0,1/\sqrt2)$ is stationary but not optimal. Compute $\|R\|_{\mathrm{op}}$ and give a direction of decrease.
+  \item A weight-decayed rank-$r$ adapter ends with $r$ nonzero singular values of similar size. What does (e) suggest about the width, and which test from this reflection would you run next?
+\end{enumerate}
+
+\ExtensionHeading{}{S41}
+
+Replace the full observation loss by $\tfrac12\|\mathcal A(M)-y\|^2$ for a specified linear measurement map and determine which parts of the variational and dual arguments survive; compare the prediction optimizer's rank with a chosen factor width.
+
+
+\begin{hint}
+\hintitem{}{Part (a) does not depend on the loss. In (c) the residual becomes $\mathcal A^*(\mathcal A(M)-y)$, which is no longer the dual matrix itself; ask which dual constraint replaces $\|Z\|_{\mathrm{op}}\le\lambda$.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{LECTURE:} \path{bv_cvxslides.pdf}, Chapter 12 PDF pp. 397–400, slides 12.1–12.4, especially the recommendation to simplify optimality/duality and use convex structure inside nonconvex problems. \textbf{ORIGINAL:} The arbitrary-rank variational identity, singular-value thresholding instance, spectral-norm dual certificate, strict-saddle calculation and rank-capacity example are new to this exercise. F39's rank-one balance is a prerequisite, not a substitute for the arbitrary-rank proof. No assertion is made that the new chapter belonged to the approved 39-exercise architecture.
+\end{sourcenote}
+
+\end{fullonly}

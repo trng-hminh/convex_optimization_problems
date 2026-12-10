@@ -1,0 +1,188 @@
+% Standalone study module 5.
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\newif\ifpractice
+\practicefalse
+\input{preamble}
+\input{study-days}
+
+\newcommand{\cbox}{\raisebox{0.08ex}{\fboxsep=0pt\fbox{\phantom{\rule{0.62em}{0.62em}}}}}
+\fancyhead[R]{\small\itshape Module~5}
+
+\hypersetup{
+  pdftitle={Module 5: Stochastic Optimization, Nonconvex Surrogates, and Deep Learning Geometry},
+  pdfsubject={Convex Optimization Training Module 5},
+  pdfkeywords={convex optimization, module 5, AI research training}
+}
+
+\begin{document}
+
+\frontmatter
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\pdfbookmark[0]{Title page}{titlepage}
+\centering
+\vspace*{26mm}
+{\normalsize\scshape\color{black!70} Convex Optimization: Mathematical Problem-Solving and Research Training for AI\par}
+\vspace{6mm}
+{\color{rulegray}\rule{0.40\textwidth}{0.5pt}\par}
+\vspace{10mm}
+{\large\scshape\color{accent} Training Module 5 of 6\par}
+\vspace{5mm}
+{\fontsize{24}{30}\selectfont\bfseries\color{accent} Stochastic Optimization, Nonconvex Surrogates, and Deep Learning Geometry\par}
+\vspace{8mm}
+{\large Chapter 11 (Exercises F36--F39)\par}
+\vspace{14mm}
+{\color{rulegray}\rule{0.45\textwidth}{0.5pt}\par}
+\vspace{8mm}
+{\normalsize\textbf{Exercises:} 4 complete investigations (F36, F37, F38, F39)\par}
+\vspace{2mm}
+{\normalsize\textbf{Independent solving budget:} 9.00\,h total \enspace\textperiodcentered\enspace 3.83\,h essential Tier A\par}
+\vspace{2mm}
+{\normalsize\textbf{Estimated total study time (incl.\ review \& reflection):} $\approx$12.25\,h\par}
+\vspace{2mm}
+{\normalsize\textbf{Prerequisite modules:} M02, M03, M04\par}
+\vfill
+{\small\scshape Workbook Edition (Questions, Hints, Solutions and Research Reflections)\par}
+\vspace{2mm}
+{\small Segmented from the Complete Workbook (Edition of 10 December 2026).\par}
+\vspace{6mm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ---------------------------------------------------------------- Module Study Guide
+\chapter*{Module 5 Study Guide}
+\pdfbookmark[0]{Module 5 Study Guide}{modguide}
+\markboth{Module 5 Study Guide}{}
+
+\section*{Mathematical purpose}
+Module~5 is the culmination of the 11-chapter core curriculum. Moving beyond deterministic convex optimization, Chapter~11 examines what happens when gradients are noisy, objectives are nonconvex, sampling distributions are adaptive, and predictors are overparameterized through multiplicative layers. Every exercise isolates an exact mathematical mechanism behind phenomena encountered daily in deep learning research—without substituting empirical heuristics for proof.
+
+\section*{Prerequisites}
+Module~2 (F11 duality and KKT conditions), Module~3 (F23 statistical estimation for F36; Tier~B F26 shares an allocation lemma explicitly cross-referenced in F38), and Module~4 (F27 descent validation, eigenvalues, and step-size stability).
+
+\section*{Learning objectives}
+After completing this module, you should be able to:
+\begin{itemize}
+  \item Compute minibatch gradient variance with and without replacement, prove why unbiased estimators can increase expected objective value, and derive strict expected-descent step-size intervals.
+  \item Analyze heavy-ball momentum root stability and overshoot, bias-corrected Adam scaling and reparameterization sensitivity, Glorot variance propagation, and Batch Normalization edge cases (F36).
+  \item Construct touching convex majorizers for difference-of-convex objectives, prove monotonic descent, and exhibit stationary traps where descent fails to reach global optimality (F37).
+  \item Design covariance- and curvature-aware importance sampling distributions under probability floors and bound variance degradation under stale gradient weights (Tier~B, F38).
+  \item Analyze optimization geometry, continuous-versus-discrete dynamical conservation, normal stability intervals, and saddle degeneracy in multi-layer and matrix-factorized predictors (Tier~C, F39).
+\end{itemize}
+
+\section*{Internal progression}
+F36 establishes the complete deep-learning optimization examination toolkit (minibatch variance, momentum, Adam, Glorot, BatchNorm). F37 introduces nonconvex algorithm design via convex majorization subproblems and tests its convergence boundaries. Extended exercise F38 generalizes importance sampling from Euclidean trace to full covariance, quadratic curvature, stale weights, and KKT probability floors. Advanced capstone F39 investigates symmetry, Hessian degeneracy, gradient-flow invariants, discrete step-size stability, and matrix factorization in multi-layer predictors.
+
+\section*{Mathematical connections}
+F36 directly builds on F27's quadratic step-size analysis and F23's statistical setup. F37 uses F03's first-order convexity inequality in reverse to majorize concave parts and connects back to F08's spectral quadratic maximization. F38 cross-references F26's reciprocal-allocation lemma from Module~3 and applies F11's KKT conditions to probability floors. F39 directly prepares Module~6's supplemental investigation of hidden convexity in factorized matrix training (S41).
+
+\section*{AI research significance}
+Module~5 directly addresses the mathematical heart of modern deep learning optimization: minibatch stochasticity and learning-rate thresholds, momentum oscillation vs. conditioning, reparameterization non-invariance of adaptive optimizers, EM/majorization-minimization in nonconvex latent-variable models, practical bottlenecks of importance-sampled SGD, and the implicit geometric and dynamical effects of multi-layer parameter factorization.
+
+\section*{Recommended study approach}
+\textbf{Essential Tier A pass (2 exercises, 3.83\,h solving / $\approx$5.25\,h total):} Complete F36 $\to$ F37 to close out the 23-exercise essential study pathway. \textbf{Extended Tier B (1 exercise, 2.17\,h solving / $\approx$3.0\,h total):} Study F38 (ideally after F26 in Module~3 so you recognize the shared allocation structure). \textbf{Advanced Capstone C (1 exercise, 3.00\,h solving / $\approx$4.0\,h total):} Dedicate a full 180-minute session to F39 to complete the entire 39-exercise core curriculum.
+
+Study days follow the global essential pathway. Extended investigations and advanced capstones are optional.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l l c l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Study day} & \textbf{Tier} & \textbf{Role} & \textbf{Title} & \textbf{Solve}\\
+\midrule\endhead
+\hyperref[ex:F36]{11.1} (F36) & \StudyDay{F36} & A & Revision & A small stochastic training experiment & 120\,min\\
+\hyperref[ex:F37]{11.2} (F37) & \StudyDay{F37} & A & Research & A convex subproblem for a nonconvex objective & 110\,min\\
+\hyperref[ex:F38]{11.3} (F38) & \StudyDay{F38} & B & Extended & Sampling gradients for a chosen geometry & 130\,min\\
+\hyperref[ex:F39]{11.4} (F39) & \StudyDay{F39} & C & Capstone & Factorized predictors and optimization geometry & 180\,min\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Completion criteria}
+Before moving on to the next module, verify that you can independently execute each of the following without consulting the solutions:
+\begin{itemize}[label={}]
+  \item \cbox\enspace Audit any stochastic or adaptive update by separating unbiasedness from expected descent, checking eigenmode stability, and testing whether equivalent function parameterizations yield identical trajectories.
+  \item \cbox\enspace Prove monotonic descent for a majorization-minimization update while explicitly stating what extra regularity or stabilization is required for stationary-point convergence.
+  \item \cbox\enspace Derive optimal importance-sampling probabilities under a chosen quadratic geometry and diagnose preprocessing/staleness overhead.
+  \item \cbox\enspace Contrast continuous gradient-flow invariants with discrete gradient-descent dynamics and classify degenerate saddles in factorized models.
+\end{itemize}
+
+\cleardoublepage
+\pdfbookmark[0]{Contents}{contents}
+\tableofcontents
+
+\mainmatter
+\setcounter{chapter}{10}
+\input{chapters/chapter11}
+
+\appendix
+\renewcommand{\currentpart}{app}
+\setcounter{chapter}{0}
+
+\chapter{Module 5 Source Attribution and Optional Extensions}\label{app:mod_sources}
+Every exercise in this module carries its full item-by-item attribution at the end of its section. The summary tables below collect the source prefixes, exercise seeds, and optional research extensions belonging to Module~5 with live internal links.
+
+\section*{Source document prefixes}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Prefix} & \textbf{Document}\\
+\midrule\endhead
+TB- & S.~Boyd and L.~Vandenberghe, \emph{Convex Optimization} --- Solutions Manual (\path{cvxbook_solutions.pdf}, 310 pp.). Original textbook exercise numbers; PDF page numbers as printed in each attribution.\\
+ADD- & S.~Boyd and L.~Vandenberghe, \emph{Additional Exercises for Convex Optimization}, 15 February 2026 (\path{additional_exercises.pdf}, 316 pp.; printed page = PDF page).\\
+SL- / LECTURE & S.~Boyd, L.~Vandenberghe and P.~Nobel, revised lecture slides (\path{bv_cvxslides.pdf}, 402 pp.; slide numbers \emph{chapter.slide}).\\
+ORIGINAL & Material newly constructed for this workbook; each attribution states what is new.\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Source seeds cited in Module 5}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Exercise} & \textbf{Seeds cited in its attribution}\\
+\midrule\endhead
+\hyperref[ex:F36]{11.1} F36 & LECTURE\\
+\hyperref[ex:F37]{11.2} F37 & ADD-22.1, LECTURE\\
+\hyperref[ex:F38]{11.3} F38 & LECTURE\\
+\hyperref[ex:F39]{11.4} F39 & LECTURE\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Optional research extensions in Module 5}
+None of these extensions counts toward the core solving budget. Each appears at the end of its exercise's research reflection.
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Optional research extension} & \textbf{Page}\\
+\midrule\endhead
+\hyperref[ext:F36]{11.1} F36 & Repeat part (b) for a two-dimensional quadratic with a non-diagonal Hessian and … & \pageref{ext:F36}\\
+\hyperref[ext:F37]{11.2} F37 & Add a linear perturbation to the spectral objective and investigate which stationary … & \pageref{ext:F37}\\
+\hyperref[ext:F38]{11.3} F38 & For a two-dimensional non-diagonal Hessian, compare exact curvature-weighted sampling with a diagonal-Hessian … & \pageref{ext:F38}\\
+\hyperref[ext:F39]{11.4} F39 & Analyze a small weight-decay term $\gamma\sum_iw_i^2/2$ in the scalar factorization and determine … & \pageref{ext:F39}\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\chapter{Module 5 Completion Checklist}\label{app:mod_checklist}
+Use this tracking sheet to record independent mastery across every exercise in Module~5. Mark ``Solved'' only when you have written your own solution before consulting the printed proof.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l c >{\raggedright\arraybackslash}X c c c c@{}}
+\toprule
+\textbf{Exercise} & \textbf{Tier} & \textbf{Title} & \textbf{Solved} & \textbf{Verified} & \textbf{Technique} & \textbf{Reflected}\\
+\midrule\endhead
+\hyperref[ex:F36]{11.1} (F36) & A & A small stochastic training experiment & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F37]{11.2} (F37) & A & A convex subproblem for a nonconvex objective & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F38]{11.3} (F38) & B & Sampling gradients for a chosen geometry & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F39]{11.4} (F39) & C & Factorized predictors and optimization geometry & \cbox & \cbox & \cbox & \cbox\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\vspace{6pt}
+\noindent\textbf{Module milestone sign-off:}\\[4pt]
+\cbox\enspace Completed the essential Tier A exercises in Module~5.\\[3pt]
+\cbox\enspace Completed Extended / Capstone / Supplemental exercises in Module~5 and extracted all transferable proof patterns.
+
+\end{document}

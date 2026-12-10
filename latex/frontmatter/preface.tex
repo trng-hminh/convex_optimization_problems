@@ -1,0 +1,65 @@
+% preface.tex -- concise preface, edition note and difficulty guide (both editions)
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+\markboth{Preface}{}
+
+\paragraph{Purpose.}
+This workbook trains two abilities at once: fluent, exam-ready command of the standard theory of convex
+optimization, and the habit of independent mathematical discovery needed for research in machine learning.
+Every exercise is a guided investigation. Its subproblems build on one another, and its final parts usually ask
+for a result, a certificate or a counterexample that is not visible at the start.
+
+\paragraph{Revision and research.}
+Each chapter opens with a \emph{comprehensive revision} exercise. It actively tests the chapter's essential
+definitions, computations and theorems on a single connected model, at the level of a university examination.
+The \emph{research} exercises that follow are harder. They have fewer signposts and ask you to find the decisive
+idea yourself. Tier~A exercises form the essential study pathway. Tier~B exercises are optional extended research.
+Tier~C exercises are advanced capstones.
+
+\paragraph{Study days.}
+The schedule uses relative days. Day 1 is the day you begin the curriculum. Follow the suggested order to build on earlier exercises, and adjust the pace to your background, available time, and the difficulty of each exercise. Mathematical understanding takes priority over finishing on a given day.
+
+\paragraph{How to use the hints.}
+A hint sits directly beneath every subproblem. Try each part on your own first; a useful rule is to work for at
+least a third of the suggested time before you read anything. Then read \textbf{Hint~1}. It names a direction
+without doing any of the work. Read \textbf{Hint~2} only if you are still stuck. A hint that you needed is worth
+recording: it marks the idea to rehearse later.
+
+\paragraph{How to use the solutions and reflections.}
+\ifpractice
+This \emph{practice edition} contains the questions and hints only. Use it for timed or examination-style work,
+and check your answers against the workbook edition afterwards. The optional research extensions, with their
+hints, are collected in Appendix~\ref{app:supplementary}.
+\else
+Solutions start on a new page after the last hint of each exercise, so you can work through the whole exercise
+before you see any of them. When you compare your work with a solution, check the assumptions and the boundary
+cases as well as the final answer. The section \emph{Mathematical Insights and Research Reflection} that follows
+the solutions names the central insight and the transferable technique. It also explains the exact sense in which
+the result matters for AI, and where that connection stops. Its self-reflection questions are meant to be answered
+in writing. Each optional research extension is clearly marked and is not included in the time estimates. A
+\emph{practice edition} prints the same questions and hints without solutions.
+\fi
+
+\paragraph{This edition.}
+The core collection has eleven chapters and 39 exercises. Twenty-three of them (Tier~A) form the essential
+study pathway. Twelve are extended research (Tier~B), and four are advanced capstones (Tier~C).
+Chapters 12 and 13 contain four optional supplemental exercises (Tier~S).
+
+\section*{Difficulty guide}
+\addcontentsline{toc}{section}{Difficulty guide}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Level} & \textbf{Meaning}\\
+\midrule
+1 --- Foundational & Direct use of definitions or standard computations.\\
+2 --- Standard & Combines familiar techniques; the level of the revision exercises.\\
+3 --- Insightful & Requires at least one meaningful non-obvious step.\\
+4 --- Challenging & Combines several concepts, proves a substantial result or derives a nontrivial method.\\
+5 --- Capstone & Sustained reasoning and significant independent discovery.\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+Times are estimates of independent solving time for an ambitious undergraduate who has studied the relevant
+lecture. They exclude optional extensions, solution review and rewriting. Treat both levels and times as
+approximate.

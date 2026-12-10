@@ -1,0 +1,747 @@
+
+\WorkbookChapter{11}{Stochastic and nonconvex learning algorithms}
+
+Training algorithms are shaped by sampling noise, curvature and parameterization. The revision exercise checks the basic calculations behind SGD, Momentum, Adam, initialization and batch normalization. Three investigations then derive a convex majorization method, design sampling for a chosen geometry, and study the flat geometry of factorized predictors.
+
+
+\textbf{Prerequisites} — F23 (statistical objectives) and F27 (descent) for F36; F11 and F27 for F37; F36 and F11 for F38; F36 and F27 for F39.
+
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Exercise} & \textbf{Role} & \textbf{Level} & \textbf{Independent time} \\
+\midrule\endhead
+F36 & Tier A \textperiodcentered{} Comprehensive revision & 2 & 120 min \\
+F37 & Tier A \textperiodcentered{} Research & 4 & 110 min \\
+F38 & Tier B \textperiodcentered{} Extended research & 4 & 130 min \\
+F39 & Tier C \textperiodcentered{} Advanced capstone & 5 & 180 min \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+F36–F37 complete the 230-minute essential path over two sessions. F38 is a separate 130-minute extended session and F39 a separate 180-minute capstone. Optional extensions and solution review are extra.
+
+
+\ExerciseHeader{11.1}{A small stochastic training experiment}{F36}{Comprehensive revision}{Tier A}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Comprehensive revision, synthesized. \textbf{Difficulty and time} — Level 2, 120 minutes. \textbf{Prerequisites} — F23, F27. \textbf{Priority} — High. \textbf{Concepts} — Minibatch variance, expected objective change, Momentum stability, Adam bias correction, Glorot variance and batch normalization. \textbf{Reason for selection} — One small quadratic and short numerical models connect the basic calculations and make their assumptions explicit.
+\end{exmeta}
+
+\ProblemHeading
+
+For parts (a)–(b), let $N=3$, $\ell_i(\theta)=\tfrac12(\theta-a_i)^2$ with $(a_1,a_2,a_3)=(-1,1,3)$, $J=N^{-1}\sum_i\ell_i$, and sample gradients $G_i=\ell_i'(\theta)$. A minibatch of size $B$ is sampled either independently with replacement or uniformly as a subset without replacement. Expectations condition on the current parameter. Later parts use separate small models stated where needed; no stochastic independence between successive optimizer steps is assumed unless specified.
+
+
+\PartHeading{a}{Minibatch means and variances}{20}
+
+For general scalar $G_1,\ldots,G_N$ with $N>1$, set $g=N^{-1}\sum_iG_i$ and $\sigma^2=N^{-1}\sum_i(G_i-g)^2$. Prove unbiasedness and derive the variance of the mean of $B$ draws for both sampling schemes. Compute $G_i,g,\sigma^2$ at $\theta=1$ and both variances for $B=2$.
+
+
+\begin{hint}
+\hintitem{1}{Expand the variance of a sum; without replacement, distinct draws have a negative covariance.}
+\hintitem{2}{The deviations $G_i-g$ sum to zero, so $\sum_{i\ne j}(G_i-g)(G_j-g)=-\sum_i(G_i-g)^2$. This gives the covariance of two distinct draws.}
+\end{hint}
+
+\PartHeading{b}{Expected loss can rise}{20}
+
+For a quadratic $J(\theta)=\tfrac12h(\theta-\theta^\star)^2+K$ and an unbiased $\widehat g$ with variance $V$, derive $\mathbb E[J(\theta-\eta\widehat g)]-J(\theta)$. Apply it to the stated dataset at $\theta=1$ using one uniformly sampled gradient and $\eta=1/2$. Explain why unbiasedness alone does not give decrease. For the same dataset at $\theta=2$, find the positive steps that give strict expected decrease.
+
+
+\begin{hint}
+\hintitem{1}{Expand the quadratic exactly and keep $\mathbb E\widehat g^2=g^2+V$.}
+\hintitem{2}{The expected change is $-\eta g^2+\tfrac12h\eta^2(g^2+V)$. At the optimum $g=0$; at $\theta=2$ solve a quadratic inequality in $\eta$.}
+\end{hint}
+
+\PartHeading{c}{Curvature and Momentum}{20}
+
+For the scalar quadratic $Q(z)=\tfrac12hz^2$ with $h>0$, derive the fixed-step GD stability interval. For an SPD quadratic with Hessian eigenvalues in $[m,M]$ and both endpoints attained, state how $\kappa=M/m$ enters the worst-mode factor at the fixed step $1/M$. For heavy-ball Momentum $v_{k+1}=\beta v_k-\eta h z_k$, $z_{k+1}=z_k+v_{k+1}$, derive the second-order recurrence and characteristic polynomial. State and justify the stability range for $0\le\beta<1$. With $h=1,\eta=1,\beta=1/2,z_0=1,v_0=0$, compute two steps and their objectives; does stable Momentum imply monotone objective decrease?
+
+
+\begin{hint}
+\hintitem{1}{Eliminate velocity using $v_k=z_k-z_{k-1}$; inspect the roots and the special numerical trajectory.}
+\hintitem{2}{The product of the two roots is $\beta$. For real roots, evaluate the characteristic polynomial at $\pm1$; for complex roots, compute their modulus.}
+\end{hint}
+
+\PartHeading{d}{Bias-corrected Adam and scaling}{20}
+
+For a scalar supplied gradient sequence $g_1=2,g_2=1$, start $m_0=r_0=0$ and use $m_k=\tfrac12m_{k-1}+\tfrac12g_k$, $r_k=\tfrac34r_{k-1}+\tfrac14g_k^2$, $\widehat m_k=m_k/(1-(1/2)^k)$, $\widehat r_k=r_k/(1-(3/4)^k)$, and $\theta_{k+1}=\theta_k-\tfrac14\widehat m_k/\sqrt{\widehat r_k}$. Compute both increments. Prove what happens if all supplied gradients are multiplied by $c>0$ with zero numerical stabilizer. Explain separately why changing coordinates $\theta=c\varphi$ does not make Adam's parameter trajectories invariant.
+
+
+\begin{hint}
+\hintitem{1}{Bias corrections use the step index; under gradient scaling, first and second moments have different powers of $c$.}
+\hintitem{2}{At step one, $\widehat m_1=g_1$ and $\widehat r_1=g_1^2$. Under $\theta=c\varphi$, compute the gradient with respect to $\varphi$ and map the $\varphi$-update back to $\theta$.}
+\end{hint}
+
+\PartHeading{e}{A variance compromise at initialization}{15}
+
+For a linear layer with $n_{\mathrm{in}}=2$, $n_{\mathrm{out}}=6$, independent zero-mean weights $W_{ji}\sim U(-a,a)$ and independent unit-variance, zero-mean inputs, derive the forward output variance and the backward input-gradient variance when independent outgoing gradients each have variance one. Choose $a$ by the Glorot compromise $\operatorname{Var}W=2/(n_{\mathrm{in}}+n_{\mathrm{out}})$ and compute both variances. State the independence assumptions and whether both directions are preserved exactly.
+
+
+\begin{hint}
+\hintitem{1}{A sum of independent zero-mean products has variance equal to the sum of their variances; $\operatorname{Var}U(-a,a)=a^2/3$.}
+\hintitem{2}{The forward sum has $n_{\mathrm{in}}$ terms and the backward sum has $n_{\mathrm{out}}$ terms; compare $n_{\mathrm{in}}q$ and $n_{\mathrm{out}}q$ with one.}
+\end{hint}
+
+\PartHeading{f}{Batch statistics versus parameter symmetry}{25}
+
+For a minibatch activation matrix with rows $(0,2),\allowbreak(2,2),\allowbreak(4,2)$, normalize each column by $(H_{ij}-\mu_j)/\sqrt{v_j+\delta}$ with population batch variance $v_j=B^{-1}\sum_i(H_{ij}-\mu_j)^2$ and $\delta=1$. Compute $\mu,v$ and the normalized matrix. At inference use stored $\bar\mu=(1,1)$, $\bar v=(1,4)$ for a new row $(3,3)$; compare with recomputing statistics from that single row. Finally take $\widehat y(x)=abx$ with the single sample $(x,y)=(1,1)$ and loss $L=\tfrac12(ab-1)^2$. Start two independent Adam runs at $(a,b)=(4,1/2)$ and $(8,1/4)$. Use the \textbf{first} Adam step with the hyperparameters in (d), zero stabilizer and positive gradients to compare their new products. What does this show about function equivalence and update equivalence?
+
+
+\begin{hint}
+\hintitem{1}{Check which columns are constant and compare the two runs through their products.}
+\hintitem{2}{For a nonzero gradient coordinate, simplify the bias-corrected first Adam ratio with zero stabilizer.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{11.1}{F36}
+
+\SolutionPart{a}
+
+Every draw has mean $g$. With replacement, independent draws give $\operatorname{Var}\widehat g=\sigma^2/B$. For ordered distinct draws without replacement, $\operatorname{Cov}(G_{I_1},G_{I_2})=-\sigma^2/(N-1)$: expand $\sum_{i\ne j}(G_i-g)(G_j-g)=-(\sum_i(G_i-g)^2)$. Hence $\operatorname{Var}\widehat g=[B\sigma^2-B(B-1)\sigma^2/(N-1)]/B^2=(N-B)\sigma^2/[B(N-1)]$, for $1\le B\le N$. In the dataset at $\theta=1$, $G=(2,0,-2)$, $g=0$, $\sigma^2=8/3$. For $B=2$, replacement variance is $4/3$, and no-replacement variance is $2/3$. Both estimators are unbiased.
+
+
+\SolutionPart{b}
+
+Here the true gradient is $g=h(\theta-\theta^\star)$. Exact expansion gives $J(\theta-\eta\widehat g)-J(\theta)=-\eta g\widehat g+\tfrac12h\eta^2\widehat g^2$, so the expected change is $-\eta g^2+\tfrac12h\eta^2(g^2+V)$. For the dataset, $\theta^\star=1$, $h=1$, $g=0$, $V=8/3$ for one draw, and $\eta=1/2$. Thus the expected increase is $(1/2)(1/4)(8/3)=1/3>0$. The individual sampled steps are $\theta^+=0,1,2$ and have changes $1/2,0,1/2$, respectively. At $\theta=2$ the mean gradient is $1$ and the gradient variance remains $8/3$, so the expected change is $-\eta+(11/6)\eta^2$, strictly negative for $0<\eta<6/11$.
+
+
+\SolutionPart{c}
+
+GD gives $z^+=(1-\eta h)z$, so convergence from every start requires $|1-\eta h|<1$, or $0<\eta<2/h$. On an SPD quadratic the eigencoordinates have multipliers $1-\eta h$ for $h$ in its spectrum. At $\eta=1/M$, the weakest-curvature mode has largest multiplier $1-m/M=1-1/\kappa$. Momentum gives $z_{k+1}=(1+\beta-\eta h)z_k-\beta z_{k-1}$ and characteristic polynomial $r^2-(1+\beta-\eta h)r+\beta$. For $0\le\beta<1$, both roots lie strictly in the unit disk exactly when $0<\eta h<2(1+\beta)$: complex conjugate roots have modulus $\sqrt\beta<1$. For real roots $r_1,r_2$, the product $r_1r_2=\beta\ge0$ means they cannot have opposite signs, and positivity of the polynomial at $1$ and $-1$ is necessary. It is also sufficient: if a root were $\ge1$ or $\le-1$, both real roots would have to lie strictly beyond the same endpoint for the corresponding polynomial value to stay positive, contrary to $r_1r_2=\beta<1$. The two polynomial values are $\eta h$ and $2(1+\beta)-\eta h$. In the example $v_1=-1,z_1=0$, then $v_2=-1/2,z_2=-1/2$. The objectives are $1/2,0,1/8$. The roots have modulus $\sqrt{1/2}<1$, yet objective value rises between steps one and two. Stability is not per-step monotonicity or a general acceleration theorem.
+
+
+\SolutionPart{d}
+
+At step one, $(m_1,r_1)=(1,1)$ and $(\widehat m_1,\widehat r_1)=(2,4)$, giving increment $-1/4$. At step two, $(m_2,r_2)=(1,1)$, $\widehat m_2=4/3$, $\widehat r_2=16/7$, so the increment is $-(1/4)(\sqrt7/3)=-\sqrt7/12$. If every gradient is replaced by $cg_k$ with $c>0$, then $m_k$ and $\widehat m_k$ scale by $c$, while $r_k$ and $\widehat r_k$ scale by $c^2$; the ratio and increments are unchanged when the stabilizer is zero and the denominators are nonzero. Under $\theta=c\varphi$ with $c>0$, however, the gradient in $\varphi$ is $c$ times the gradient in $\theta$, so the normalized \emph{coordinate} update in $\varphi$ is unchanged while its mapped $\theta$ displacement is multiplied by $c$. Unless $c=1$ or the learning rate is transformed appropriately, the parameter trajectory differs. A nonzero stabilizer also breaks exact gradient-scale invariance.
+
+
+\SolutionPart{e}
+
+Writing $q=\operatorname{Var}W=a^2/3$, a forward output $z_j=\sum_{i=1}^{n_{\mathrm{in}}}W_{ji}x_i$ has variance $n_{\mathrm{in}}q$ under the stated independence and zero-mean assumptions. A backward input gradient $d_i=\sum_{j=1}^{n_{\mathrm{out}}}W_{ji}\delta_j$ has variance $n_{\mathrm{out}}q$ if the outgoing $\delta_j$ are mutually independent, zero mean, unit variance and independent of the weights. Glorot chooses $q=2/(2+6)=1/4$, hence $a=\sqrt3/2$, forward variance $1/2$, and backward variance $3/2$. These are a compromise, not simultaneous exact preservation when fan-in and fan-out differ. Correlated activations or gradients and nonlinear gates change the calculation.
+
+
+\SolutionPart{f}
+
+The batch means are $(2,2)$ and variances $(8/3,0)$. The normalized rows are $(-2/\sqrt{11/3},0),\allowbreak(0,0),\allowbreak(2/\sqrt{11/3},0)$. Each normalized column has mean zero and population variance $v_j/(v_j+1)$, so the first has $8/11$ and the constant second has zero; $\delta=1$ makes the latter division valid. Stored-statistics inference gives $((3-1)/\sqrt2,(3-1)/\sqrt5)=(\sqrt2,2/\sqrt5)$. Recomputing mean and variance on that one row gives zero in both coordinates, discarding its feature values at the normalization output.
+
+
+For $p=ab=2$, $\nabla L=(p-1)(b,a)$ has positive entries at both starts. The first zero-stabilizer Adam update is coordinatewise $-1/4$. The products become $(15/4)(1/4)=15/16$ from $(4,1/2)$ and $(31/4)(0)=0$ from $(8,1/4)$. Both first-step denominators are nonzero because all initial gradient coordinates are positive. Both starts predict $2x$ for every input $x$, yet their subsequent predictors differ. Function equivalence does not make Adam's parameter-space update equivariant under this scaling.
+
+
+\ReflectionHeading{F36}
+
+\ReflectionSub{Central insight}
+
+An optimizer's mean direction, noise, curvature and coordinate system are separate mathematical objects.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Analyze one optimizer step conditionally on the current parameter, separating drift, noise and coordinate effects.
+  \item \textbf{Recognition signals:} A stochastic gradient, a fixed step size, a moment-based update or a normalization layer whose behavior depends on batch statistics.
+  \item \textbf{Action:} Compute the conditional mean and variance; expand the loss exactly on a quadratic; find the characteristic roots of linear recurrences; test each update rule under gradient scaling and under reparameterization.
+  \item \textbf{Mechanism:} On a quadratic the expected change is $-\eta g^2+\tfrac12h\eta^2(g^2+V)$; Momentum stability is a root-location problem; Adam's ratio cancels gradient scale but not coordinate scale.
+  \item \textbf{Assumptions:} Conditioning on the current parameter; quadratic models; zero stabilizer for exact Adam scale invariance; independence for the Glorot calculation.
+  \item \textbf{Transfer:} Learning-rate schedules, batch-size choices, optimizer comparisons and choosing between normalization layers.
+  \item \textbf{Failure modes:} Reading unbiasedness as descent; reading stability as monotone decrease; assuming that functionally equivalent parameters train identically.
+\end{itemize}
+
+\ReflectionSub{AI relevance (foundational)}
+
+Part (b) explains why constant-step SGD does not settle at a minimizer. At $\theta^\star$ the mean gradient is zero, yet whenever sample gradients disagree ($V>0$), every positive step raises the expected loss by $\tfrac12h\eta^2V$; away from $\theta^\star$, strict expected decrease requires $\eta<2g^2/[h(g^2+V)]$. This is why step sizes are decayed, in schedules that satisfy the Robbins–Monro conditions $\sum\eta_k=\infty$, $\sum\eta_k^2<\infty$, or in practical cosine and step schedules. Parts (d) and (f) show that Adam normalizes each coordinate by its own gradient scale. An $\ell_2$ penalty added to the loss is therefore rescaled together with the data gradient, which motivates the decoupled weight decay of AdamW. \href{https://arxiv.org/abs/1711.05101}{Loshchilov and Hutter (2019)}. Part (f) shows that batch normalization with one example erases its input, and that training and inference statistics differ. Layer normalization avoids this by normalizing across the features of each example. \href{https://arxiv.org/abs/1607.06450}{Ba, Kiros and Hinton (2016)}.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Quadratic stability does not prove deep-network convergence; the Adam scaling identity assumes zero stabilizer and nonzero moment denominators; Glorot propagation assumes independent zero-mean quantities.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item In (b), find the step size that minimizes the expected loss after one step at $\theta=2$, and its expected change. How does the optimal step change if the variance $V$ doubles?
+  \item Add an $\ell_2$ term $\tfrac\gamma2\theta^2$ to the loss and apply the first Adam step of (d) with zero stabilizer. Assuming $g_1+\gamma\theta\ne0$, show that the step is $-\tfrac14\operatorname{sign}(g_1+\gamma\theta)$, so the penalty's effect does not scale with $\gamma$ in the usual way. What would decoupled weight decay do instead?
+  \item In (c), take $\eta h=0.1$, a low-curvature mode. Find the $\beta$ that minimizes the largest root modulus, and compare that modulus with the gradient-descent factor $0.9$.
+\end{enumerate}
+
+\ExtensionHeading{}{F36}
+
+Repeat part (b) for a two-dimensional quadratic with a non-diagonal Hessian and compare isotropic versus curvature-aligned gradient noise.
+
+
+\begin{hint}
+\hintitem{}{The expected change becomes $-\eta\|g\|^2+\tfrac{\eta^2}2(g^THg+\operatorname{tr}(H\Sigma))$ for noise covariance $\Sigma$. Compare $\Sigma=sI$ with $\Sigma=2sH/\operatorname{tr}(H)$, which has the same trace.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 12 PDF pp. 396–402 is conclusion/context, not a primary derivation source. \textbf{ORIGINAL modifications:} The datasets, two-factor initializations and stored batch-normalization statistics are workbook examples. The two-step gradient sequence in (d) is separate and exercises the moment bias corrections.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{11.2}{A convex subproblem for a nonconvex objective}{F37}{Research investigation}{Tier A}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Research, adapted. \textbf{Difficulty and time} — Level 4, 110 minutes. \textbf{Prerequisites} — F11, F27. \textbf{Priority} — High. \textbf{Concepts} — Difference-of-convex modeling, majorization, descent, normalized power iteration, stationary traps and proximal stabilization. \textbf{Reason for selection} — A convex subproblem can systematically decrease a nonconvex objective, but the same derivation exposes a precise global-optimality limitation.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $C\subset\mathbb R^d$ be closed and convex, and let $F(x)=f(x)-g(x)$ with $f,g$ convex and differentiable on a neighborhood of $C$. Assume each surrogate minimization below attains a solution. In parts (c)–(d), take $C=\{x:\|x\|_2\le1\}$, $f=0$, and $g(x)=x^TPx$ for symmetric $P\succ0$ with at least two distinct eigenvalues. State any additional assumption you need in the final convergence discussion.
+
+
+\PartHeading{a}{A touching upper model}{25}
+
+Construct from the first-order inequality for $g$ a convex surrogate $M_z(x)$ that equals $F(z)$ at $x=z$ and upper-bounds $F(x)$ on $C$. State the exact iterative subproblem.
+
+
+\begin{hint}
+\hintitem{1}{Linearize the convex term that is subtracted, keeping the inequality direction after negation.}
+\hintitem{2}{From $g(x)\ge g(z)+\nabla g(z)^T(x-z)$, multiply by $-1$ and add $f(x)$.}
+\end{hint}
+
+\PartHeading{b}{What descent proves}{25}
+
+Prove monotone objective decrease for exact surrogate minimization. Give a sufficient condition for strict decrease when $x^{k+1}\ne x^k$, and separate value descent from convergence of the iterates.
+
+
+\begin{hint}
+\hintitem{1}{Compare the true objective with the surrogate at the new point, then compare the surrogate at the new and old points.}
+\hintitem{2}{Strictness needs the old point to be a non-minimizer of the surrogate; a unique minimizer provides this.}
+\end{hint}
+
+\PartHeading{c}{An unexpected eigenvector update}{25}
+
+Derive the update for the quadratic unit-ball example when $x^k\ne0$ and identify the familiar iteration it resembles. What ambiguity occurs at $x^k=0$?
+
+
+\begin{hint}
+\hintitem{1}{A linear function reaches its minimum on the Euclidean ball opposite its coefficient vector.}
+\hintitem{2}{Compute $\nabla g(x^k)$ and observe that with $f=0$ the surrogate is affine in $x$. Which unit vector minimizes it?}
+\end{hint}
+
+\PartHeading{d}{A stationary lower-eigenspace trap}{20}
+
+Choose an initial vector in a lower eigenspace to show that the method need not reach a global minimizer. Check that the trapped vector satisfies the constrained first-order stationarity condition even though its objective is suboptimal. Explain the zero-start case and contrast the trap with starts having a nonzero top-eigenspace component.
+
+
+\begin{hint}
+\hintitem{1}{Compare the Rayleigh quotient of a unit eigenvector with the largest eigenvalue.}
+\hintitem{2}{On the unit sphere the normal cone at $u$ is $\{su:s\ge0\}$. For a start with a top-eigenspace component, divide $P^kx^0$ by $\lambda_{\max}^k$.}
+\end{hint}
+
+\PartHeading{e}{A careful stationary-limit theorem}{15}
+
+Describe a proximal modification that ensures vanishing steps when $F$ is bounded below. Under compactness and continuous gradients, prove that every accumulation point of its iterates is first-order stationary for the constrained problem. State why this still does not prove global optimality.
+
+
+\begin{hint}
+\hintitem{1}{What additional quantity could make the comparison of two successive iterates quantitative?}
+\hintitem{2}{Add a positive squared-distance term to the surrogate and sum the resulting descent inequalities.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{11.2}{F37}
+
+\SolutionPart{a}
+
+Convexity gives $g(x)\ge g(z)+\nabla g(z)^T(x-z)$. Negating yields $F(x)\le M_z(x):=f(x)-g(z)-\nabla g(z)^T(x-z)$, with equality at $x=z$. The surrogate is convex because it is $f$ minus an affine function. Set $x^{k+1}\in\arg\min_{x\in C}M_{x^k}(x)$. This is a majorization-minimization or convex-concave procedure step.
+
+
+\SolutionPart{b}
+
+The two inequalities are $F(x^{k+1})\le M_{x^k}(x^{k+1})\le M_{x^k}(x^k)=F(x^k)$. If the surrogate minimizer is unique and $x^{k+1}\ne x^k$, the second inequality is strict. Strong convexity of $f$ on $C$, or a positive proximal term, is one way to ensure uniqueness. Monotone objective values alone say neither that $x^k$ converges nor that its limit, if any, is global.
+
+
+\SolutionPart{c}
+
+Here $\nabla g(x^k)=2Px^k$ and the surrogate differs from $-2(Px^k)^Tx$ only by a constant. Since $P\succ0$, $Px^k\ne0$ exactly when $x^k\ne0$. For such a start its unique minimizer over the ball is $x^{k+1}=Px^k/\|Px^k\|_2$. This is normalized power iteration. At $x^k=0$, the surrogate is constant and every point in the ball is a minimizer; an implementation that resolves the tie by staying at zero remains there.
+
+
+\SolutionPart{d}
+
+Take a unit eigenvector $u$ with $Pu=\lambda u$ and $\lambda<\lambda_{\max}(P)$. Its update is $u$, and $F(u)=-\lambda> -\lambda_{\max}(P)$, the global minimum on the ball. Nevertheless $\nabla F(u)=-2\lambda u$ and $0\in\nabla F(u)+N_C(u)$ because $2\lambda u\in N_C(u)$, the outward normal cone at the unit sphere. Thus this suboptimal fixed point is first-order stationary. At zero, $\nabla F(0)=0$ and the tie rule may leave the algorithm at the interior stationary point $0$, also nonoptimal. In contrast, for a start with nonzero top-eigenspace projection $v$, the iterates are the normalized vectors $P^kx^0$. Divide by $\lambda_{\max}^k$ and decompose into eigenspaces. Lower components decay at most geometrically by the ratio of the largest distinct lower eigenvalue to $\lambda_{\max}$. Hence the iterates converge to $v/\|v\|$, a global minimizer. The lower-eigenspace trap requires exact orthogonality to the top eigenspace.
+
+
+\SolutionPart{e}
+
+Fix $\rho>0$ and minimize $M_{x^k}(x)+\tfrac\rho2\|x-x^k\|^2$ over $C$. Since the old point is feasible, $F(x^{k+1})+\tfrac\rho2\|x^{k+1}-x^k\|^2\le F(x^k)$. If $F$ is bounded below, summing proves $\sum_k\|x^{k+1}-x^k\|^2<\infty$, hence the steps vanish. If $C$ is compact, there is an accumulation subsequence $x^{k_j}\to\bar x$, and $x^{k_j+1}\to\bar x$. Surrogate optimality says $0\in\nabla f(x^{k_j+1})-\nabla g(x^{k_j})+\rho(x^{k_j+1}-x^{k_j})+N_C(x^{k_j+1})$. Closedness of the convex normal-cone graph and gradient continuity yield $0\in\nabla f(\bar x)-\nabla g(\bar x)+N_C(\bar x)$. This is first-order stationarity, not global optimality for a difference-of-convex objective.
+
+
+\ReflectionHeading{F37}
+
+\ReflectionSub{Central insight}
+
+Linearizing a subtracted convex function produces a touching upper model; minimizing that model guarantees descent without solving the nonconvex problem globally.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Majorization–minimization: replace a hard objective by a convex upper model that touches it at the current point.
+  \item \textbf{Recognition signals:} A difference of convex functions; a concave penalty; a log of an integral or sum, as in latent-variable likelihoods.
+  \item \textbf{Action:} Build $M_z\ge F$ with $M_z(z)=F(z)$, by linearizing the subtracted convex part or by Jensen's inequality; minimize $M_z$; add $\tfrac\rho2\|x-z\|^2$ when stationarity of limit points is needed; test on a spectral example for hidden fixed points.
+  \item \textbf{Mechanism:} $F(x^{k+1})\le M_{x^k}(x^{k+1})\le M_{x^k}(x^k)=F(x^k)$; the proximal term makes squared steps summable.
+  \item \textbf{Assumptions:} Attained surrogate minimizers; $F$ bounded below; compact $C$ and continuous gradients for the limit theorem.
+  \item \textbf{Transfer:} EM and variational inference, iteratively reweighted $\ell_1$ for concave sparsity penalties, convex–concave procedures for constrained design, and the descent lemma behind gradient descent.
+  \item \textbf{Failure modes:} Convergence to suboptimal stationary points; no accumulation points on unbounded sets; expensive surrogate solves.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} Many learning objectives are nonconvex in a structured way: latent-variable likelihoods, concave sparsity penalties, and rank or norm constraints. Global minimization is out of reach, so the realistic goals are guaranteed descent with only convex solves, and a precise statement of what the limit is.
+
+
+\textbf{What each part contributes.} Part (a) builds the touching upper model. Part (b) proves descent and separates it from convergence. Part (c) shows that the method can reduce to a familiar algorithm, here power iteration. Part (d) shows that descent does not avoid suboptimal stationary points. Part (e) proves what can be proved: stationarity of accumulation points.
+
+
+\textbf{Research method 1: EM is majorization–minimization.} For a latent-variable model with positive joint probabilities $p(x,z;\theta)>0$, let $F(\theta)=-\log\sum_zp(x,z;\theta)$ and $q_k(z)=p(z\mid x;\theta^k)$. Jensen's inequality gives
+
+
+\[
+F(\theta)\le M_{\theta^k}(\theta)=-\sum_zq_k(z)\log\frac{p(x,z;\theta)}{q_k(z)},
+\]
+
+with gap $M_{\theta^k}(\theta)-F(\theta)=\mathrm{KL}(q_k\,\|\,p(\cdot\mid x;\theta))\ge0$ and equality at $\theta=\theta^k$ because $p(x,z;\theta^k)/q_k(z)=p(x;\theta^k)$ for every $z$. The E-step builds this bound and the M-step minimizes it. The bound is the negative evidence lower bound used in variational inference. Part (b)'s argument therefore proves that EM never increases the negative log-likelihood. Part (d)'s lesson applies too: EM can stop at stationary points that are not global. The framework is surveyed by Lange, Hunter and Yang and, for machine learning and signal processing, by Sun, Babu and Palomar. \href{https://doi.org/10.1080/10618600.2000.10474858}{Lange, Hunter and Yang (2000)}; \href{https://doi.org/10.1109/TSP.2016.2601299}{Sun, Babu and Palomar (2017)}.
+
+
+\textbf{Research method 2: concave penalties.} A penalty $\sum_i\varphi(|x_i|)$ with $\varphi$ concave and nondecreasing on $[0,\infty)$ satisfies $\varphi(|x_i|)\le\varphi(|x_i^k|)+\varphi'(|x_i^k|)(|x_i|-|x_i^k|)$, taking a supergradient $\varphi'(|x_i^k|)\ge0$ at any kink. Each step is then a weighted $\ell_1$ problem with weights $\varphi'(|x_i^k|)$. For capped-$\ell_1$, $\varphi(t)=\lambda\min\{t,\tau\}$, the weight is $\lambda$ for small coordinates and $0$ for coordinates already above $\tau$, so large coefficients are no longer shrunk. While capped-$\ell_1$ also admits a DC splitting $\lambda|x_i|-\lambda\max\{|x_i|-\tau,0\}$ (to which F37(a)'s CCP applies directly), linearizing $\varphi$ in $|x_i|$ produces this symmetric weighted-$\ell_1$ local linear approximation, analyzed by Zou and Li for SCAD- and MCP-type penalties. \href{https://doi.org/10.1214/009053607000000802}{Zou and Li (2008)}.
+
+
+\textbf{Research method 3: the convex–concave procedure.} F37(a) is the procedure of Yuille and Rangarajan. \href{https://doi.org/10.1162/08997660360581958}{Yuille and Rangarajan (2003)}. Lipp and Boyd extend it to difference-of-convex constraints, with penalties that allow infeasible starts. \href{https://doi.org/10.1007/s11081-015-9294-x}{Lipp and Boyd (2016)}. Gradient descent with step $1/L$ is also an instance, with the quadratic upper model $F(z)+\nabla F(z)^T(x-z)+\tfrac L2\|x-z\|^2$.
+
+
+\textbf{Limits.} The spectral example is benign: the trap requires exact orthogonality to the top eigenspace, and any perturbation escapes it. General nonconvex problems can have suboptimal local minima with large basins of attraction, which no majorization scheme avoids. Nonsmooth $g$ requires subgradients and weaker stationarity notions.
+
+
+\textbf{Research extension.} Fit a two-component Gaussian mixture by EM from many random starts, and record how often it ends at the global maximum of the likelihood versus at a symmetric or collapsed stationary point.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Descent depends on the surrogate construction. In the spectral example, a nonzero component in the top eigenspace suffices for global success and the lower-eigenvector trap requires orthogonality to that space. For general CCP the proximal result guarantees stationarity of accumulation points under its stated assumptions.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Prove the EM bound above from Jensen's inequality, and show that equality holds at $\theta^k$. Which object plays the role of $\nabla g(z)$ in F37(a)?
+  \item For capped-$\ell_1$, verify the majorization inequality for one coordinate in the three cases $|x^k|<\tau$, $|x^k|>\tau$ and $|x^k|=\tau$. Which choice of weight is valid at the kink?
+  \item In (d), compute the rate at which the lower-eigenspace components decay for $P=\operatorname{diag}(3,2,1)$ and a start with nonzero first coordinate. How many iterations reduce them by a factor of $10^{6}$?
+\end{enumerate}
+
+\ExtensionHeading{}{F37}
+
+Add a linear perturbation to the spectral objective and investigate which stationary traps persist as fixed points; distinguish an analytic counterexample from numerical evidence.
+
+
+\begin{hint}
+\hintitem{}{With $F(x)=-x^TPx-c^Tx$, the update becomes $x^{k+1}=(2Px^k+c)/\|2Px^k+c\|$. Fixed points satisfy $(2P-sI)x=-c$ for some $s>0$; ask when such points remain for small $c$.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-22.1 PDF p. 313 (convex-concave procedure and its descent statement). \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 12 PDF pp. 396–402 supplies context only. \textbf{ORIGINAL modifications:} The PSD quadratic unit-ball example, power-iteration interpretation, lower-eigenspace and zero-start counterexamples, and proximal stationary-limit proof extend the source. The original general convex constraints are represented by the closed convex set $C$.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{11.3}{Sampling gradients for a chosen geometry}{F38}{Extended research}{Tier B}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Extended research, adapted and generalized. \textbf{Difficulty and time} — Level 4, 130 minutes. \textbf{Prerequisites} — F36, F11. \textbf{Priority} — Extended study. \textbf{Concepts} — Importance weighting, covariance, weighted variance, stale sampling, curvature-sensitive expected loss and probability-floor KKT. \textbf{Reason for selection} — The variance-minimizing distribution changes when the objective measures noise in a different geometry.
+\end{exmeta}
+
+\ProblemHeading
+
+At a fixed parameter, let $G_1,\ldots,G_N\in\mathbb R^d$ be deterministic sample gradients, possibly zero, and $g=N^{-1}\sum_iG_i$. Draw $I_1,\ldots,I_B$ independently with probabilities $p_i>0$, $\sum_i p_i=1$, and form $\widehat g=B^{-1}\sum_{b=1}^B G_{I_b}/(Np_{I_b})$. Let $W\succ0$ be a chosen geometry. For a hand example use $N=3$, $G_1=(2,0)^T$, $G_2=(0,1)^T$, $G_3=0$, and $W=\operatorname{diag}(1,9)$. When comparing exact optimum distributions with a zero gradient, allow a zero probability at that index and define the estimator only on the positive support.
+
+
+\PartHeading{a}{Recall importance sampling and keep the full covariance}{10}
+
+Recall and prove unbiasedness; this is a short warm-up calculation. Keep the full covariance of $\widehat g$, rather than taking its trace, and include the batch-size factor. Explain why the unweighted raw average $B^{-1}\sum_bG_{I_b}$ is generally biased under nonuniform sampling.
+
+
+\begin{hint}
+\hintitem{1}{Compute the second moment of one importance-weighted draw before taking the covariance of its average.}
+\hintitem{2}{$\mathbb EYY^T=\sum_ip_iG_iG_i^T/(Np_i)^2$. Independent draws divide the covariance by $B$.}
+\end{hint}
+
+\PartHeading{b}{Recall reciprocal allocation in a weighted metric}{15}
+
+Derive $\mathbb E\|\widehat g-g\|_W^2=\operatorname{tr}(W\operatorname{Cov}\widehat g)$ and use the reciprocal allocation lemma from F26(b) to recover the minimizing distribution. Treat zero gradients and the strict-$p_i>0$ convention precisely.
+
+
+\begin{hint}
+\hintitem{1}{Which coefficients multiply the reciprocal probabilities?}
+\hintitem{2}{With $a_i=G_i^TWG_i$, apply Cauchy–Schwarz to $\sum_i\sqrt{a_i}=\sum_i(\sqrt{a_i}/\sqrt{p_i})\sqrt{p_i}$.}
+\end{hint}
+
+\PartHeading{c}{A coordinate trade-off and a stale distribution}{55}
+
+Compute the Euclidean-optimal and $W$-optimal distributions for the supplied gradients, using the zero-support convention. For $B=1$, compute both coordinate variances under each distribution and the $W$-weighted trace. Use this short check to recall why minimizing a trace need not reduce all coordinate variances. Budget about 15 minutes for this check and 40 for the stale bound. Then suppose the current gradients on a nonempty support are $G_i\ne0$ and the stale gradients $G_i'$ satisfy $\|G_i'-G_i\|_W\le\delta\|G_i\|_W$ for $0\le\delta<1$. Assume both sets are zero off this same support. Form probabilities from the stale norms but use the current $G_i$ and actual sampling probabilities in the estimator. Bound the resulting excess weighted variance over the optimum at the current gradients, in terms of $\delta$ and $\sum_i\|G_i\|_W$, with a bound quadratic in $\delta$ near zero.
+
+
+\begin{hint}
+\hintitem{1}{Can the ratio of the stale norm to the current norm be bounded without knowing any gradient directions?}
+\hintitem{2}{Under the distribution proportional to the current norms, express the stale reciprocal cost using the mean of the norm ratios and the mean of their reciprocals. Use the two endpoints of their interval.}
+\end{hint}
+
+\PartHeading{d}{Loss-aware sampling}{25}
+
+For the quadratic $F(\theta)=\tfrac12(\theta-\theta^\star)^TH(\theta-\theta^\star)$ with $H\succeq0$ and $g=\nabla F(\theta)$, derive the exact expected objective change after $\theta^+=\theta-\eta\widehat g$. Identify the distribution minimizing its noise term and compare it with Euclidean norm sampling. Discuss what happens to gradients in $\ker H$.
+
+
+\begin{hint}
+\hintitem{1}{Expand the quadratic and keep the curvature-weighted covariance term.}
+\hintitem{2}{Write $F(\theta-\eta\widehat g)-F(\theta)=-\eta g^T\widehat g+\tfrac{\eta^2}2\widehat g^TH\widehat g$ and take expectations using $\mathbb E\widehat g\widehat g^T=gg^T+\operatorname{Cov}\widehat g$.}
+\end{hint}
+
+\PartHeading{e}{A probability floor}{25}
+
+Require $p_i\ge\epsilon/N$ for a fixed $0<\epsilon<1$. Derive the optimal distribution by KKT conditions, including how to determine its scalar normalization. State the all-zero-gradient case. Explain the preprocessing cost and why a distribution computed at one parameter can become stale during training.
+
+
+\begin{hint}
+\hintitem{1}{How do you distinguish a probability pinned to the floor from one that can be varied freely?}
+\hintitem{2}{Compare the derivative of a term proportional to $1/p_i$ with the multiplier for $\sum_i p_i=1$ and the lower-bound multiplier.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{11.3}{F38}
+
+\SolutionPart{a}
+
+For one draw $Y=G_I/(Np_I)$, $\mathbb EY=\sum_i p_iG_i/(Np_i)=g$ and $\mathbb E YY^T=N^{-2}\sum_iG_iG_i^T/p_i$. Independence across draws gives
+
+
+\[
+\operatorname{Cov}(\widehat g)=\frac1B\left(\frac1{N^2}\sum_i\frac{G_iG_i^T}{p_i}-gg^T\right).
+\]
+
+The raw mean instead has expectation $\sum_i p_iG_i$, which equals $g$ only in special cases, including uniform sampling.
+
+
+\SolutionPart{b}
+
+For $W\succ0$, $\mathbb E\|\widehat g-g\|_W^2=\operatorname{tr}(W\operatorname{Cov}\widehat g)=\frac1B[N^{-2}\sum_i a_i/p_i-g^TWg]$, where $a_i=G_i^TWG_i\ge0$. For positive $a_i$, Cauchy–Schwarz gives $(\sum_i\sqrt{a_i})^2\le(\sum_i a_i/p_i)(\sum_i p_i)=\sum_i a_i/p_i$, with equality iff $p_i=\sqrt{a_i}/\sum_j\sqrt{a_j}=\|G_i\|_W/\sum_j\|G_j\|_W$. If some $G_i=0$, its optimal support probability is zero; sampling the remaining support retains unbiasedness because omitted terms vanish. Under a strict positive-probability rule the same value is an infimum approached as zero-gradient probabilities tend to zero, but it is not attained. If every gradient is zero, covariance is zero for every distribution.
+
+
+\SolutionPart{c}
+
+Euclidean norms are $(2,1,0)$, giving $p^{E}=(2/3,1/3,0)$. Weighted norms are $(2,3,0)$, giving $p^W=(2/5,3/5,0)$. The mean is $g=(2/3,1/3)$. With $B=1$, coordinate variance is $4/(9p_1)-4/9$ for coordinate one and $1/(9p_2)-1/9$ for coordinate two. At $p^E$ these are $(2/9,2/9)$, while at $p^W$ they are $(2/3,2/27)$. The weighted traces are $2/9+9(2/9)=20/9$ and $2/3+9(2/27)=4/3$, respectively. The selected geometry lowers its weighted total but raises the first coordinate variance.
+
+
+For the stale calculation, write $n_i=\|G_i\|_W$, $S=\sum_i n_i>0$, $r_i=\|G_i'\|_W/n_i$, and $q_i=n_i/S$ on the support. The triangle inequality gives $a=1-\delta\le r_i\le 1+\delta=b$. The stale probability is $p_i'=q_i r_i/\mathbb E_q r$. Using the same actual probabilities in the importance weights preserves the mean $g$. The reciprocal cost is
+
+
+\[
+\sum_i\frac{n_i^2}{p_i'}=S^2(\mathbb E_q r)(\mathbb E_q r^{-1}).
+\]
+
+For $a\le r\le b$, $(b-r)(r-a)\ge0$ gives $r+ab/r\le a+b$. Average and use AM–GM to get $(\mathbb E_q r)(\mathbb E_q r^{-1})\le(a+b)^2/(4ab)=1/(1-\delta^2)$. The optimal reciprocal cost is $S^2$, and the $g^TWg$ term cancels. Thus the excess weighted variance is between zero and
+
+
+\[
+\frac{S^2}{BN^2}\frac{\delta^2}{1-\delta^2}.
+\]
+
+A sample that is zero at the old point but nonzero at the current point lies outside the shared-support hypotheses. A probability floor can keep such a sample reachable.
+
+
+\SolutionPart{d}
+
+Let $e=\theta-\theta^\star$, so $g=He$. Exact expansion yields
+
+
+\[
+\mathbb E[F(\theta-\eta\widehat g)-F(\theta)]=-\eta\|g\|^2+\frac{\eta^2}{2}\left(g^THg+\operatorname{tr}(H\operatorname{Cov}\widehat g)\right).
+\]
+
+Only the covariance term depends on $p$. Its minimization uses $a_i=G_i^THG_i$, hence probabilities proportional to $\sqrt{G_i^THG_i}$ on the positive support, which agrees with Euclidean norm sampling when the two lists of norms are proportional on the same support. In the hand example with $H=W$, weighted sampling lowers the expected objective by $\frac{\eta^2}{2}(20/9-4/3)=4\eta^2/9$ relative to Euclidean sampling for $B=1$, with the same mean-gradient terms. A nonzero $G_i\in\ker H$ has $a_i=0$. If all indices must have positive probabilities, their mass can tend to zero to approach the optimal noise value. At the boundary, omitting such a nonzero $G_i$ can bias the full gradient estimator, but $H^{1/2}\widehat g$ remains unbiased for $H^{1/2}g$. The quadratic loss depends on the update through that projection alone because $H\succeq0$ and $g=H(\theta-\theta^\star)$. If all $a_i=0$, the curvature-weighted term is distribution-independent.
+
+
+\SolutionPart{e}
+
+Let $l=\epsilon/N$ and minimize $\sum_i a_i/p_i$ over $p_i\ge l$, $\sum_i p_i=1$. The stationarity and bound conditions for each index are $-a_i/p_i^2+\tau-\mu_i=0$, $\mu_i\ge0$, $\mu_i(p_i-l)=0$. Consequently
+
+
+\[
+p_i=\max\{l,\sqrt{a_i/\tau}\},\qquad \sum_i\max\{l,\sqrt{a_i/\tau}\}=1.
+\]
+
+The scalar $\tau>0$ is found by a monotone one-dimensional search (or sorting active thresholds). If at least one $a_i>0$, the left side is continuous for $\tau>0$, tends to infinity at zero and to $Nl<1$ at infinity, and is strictly decreasing wherever its value is above $Nl$. It therefore hits $1$ exactly once. Zero-$a_i$ indices take the floor. If all $a_i=0$, every feasible $p$ is optimal; uniform probabilities are simple. Computing all $a_i$ costs $N$ gradient evaluations plus application of $W$ (dense $O(Nd^2)$ naively; cheaper with diagonal or structured $W$), and maintaining or sampling the distribution has additional cost. Since gradients and curvature change with $\theta$, an old distribution may cease to minimize current variance; unbiasedness remains only if the estimator uses the actual probabilities that generated each draw.
+
+
+\ReflectionHeading{F38}
+
+\ReflectionSub{Central insight}
+
+“Optimal sampling” has no unique meaning until one specifies which error geometry matters; curvature can favor samples different from Euclidean-gradient size.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Design sampling probabilities by contracting the estimator's covariance with the error metric that matters, then solving a reciprocal allocation problem.
+  \item \textbf{Recognition signals:} Nonuniform minibatch sampling, a weighted or curvature-dependent loss of interest, and per-sample quantities that are costly to keep current.
+  \item \textbf{Action:} Compute $\operatorname{Cov}\widehat g$; contract it with $W$ or $H$ to get $\sum_ia_i/p_i$; take $p_i\propto\sqrt{a_i}$ by the Cauchy–Schwarz allocation of F26(b); bound staleness by the Kantorovich-type endpoint inequality of F29(c); impose a floor by KKT.
+  \item \textbf{Mechanism:} Importance weights $1/(Np_i)$ keep the estimator unbiased for any positive $p$; only the second moment depends on $p$.
+  \item \textbf{Assumptions:} Independent draws given fixed gradients; weights computed from the probabilities actually used; a shared support for the stale bound.
+  \item \textbf{Transfer:} Importance-sampled SGD and coordinate methods, hard-example mining with exploration floors, and variance reduction in Monte Carlo gradient estimation.
+  \item \textbf{Failure modes:} Weighting with probabilities other than those used to sample; support changes that make the stale bound inapplicable; per-coordinate variance increases hidden by a trace; preprocessing cost that exceeds the gain.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} Uniform minibatch sampling wastes draws on examples whose gradients are small. Sampling in proportion to gradient size reduces variance, but the optimal probabilities depend on all $N$ current per-example gradients. Computing them costs $O(N)$ gradient evaluations—as much as a full-batch gradient—which removes the point of sampling.
+
+
+\textbf{What each part contributes.} Part (a) gives the unbiased estimator and its full covariance. Part (b) gives the optimal distribution in any metric. Part (c) shows that the choice of metric matters and bounds the cost of using stale probabilities. Part (d) identifies the metric that governs one-step loss on a quadratic. Part (e) adds a floor so that every example stays reachable.
+
+
+\textbf{Research method 1: sampling by gradient bounds.} If $\|G_i\|\le L_i$ with $L_i>0$, uniform sampling gives single-draw second moment $N^{-1}\sum_i\|G_i\|^2\le N^{-1}\sum_iL_i^2$. Sampling with $p_i\propto L_i$ gives, by the identity in (b),
+
+
+\[
+\frac1{N^2}\sum_i\frac{\|G_i\|^2}{p_i}\le\Bigl(\frac1N\sum_iL_i\Bigr)^2,
+\]
+
+which replaces the mean of squares by the square of the mean. Zhao and Zhang use sampling proportional to per-example smoothness constants to obtain this kind of improvement in convergence bounds for regularized loss minimization. \href{https://proceedings.mlr.press/v37/zhaoa15.html}{Zhao and Zhang (2015)}. Their probabilities are fixed in advance, so no staleness arises.
+
+
+\textbf{Research method 2: deep networks.} Katharopoulos and Fleuret replace exact gradient norms by a cheap upper bound computed from the last layer. They score a larger presampled pool, and switch importance sampling on only when the predicted variance reduction justifies the extra cost. \href{https://proceedings.mlr.press/v80/katharopoulos18a.html}{Katharopoulos and Fleuret (2018)}. Parts (c) and (e) give the mathematics behind two choices such methods face. If cached norms are within relative error $\delta$ on a common support, the excess weighted variance is at most $S^2\delta^2/[BN^2(1-\delta^2)]$, which is second order in $\delta$. Probabilities can therefore be refreshed infrequently. An example whose cached gradient is zero would never be drawn again; the floor $p_i\ge\epsilon/N$ prevents this at a bounded cost.
+
+
+\textbf{Limits.} The analysis is for one step, conditional on fixed gradients, on a quadratic. It gives no multi-step rate for nonconvex training. The hand example in (c) shows that a smaller weighted trace can raise one coordinate's variance, which matters for per-coordinate optimizers such as Adam. With rank-deficient curvature, omitting gradients in $\ker H$ biases $\widehat g$ itself, even though the projection $H^{1/2}\widehat g$ that controls the quadratic loss stays unbiased.
+
+
+\textbf{Research extension.} For a logistic-regression problem, compare uniform sampling, sampling with exact gradient norms, and sampling with norms cached $k$ steps earlier. Measure the variance of $\widehat g$ and the wall-clock time per unit loss decrease as $k$ grows.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The exact loss calculation is quadratic and conditional on the current parameter, with independent draws. The stale bound needs relative errors below one on a common support. A better weighted trace can raise an individual coordinate variance and supplies no long-run convergence rate.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Prove the displayed bound for $p_i\propto L_i$, and give an example with $N=2$ in which it improves on uniform sampling by a factor close to $2$.
+  \item In (c), expand the stale bound for small $\delta$ and explain why the excess is $O(\delta^2)$ rather than $O(\delta)$. Which property of the optimal distribution makes the first-order term vanish?
+  \item In (e), let $N=3$, $\epsilon=1/2$ and $a=(4,1,0)$. Solve for $\tau$ and the floored distribution.
+\end{enumerate}
+
+\ExtensionHeading{}{F38}
+
+For a two-dimensional non-diagonal Hessian, compare exact curvature-weighted sampling with a diagonal-Hessian approximation and bound the loss of using the approximation under spectral-equivalence assumptions.
+
+
+\begin{hint}
+\hintitem{}{If $c_1\widehat H\preceq H\preceq c_2\widehat H$, then $a_i$ and $\widehat a_i$ differ by factors in $[c_1,c_2]$. Apply the endpoint argument of (c) to the ratios $\sqrt{a_i/\widehat a_i}$.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ORIGINAL modifications:} Parts (a)–(c) analyze the importance-weighted estimator and coordinate variance in a weighted metric. The fixed-support stale-distribution bound, the quadratic-loss criterion and the floor-constrained KKT solve are the research extensions. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 12 PDF pp. 396–402 supplies context only.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{11.4}{Factorized predictors and optimization geometry}{F39}{Advanced capstone}{Tier C}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Advanced capstone, adapted and generalized. \textbf{Difficulty and time} — Level 5, 180 minutes. \textbf{Prerequisites} — F36, F27. \textbf{Priority} — Extended study only. \textbf{Concepts} — Scaling symmetry, rank-one Hessians, balanced factors, gradient-flow invariants, discrete stability and matrix factorization. \textbf{Reason for selection} — Prediction-equivalent parameters can have very different curvature and discrete behavior; the matrix extension exposes a reusable norm-balance identity.
+\end{exmeta}
+
+\ProblemHeading
+
+For depth $L\ge2$, let $P(w)=\prod_{i=1}^Lw_i$ and $J_L(w)=\tfrac12(P(w)-1)^2$. In formulas dividing by weights, assume all weights are nonzero; analyze the all-zero point separately. For gradient flow use $\dot w=-\nabla J_L(w)$; for discrete GD use $w^+=w-\eta\nabla J_L(w)$ with $\eta>0$. For the matrix extension let $M=\sigma ab^T$ with $\sigma>0$, $\|a\|=\|b\|=1$, and $\mathcal J(u,v)=\tfrac12\|uv^T-M\|_F^2$.
+
+
+\PartHeading{a}{Tangent and normal geometry}{30}
+
+Warm up with $L=2$: identify the rescaling symmetry and classify the origin. At any nonzero solution $P(w)=1$, compute the Hessian, its spectrum and the tangent and normal spaces of the solution manifold.
+
+
+\begin{hint}
+\hintitem{1}{At zero residual, only the outer product of the prediction gradient remains in the Hessian.}
+\hintitem{2}{The loss Hessian is $\nabla P\nabla P^T+(P-1)\nabla^2P$. At a solution $\partial_iP=1/w_i$.}
+\end{hint}
+
+\PartHeading{b}{Balance both sharpness and norm}{30}
+
+Among all real nonzero solutions $P(w)=1$, including allowed negative signs, minimize the largest Hessian eigenvalue and separately minimize $\sum_iw_i^2$. Identify every equality case and explain why the sharpness minimum is $L$.
+
+
+\begin{hint}
+\hintitem{1}{Apply arithmetic-geometric mean to positive squares and their reciprocals; remember the product sign.}
+\hintitem{2}{$\prod_iw_i^2=1$ on the solution set. Equality in AM–GM requires all terms to be equal.}
+\end{hint}
+
+\PartHeading{c}{What gradient flow preserves}{35}
+
+Derive the evolution of $w_i^2-w_j^2$ using a formula valid even if a weight is zero. For balanced positive initialization $w_i(0)=a_0>0$, reduce the flow to one scalar ODE and prove qualitative convergence to the balanced solution. State precisely why arbitrary initial imbalance need not disappear.
+
+
+\begin{hint}
+\hintitem{1}{Multiply each component flow equation by $2w_i$ before subtracting coordinates.}
+\hintitem{2}{$2w_i\dot w_i=-2(P-1)P$ for every $i$. In the balanced case reduce to $\dot a=-(a^L-1)a^{L-1}$ and study its sign.}
+\end{hint}
+
+\PartHeading{d}{Discrete imbalance and local stability}{35}
+
+Derive an exact recurrence for $w_i^{+2}-w_j^{+2}$ in terms of the current residual and weights. Give a condition for one-step contraction of this difference and explain why it is conditional. Linearize GD at a solution, giving its normal-direction stability range and its tangent multipliers. Use (b) to find the representatives that allow the largest range. Explain why local normal stability does not imply convergence to a particular representative.
+
+
+\begin{hint}
+\hintitem{1}{Which terms can change an imbalance in one step, and which subspaces control the linearization?}
+\hintitem{2}{Expand both updated squares; the first-order terms cancel. Use the Hessian from (a) for linearization.}
+\end{hint}
+
+\PartHeading{e}{A matrix factorization extension}{50}
+
+For matrix gradient flow on $\mathcal J$, prove conservation of $\|u\|^2-\|v\|^2$. Minimize $\|u\|^2+\|v\|^2$ under $uv^T=M$ and express the value using the nuclear norm of $M$. Compare the Hessian at the origin for this two-factor model with the all-zero origin of $J_L$ when $L\ge3$. State what these local results do and do not prove about implicit bias or global convergence.
+
+
+\begin{hint}
+\hintitem{1}{Compare the rates of change of the two squared norms and the first nonconstant orders in the two loss expansions.}
+\hintitem{2}{Differentiate the squared norms using the same residual matrix. At the origin, inspect the lowest-degree nonconstant term of each loss.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{11.4}{F39}
+
+\SolutionPart{a}
+
+For $L=2$, $(u,v)\mapsto(cu,v/c)$ with $c\ne0$ preserves $uv$ and the prediction for every input. The gradient of $\tfrac12(uv-1)^2$ is $(uv-1)(v,u)$; stationary points are the solution hyperbola $uv=1$ and the origin. At the origin the Hessian is $\begin{pmatrix}0&-1\\-1&0\end{pmatrix}$, with eigenvalues $1,-1$, so the origin is a strict saddle. Exact GD started there remains there.
+
+
+For general $L$ at a nonzero solution, let $q_i=\partial_iP=P/w_i=1/w_i$. The loss Hessian is $qq^T+(P-1)\nabla^2P=qq^T$. It has one positive eigenvalue $\|q\|^2=\sum_i1/w_i^2$ and $L-1$ zero eigenvalues. The normal space is $\operatorname{span}\{q\}$ and the tangent space to $P(w)=1$ is $\{d:q^Td=0\}$. The zero modes arise from function-preserving local rescalings; they do not say every flat direction away from this solution manifold has the same cause.
+
+
+\SolutionPart{b}
+
+Since $\prod_iw_i^2=1$, arithmetic-geometric mean gives $\sum_i1/w_i^2\ge L(\prod_i1/w_i^2)^{1/L}=L$, and $\sum_iw_i^2\ge L$. Both equalities require $|w_i|=1$ for all $i$. The product constraint allows precisely sign patterns with an even number of negative entries. Thus the smallest possible largest Hessian eigenvalue (the sharpness) is $L$, not $2L$, and the minimum squared parameter norm is $L$. These minimizers are balanced in magnitude; sign patterns are discrete equivalents.
+
+
+\SolutionPart{c}
+
+The polynomial equation $\dot w_i=-(P-1)\prod_{j\ne i}w_j$ holds everywhere. Multiplication by $2w_i$ gives $d(w_i^2)/dt=-2(P-1)P$, independent of $i$, including at a zero weight. Thus every difference $w_i^2-w_j^2$ is conserved along the flow. Individual weights can cross zero in general. For $L=2$ starting at $(-1,2)$, conservation gives $w_2^2-w_1^2=3$ and hence $w_2\ge\sqrt3$. While $w_1\le0$, $\dot w_1=(1-P)w_2\ge\sqrt3$. The trajectory is bounded until $w_1$ reaches zero, so smooth ODE continuation and this inequality force a finite crossing time. If all $w_i=a>0$, symmetry preserves equality and $\dot a=-(a^L-1)a^{L-1}$. For $a>1$ the derivative is negative; for $0<a<1$ it is positive. Uniqueness of the smooth ODE prevents crossing the equilibrium $a=1$, and the bounded monotone solution has limit $1$ (its only positive stationary limit). Nonzero initial square differences remain nonzero, so gradient flow does not generally balance arbitrary initial magnitudes even when predictions approach one.
+
+
+\SolutionPart{d}
+
+Put $r=P-1$. For nonzero weights $w_i^+=w_i-\eta rP/w_i$, so
+
+
+\[
+w_i^{+2}-w_j^{+2}=(w_i^2-w_j^2)\left(1-\frac{\eta^2r^2P^2}{w_i^2w_j^2}\right).
+\]
+
+The magnitude of a nonzero imbalance contracts in that step exactly when $0<\eta^2r^2P^2/(w_i^2w_j^2)<2$; if the residual is zero, it stays unchanged, and large steps may amplify or reverse it. At a solution $w^\star$, the GD Jacobian is $I-\eta qq^T$. Its normal multiplier is $1-\eta\|q\|^2$, strictly contracting for $0<\eta<2/\|q\|^2$; every tangent multiplier is $1$. By (b), the largest stability interval is $0<\eta<2/L$, achieved exactly at the allowed sign patterns with all $|w_i|=1$. The tangent directions reflect a manifold of equivalent solutions, so a normal contraction does not select or guarantee convergence to one specified parameter vector. This linearization makes no global trajectory claim.
+
+
+\SolutionPart{e}
+
+Let $R=uv^T-M$. Then $\nabla_u\mathcal J=Rv$ and $\nabla_v\mathcal J=R^Tu$. Under gradient flow,
+
+
+\[
+\frac{d}{dt}(\|u\|^2-\|v\|^2)=-2u^TRv+2v^TR^Tu=0.
+\]
+
+If $uv^T=M$, then $\|u\|\|v\|=\|M\|_F=\sigma=\|M\|_*$ for rank-one $M$. Arithmetic-geometric mean yields $\|u\|^2+\|v\|^2\ge2\sigma=2\|M\|_*$, with equality exactly at balanced factors $u=\pm\sqrt{\sigma}\,a$, $v=\pm\sqrt{\sigma}\,b$ using the same sign. At $(u,v)=(0,0)$, $\mathcal J=\tfrac12\|M\|_F^2-u^TMv+\tfrac12\|u\|^2\|v\|^2$, so the Hessian is $\begin{bmatrix}0&-M\\-M^T&0\end{bmatrix}$ with eigenvalues $\pm\sigma$ and additional zeros: a strict saddle. For $L\ge3$, $J_L=\tfrac12-P+\tfrac12P^2$ has no linear or quadratic nonconstant term at the all-zero vector, so its gradient and Hessian vanish there, while nearby positive factors reduce the loss; it is a degenerate nonminimum stationary point. Conservation and local Hessians alone prove neither that arbitrary training selects balanced factors nor that discrete GD globally converges; initialization and algorithm dynamics matter.
+
+
+\ReflectionHeading{F39}
+
+\ReflectionSub{Central insight}
+
+A predictor's parameter symmetries create zero-curvature tangent directions, while the normal curvature changes with scale. Continuous flow preserves exact differences of squared factors; discrete GD obeys a different, conditional recurrence.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Split the geometry of an overparameterized model into function-preserving tangent directions and a normal direction, then find what the dynamics conserve.
+  \item \textbf{Recognition signals:} Products of parameters, factorized matrices or homogeneous layers; a continuous rescaling that leaves predictions unchanged.
+  \item \textbf{Action:} Differentiate the prediction map first; at zero residual the Hessian is $\nabla P\nabla P^T$; compute normal curvature $\|q\|^2$; multiply flow equations by $2w_i$ to find invariants; compare with the exact discrete recurrence.
+  \item \textbf{Mechanism:} Rescaling symmetry makes $d(w_i^2)/dt$ independent of $i$; AM–GM minimizes sharpness and norm at balanced factors; the GD normal multiplier is $1-\eta\|q\|^2$.
+  \item \textbf{Assumptions:} Exact gradient flow for invariants; a neighborhood of a solution for linearization; the scalar or rank-one model.
+  \item \textbf{Transfer:} Deep linear networks, layer balancing in homogeneous networks, implicit regularization in matrix factorization, and step-size–sharpness interactions.
+  \item \textbf{Failure modes:} Treating flow invariants as properties of discrete GD, Adam or weight decay; expecting a normal contraction to select a particular representative; transferring scalar results to nonlinear networks without proof.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} Trained networks are heavily overparameterized: many parameter vectors compute the same function. Which of them training reaches, and why, determines properties such as sharpness and effective rank. A standard convex analysis cannot answer this, because the minimizers form a manifold and the Hessian there is singular.
+
+
+\textbf{What each part contributes.} Part (a) identifies the solution manifold and its rank-one Hessian. Part (b) shows that sharpness ranges over $[L,\infty)$ on that manifold, with the minimum at balanced factors. Part (c) proves the conservation law, which fixes the initial imbalance forever under gradient flow. Part (d) shows what discrete steps change. Part (e) gives the matrix version and its link to the nuclear norm, and contrasts the saddles at the origin.
+
+
+\textbf{Research method 1: conservation laws in deep models.} In a deep linear network $W_L\cdots W_1$, gradient flow conserves $W_{j+1}^TW_{j+1}-W_jW_j^T$, the matrix form of (c) and (e). Arora, Cohen and Hazan use balanced initialization to show that the end-to-end matrix then follows a preconditioned flow, which can accelerate optimization. \href{https://proceedings.mlr.press/v80/arora18a.html}{Arora, Cohen and Hazan (2018)}. Du, Hu and Lee prove the analogous conservation of squared-norm differences between consecutive layers for homogeneous networks, including ReLU networks. \href{https://arxiv.org/abs/1806.00900}{Du, Hu and Lee (2018)}. Part (c) explains when this gives balance. The difference is conserved, so it stays as large as it was at initialization. Layers become balanced in a relative sense only when the initial scale is small compared with the learned scale.
+
+
+\textbf{Research method 2: implicit low-rank bias.} For a general matrix, $\min\{\tfrac12(\|U\|_F^2+\|V\|_F^2):UV^T=M\}=\|M\|_*$, which (e) proves in rank one. Weight decay on factors is therefore nuclear-norm regularization of the product. Gunasekar et al. conjecture that gradient descent from small initialization with small steps on factorized matrix sensing converges to the minimum-nuclear-norm solution even without weight decay. They prove it in a special commuting case. \href{https://arxiv.org/abs/1705.09280}{Gunasekar et al. (2017)}. This exercise supplies the variational identity and the balance mechanism. It does not prove the conjecture.
+
+
+\textbf{Research method 3: step size selects flat solutions.} By (d), a solution with $\|q\|^2>2/\eta$ has normal multiplier below $-1$. It is an unstable fixed point, so GD with step $\eta$ cannot converge to it except from an exceptional lower-dimensional set of starts. By (b), every solution has $\|q\|^2\ge L$, so for $\eta>2/L$ no solution is linearly stable. In training real networks, Cohen et al. observe that the sharpness rises to about $2/\eta$ and then hovers there, the edge of stability. \href{https://arxiv.org/abs/2103.00065}{Cohen et al. (2021)}. The scalar model shows the linear-stability threshold behind that number, not the dynamics of the phenomenon.
+
+
+\textbf{Limits.} All results are for scalar or rank-one models, exact flow or local linearization. They do not prove global convergence, implicit bias or edge-of-stability behavior for nonlinear networks trained with minibatches.
+
+
+\textbf{Research extension.} Run GD on $J_3$ from many random starts at several step sizes. Record the sharpness $\|q\|^2$ of the solution reached, and compare its distribution with the bound $2/\eta$ and the minimum $L=3$.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+These results concern exact gradient flow or local GD near solutions; they do not imply global convergence, universal imbalance contraction, or the same geometry in nonlinear networks.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item For balanced flow with $L\ge3$ started at $a_0\ll1$, show that the time to reach $a=1/2$ is approximately $a_0^{2-L}/(L-2)$. For $L=2$ show that it grows like $\log(1/a_0)$. What does this say about small initialization in deeper models?
+  \item For $L=2$, show that GD with $\eta>1$ has no linearly stable solution. For $\eta=0.4$, which solutions on $uv=1$ are linearly stable?
+  \item Prove $\|M\|_*\le\tfrac12(\|U\|_F^2+\|V\|_F^2)$ for every factorization $M=UV^T$, and find a factorization attaining equality.
+\end{enumerate}
+
+\ExtensionHeading{}{F39}
+
+Analyze a small weight-decay term $\gamma\sum_iw_i^2/2$ in the scalar factorization and determine which flow invariants break and whether balanced minimizers persist.
+
+
+\begin{hint}
+\hintitem{}{With weight decay, $d(w_i^2-w_j^2)/dt=-2\gamma(w_i^2-w_j^2)$. Solve this equation and then find the stationary points with $P>0$.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ORIGINAL modifications:} The depth-$L$ Hessian and sharpness minimum, gradient-flow invariants, exact discrete imbalance recurrence, rank-one matrix norm-balance identity, nuclear-norm equality and depth comparison are new derivations. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 12 PDF pp. 396–402 supplies context rather than these results.
+\end{sourcenote}
+
+\end{fullonly}
+
+\begin{fullonly}
+
+\ChapterEndSection{Chapter coverage boundary}
+
+The chapter derives conditional one-step stochastic loss changes. Multi-step SGD convergence and convergence-rate theorems are outside the required coverage.
+
+
+\end{fullonly}

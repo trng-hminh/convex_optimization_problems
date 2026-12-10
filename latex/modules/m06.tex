@@ -1,0 +1,188 @@
+% Standalone study module 6.
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\newif\ifpractice
+\practicefalse
+\input{preamble}
+\input{study-days}
+
+\newcommand{\cbox}{\raisebox{0.08ex}{\fboxsep=0pt\fbox{\phantom{\rule{0.62em}{0.62em}}}}}
+\fancyhead[R]{\small\itshape Module~6}
+
+\hypersetup{
+  pdftitle={Module 6: Supplemental Research Synthesis: Convex Workflows, Factorized Training, and Graph Transport},
+  pdfsubject={Convex Optimization Training Module 6},
+  pdfkeywords={convex optimization, module 6, AI research training}
+}
+
+\begin{document}
+
+\frontmatter
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\pdfbookmark[0]{Title page}{titlepage}
+\centering
+\vspace*{26mm}
+{\normalsize\scshape\color{black!70} Convex Optimization: Mathematical Problem-Solving and Research Training for AI\par}
+\vspace{6mm}
+{\color{rulegray}\rule{0.40\textwidth}{0.5pt}\par}
+\vspace{10mm}
+{\large\scshape\color{accent} Training Module 6 of 6\par}
+\vspace{5mm}
+{\fontsize{24}{30}\selectfont\bfseries\color{accent} Supplemental Research Synthesis: Convex Workflows, Factorized Training, and Graph Transport\par}
+\vspace{8mm}
+{\large Chapters 12--13 (Supplemental Exercises S40--S43)\par}
+\vspace{14mm}
+{\color{rulegray}\rule{0.45\textwidth}{0.5pt}\par}
+\vspace{8mm}
+{\normalsize\textbf{Exercises:} 4 complete investigations (S40, S41, S42, S43)\par}
+\vspace{2mm}
+{\normalsize\textbf{Independent solving budget:} 8.00\,h total \enspace\textperiodcentered\enspace Supplemental (optional)\par}
+\vspace{2mm}
+{\normalsize\textbf{Estimated total study time (incl.\ review \& reflection):} $\approx$10.75\,h\par}
+\vspace{2mm}
+{\normalsize\textbf{Prerequisite modules:} M02, M03, M04, M05\par}
+\vfill
+{\small\scshape Workbook Edition (Questions, Hints, Solutions and Research Reflections)\par}
+\vspace{2mm}
+{\small Segmented from the Complete Workbook (Edition of 10 December 2026).\par}
+\vspace{6mm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ---------------------------------------------------------------- Module Study Guide
+\chapter*{Module 6 Study Guide}
+\pdfbookmark[0]{Module 6 Study Guide}{modguide}
+\markboth{Module 6 Study Guide}{}
+
+\section*{Mathematical purpose}
+Module~6 gathers the workbook's two supplemental synthesis chapters—intentionally kept separate from the 39-exercise core curriculum and the 23-exercise essential study pathway so optional frontier study never blurs core obligations. Chapter~12 operationalizes convexity as an end-to-end research workflow (formulate, certify, update, screen, stress-test) and investigates hidden convexity inside factorized matrix training. Chapter~13 unifies spectral graph theory, electrical flows, and linear-time optimal transport on trees.
+
+\section*{Prerequisites}
+The two chapters in Module~6 have distinct prerequisite entry points. \textbf{Chapter~12 (S40--S41)} synthesizes Modules~1--5: S40 uses F04, F11, F18, and F27; S41 additionally builds on Module~5's factorized geometry capstone F39. \textbf{Chapter~13 (S42--S43)} requires only Module~2 (F11 duality, F15 network flows, F16 finite transport) and Module~4 (F31 incidence graph Laplacians)—it does not depend on Module~3 or Module~5 and may be studied early as soon as Modules~2 and~4 are complete.
+
+\section*{Learning objectives}
+After completing this module, you should be able to:
+\begin{itemize}
+  \item Execute a complete research-grade convex pipeline on a single model: formulate, evaluate a dual optimality certificate, apply a proximal step, run safe screening, and stress-test robustness (S40).
+  \item Determine when a nonconvex factorized matrix training objective hides an equivalent convex prediction-space problem, and prove strict suboptimality when a rank cap is too narrow (S41).
+  \item Analyze graph-Laplacian algebraic connectivity via semidefinite programming (including at eigenvalue multiplicities) and compare quadratic electrical-flow energy against $\ell_1$ optimal transport on a shared graph (S42).
+  \item Exploit acyclic tree topology to simplify a quadratic-variable transport LP, construct exact dual potentials, and diagnose how graph cycles break tree exactness (S43).
+\end{itemize}
+
+\section*{Internal progression}
+Each supplemental chapter preserves the workbook's paired revision-then-research structure. In Chapter~12, S40 runs an integrated sparse-fitting workflow on a small concrete instance, and S41 lifts that synthesis mindset to factorized matrix training. In Chapter~13, S42 bridges spectral Laplacian design and finite transport through an explicit electrical-flow calculation, and S43 develops the exact tree-transport theorem and cycle-shortcut counterexample.
+
+\section*{Mathematical connections}
+S40 weaves together F04 (proximal updates), F11 (dual certificates), F13 (safe screening), F18 (regularization), and F20 (robust counterparts). S41 bridges Module~2's PSD rank bounds (F10) and Module~5's factorized predictor dynamics (F39). S42--S43 directly extend Module~2's network LP and finite transport (F15--F16) and Module~4's weighted graph-Laplacian Schur complement (F31).
+
+\section*{AI research significance}
+Together, Chapters~12 and~13 illuminate two active frontiers of mathematical AI research: (1) how convex relaxations, dual gap certificates, and wide-vs-narrow matrix factorizations govern low-rank adaptation and representation learning, and (2) how spectral graph connectivity, effective resistance, and fast tree-structured Wasserstein distances accelerate graph neural network analysis and large-scale distribution comparison.
+
+\section*{Recommended study approach}
+All four exercises are optional supplemental sessions (8.00\,h total solving / $\approx$10.75\,h total study). Treat Chapter~12 (S40 $\to$ S41, 4.0\,h solving) and Chapter~13 (S42 $\to$ S43, 4.0\,h solving) as two independent two-session research sprints. Complete each chapter's opening synthesis exercise before its research investigation.
+
+The supplemental exercises are optional and have no assigned study days.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l l c l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Study day} & \textbf{Tier} & \textbf{Role} & \textbf{Title} & \textbf{Solve}\\
+\midrule\endhead
+\hyperref[ex:S40]{12.1} (S40) & \StudyDay{S40} & S & Supp. Rev & Prototype, certify, and stress-test a sparse fit & 110\,min\\
+\hyperref[ex:S41]{12.2} (S41) & \StudyDay{S41} & S & Supp. Res & When factorized training hides a convex problem & 130\,min\\
+\hyperref[ex:S42]{13.1} (S42) & \StudyDay{S42} & S & Supp. Rev & One path, two optimization geometries & 110\,min\\
+\hyperref[ex:S43]{13.2} (S43) & \StudyDay{S43} & S & Supp. Res & Transport on a tree is a cut calculation & 130\,min\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Completion criteria}
+Before moving on to the next module, verify that you can independently execute each of the following without consulting the solutions:
+\begin{itemize}[label={}]
+  \item \cbox\enspace Move fluidly across modeling, dual gap certification, proximal updating, variable screening, and robustness stress-testing on an unfamiliar regularized problem.
+  \item \cbox\enspace Identify when a bilinear matrix factorization is globally equivalent to a convex problem and pinpoint exact conditions under which a rank constraint creates a strict optimality gap.
+  \item \cbox\enspace Distinguish $\ell_2$ electrical-flow energy (governed by the graph Laplacian pseudoinverse) from $\ell_1$ optimal transport on the same network.
+  \item \cbox\enspace Derive exact tree-transport values and dual potentials in linear time, and bound general graph transport via spanning trees while recognizing cycle-induced looseness.
+\end{itemize}
+
+\cleardoublepage
+\pdfbookmark[0]{Contents}{contents}
+\tableofcontents
+
+\mainmatter
+\setcounter{chapter}{11}
+\input{chapters/chapter12}
+\input{chapters/chapter13}
+
+\appendix
+\renewcommand{\currentpart}{app}
+\setcounter{chapter}{0}
+
+\chapter{Module 6 Source Attribution and Optional Extensions}\label{app:mod_sources}
+Every exercise in this module carries its full item-by-item attribution at the end of its section. The summary tables below collect the source prefixes, exercise seeds, and optional research extensions belonging to Module~6 with live internal links.
+
+\section*{Source document prefixes}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Prefix} & \textbf{Document}\\
+\midrule\endhead
+TB- & S.~Boyd and L.~Vandenberghe, \emph{Convex Optimization} --- Solutions Manual (\path{cvxbook_solutions.pdf}, 310 pp.). Original textbook exercise numbers; PDF page numbers as printed in each attribution.\\
+ADD- & S.~Boyd and L.~Vandenberghe, \emph{Additional Exercises for Convex Optimization}, 15 February 2026 (\path{additional_exercises.pdf}, 316 pp.; printed page = PDF page).\\
+SL- / LECTURE & S.~Boyd, L.~Vandenberghe and P.~Nobel, revised lecture slides (\path{bv_cvxslides.pdf}, 402 pp.; slide numbers \emph{chapter.slide}).\\
+ORIGINAL & Material newly constructed for this workbook; each attribution states what is new.\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Source seeds cited in Module 6}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Exercise} & \textbf{Seeds cited in its attribution}\\
+\midrule\endhead
+\hyperref[ex:S40]{12.1} S40 & ADD-6.10, LECTURE\\
+\hyperref[ex:S41]{12.2} S41 & LECTURE\\
+\hyperref[ex:S42]{13.1} S42 & ADD-19.6, ADD-21.1, LECTURE\\
+\hyperref[ex:S43]{13.2} S43 & ADD-19.6, ADD-21.1, ADD-21.25, LECTURE\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Optional research extensions in Module 6}
+None of these extensions counts toward the core solving budget. Each appears at the end of its exercise's research reflection.
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Optional research extension} & \textbf{Page}\\
+\midrule\endhead
+\hyperref[ext:S40]{12.1} S40 & Repeat the scaled-residual certificate at $p^{(1)}$ and compare its gap with the … & \pageref{ext:S40}\\
+\hyperref[ext:S41]{12.2} S41 & Replace the full observation loss by $\tfrac12\|\mathcal A(M)-y\|^2$ for a specified linear … & \pageref{ext:S41}\\
+\hyperref[ext:S42]{13.1} S42 & Add a direct edge $1$–$3$ under the same total conductance budget. & \pageref{ext:S42}\\
+\hyperref[ext:S43]{13.2} S43 & Treat the positive edge lengths as learnable. & \pageref{ext:S43}\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\chapter{Module 6 Completion Checklist}\label{app:mod_checklist}
+Use this tracking sheet to record independent mastery across every exercise in Module~6. Mark ``Solved'' only when you have written your own solution before consulting the printed proof.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l c >{\raggedright\arraybackslash}X c c c c@{}}
+\toprule
+\textbf{Exercise} & \textbf{Tier} & \textbf{Title} & \textbf{Solved} & \textbf{Verified} & \textbf{Technique} & \textbf{Reflected}\\
+\midrule\endhead
+\hyperref[ex:S40]{12.1} (S40) & S & Prototype, certify, and stress-test a sparse fit & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:S41]{12.2} (S41) & S & When factorized training hides a convex problem & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:S42]{13.1} (S42) & S & One path, two optimization geometries & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:S43]{13.2} (S43) & S & Transport on a tree is a cut calculation & \cbox & \cbox & \cbox & \cbox\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\vspace{6pt}
+\noindent\textbf{Module milestone sign-off:}\\[4pt]
+
+\cbox\enspace Completed Extended / Capstone / Supplemental exercises in Module~6 and extracted all transferable proof patterns.
+
+\end{document}

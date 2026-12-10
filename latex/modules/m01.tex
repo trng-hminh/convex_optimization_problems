@@ -1,0 +1,198 @@
+% Standalone study module 1.
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\newif\ifpractice
+\practicefalse
+\input{preamble}
+\input{study-days}
+
+\newcommand{\cbox}{\raisebox{0.08ex}{\fboxsep=0pt\fbox{\phantom{\rule{0.62em}{0.62em}}}}}
+\fancyhead[R]{\small\itshape Module~1}
+
+\hypersetup{
+  pdftitle={Module 1: Convex Geometry, Variational Analysis, and Bregman Calculus},
+  pdfsubject={Convex Optimization Training Module 1},
+  pdfkeywords={convex optimization, module 1, AI research training}
+}
+
+\begin{document}
+
+\frontmatter
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\pdfbookmark[0]{Title page}{titlepage}
+\centering
+\vspace*{26mm}
+{\normalsize\scshape\color{black!70} Convex Optimization: Mathematical Problem-Solving and Research Training for AI\par}
+\vspace{6mm}
+{\color{rulegray}\rule{0.40\textwidth}{0.5pt}\par}
+\vspace{10mm}
+{\large\scshape\color{accent} Training Module 1 of 6\par}
+\vspace{5mm}
+{\fontsize{24}{30}\selectfont\bfseries\color{accent} Convex Geometry, Variational Analysis, and Bregman Calculus\par}
+\vspace{8mm}
+{\large Chapters 1--2 (Exercises F01--F06)\par}
+\vspace{14mm}
+{\color{rulegray}\rule{0.45\textwidth}{0.5pt}\par}
+\vspace{8mm}
+{\normalsize\textbf{Exercises:} 6 complete investigations (F01, F02, F03, F04, F05, F06)\par}
+\vspace{2mm}
+{\normalsize\textbf{Independent solving budget:} 11.50\,h total \enspace\textperiodcentered\enspace 7.33\,h essential Tier A\par}
+\vspace{2mm}
+{\normalsize\textbf{Estimated total study time (incl.\ review \& reflection):} $\approx$15.50\,h\par}
+\vspace{2mm}
+{\normalsize\textbf{Prerequisite modules:} None (foundational entry module)\par}
+\vfill
+{\small\scshape Workbook Edition (Questions, Hints, Solutions and Research Reflections)\par}
+\vspace{2mm}
+{\small Segmented from the Complete Workbook (Edition of 10 December 2026).\par}
+\vspace{6mm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ---------------------------------------------------------------- Module Study Guide
+\chapter*{Module 1 Study Guide}
+\pdfbookmark[0]{Module 1 Study Guide}{modguide}
+\markboth{Module 1 Study Guide}{}
+
+\section*{Mathematical purpose}
+This opening module builds the geometric and variational vocabulary on which the rest of the curriculum stands. Chapter~1 studies feasible sets, cones, dual cones, and separating hyperplanes; Chapter~2 lifts those same ideas from sets to convex functions, derivatives, perspectives, conjugates, partial minimization, matrix spectra, and non-Euclidean discrepancies. Together, the two chapters train you to inspect a domain, test whether a change of coordinates or representation preserves convexity, and identify the exact hypotheses that keep a certificate valid.
+
+\section*{Prerequisites}
+Undergraduate linear algebra (Euclidean inner products, trace inner product on symmetric matrices, and the spectral theorem for real symmetric matrices) and multivariable calculus (gradients, Hessians, and one-sided directional derivatives along line segments). No prior exposure to Lagrange duality is required. Note that extended exercise F06 references the constrained first-order optimality condition developed formally in Module~2 (F07), but F06(c) restates that local segment argument self-contained so you can either study it here or return to it after F07.
+
+\section*{Learning objectives}
+After completing this module, you should be able to:
+\begin{itemize}
+  \item Compute affine hulls, relative interiors, convex and conic hulls, and dual cones while distinguishing ambient from relative geometry.
+  \item Construct separating and supporting hyperplanes directly from closest-point projections, and diagnose when missing closedness or compactness invalidates strict separation.
+  \item Determine what directional linear probes and polar operations can and cannot identify about an arbitrary nonempty set.
+  \item Apply line restrictions, multivariate Hessian tests, monotone compositions, perspective maps, Fenchel conjugates, and quasiconvex sublevel tests with exact domain tracking.
+  \item Analyze how minimizing over a latent residual split transforms a composite loss, and identify when partial minimization preserves or loses convexity.
+  \item Transfer symmetric scalar convexity to matrix eigenvalues without differentiating eigenvectors (Tier~B, F05) and analyze constrained updates under non-Euclidean Bregman discrepancies (Tier~B, F06).
+\end{itemize}
+
+\section*{Internal progression}
+Chapter~1 opens with comprehensive revision F01 on a single capped mixture polytope, moving through hulls, equivalent vector/matrix uncertainty descriptions, dual cones, Pareto order, and projection-based separation. Research investigation F02 then probes arbitrary sets using linear maximization oracles and polar thresholds. Chapter~2 opens with revision F03 on a linked residual-and-scale family, exercising curvature, log-sum-exp, perspectives, conjugates, partial minimization, and quasiconvexity. F04 investigates a two-mechanism residual split, while extended exercises F05 and F06 expand variational reasoning to symmetric matrix spectra and non-Euclidean discrepancy geometry.
+
+\section*{Mathematical connections}
+F01(c)'s dual cones and F01(e)'s projection inequality directly power F02's reconstruction and polarity arguments. F02(a)'s dual-norm calibrations prepare exact penalties (F12) and adversarial margins (F20) in Modules~2--3. F03's multivariate log-sum-exp Hessian returns directly inside high-dimensional Newton systems in Module~4 (F28), and F03(c)--(d)'s conjugacy and partial minimization immediately anchor F04, F06, F18, and F24.
+
+\section*{AI research significance}
+Modern machine learning depends heavily on choosing tractable representations of constraints, losses, and update geometries. This module explains the geometric mechanics behind feasibility projection onto capped mixture/ensemble weights, worst-case linear perturbation scores over structured or nonconvex threat sets, smooth robust residual penalties and proximal updates, spectral regularizers on symmetric covariance or kernel matrices, and non-Euclidean simplex updates used in online learning and mirror-descent methods.
+
+\section*{Recommended study approach}
+\textbf{Essential Tier A pass (4 exercises, 7.33\,h solving / $\approx$10\,h total):} Complete F01 $\to$ F02 $\to$ F03 $\to$ F04 in order. Finish F01 before F02, and F03 before F04. \textbf{Extended Tier B pass (2 exercises, 4.17\,h solving / $\approx$5.5\,h total):} Study F05 after F03; study F06 after F04 (or revisit F06 immediately after completing F07 in Module~2). Always attempt every subpart before opening its hint box or turning to the solutions.
+
+Study days follow the global essential pathway. Extended investigations and advanced capstones are optional.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l l c l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Study day} & \textbf{Tier} & \textbf{Role} & \textbf{Title} & \textbf{Solve}\\
+\midrule\endhead
+\hyperref[ex:F01]{1.1} (F01) & \StudyDay{F01} & A & Revision & Geometry of a feasible allocation set & 100\,min\\
+\hyperref[ex:F02]{1.2} (F02) & \StudyDay{F02} & A & Research & What linear probes reveal about a set & 110\,min\\
+\hyperref[ex:F03]{2.1} (F03) & \StudyDay{F03} & A & Revision & Convex loss and risk transformations & 110\,min\\
+\hyperref[ex:F04]{2.2} (F04) & \StudyDay{F04} & A & Research & A residual model with two noise mechanisms & 120\,min\\
+\hyperref[ex:F05]{2.3} (F05) & \StudyDay{F05} & B & Extended & Convex scalar rules on matrix spectra & 120\,min\\
+\hyperref[ex:F06]{2.4} (F06) & \StudyDay{F06} & B & Extended & Projection with a different notion of discrepancy & 130\,min\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Completion criteria}
+Before moving on to the next module, verify that you can independently execute each of the following without consulting the solutions:
+\begin{itemize}[label={}]
+  \item \cbox\enspace Given an unfamiliar constrained set with equalities, compute its affine hull, relative interior, and dual-cone conditions without confusing ambient and relative interiors.
+  \item \cbox\enspace Prove or refute convexity of a new composite, perspective, partial-minimization, or fractional function while explicitly auditing its effective domain.
+  \item \cbox\enspace Use closest-point projection and directional linear probes to construct explicit separation certificates and counterexamples to overbroad topological claims.
+  \item \cbox\enspace Compute Fenchel conjugates cleanly and check when an infimal-convolution or Bregman-projection hypothesis breaks down at boundary points.
+\end{itemize}
+
+\cleardoublepage
+\pdfbookmark[0]{Contents}{contents}
+\tableofcontents
+
+\mainmatter
+\setcounter{chapter}{0}
+\input{chapters/chapter01}
+\input{chapters/chapter02}
+
+\appendix
+\renewcommand{\currentpart}{app}
+\setcounter{chapter}{0}
+
+\chapter{Module 1 Source Attribution and Optional Extensions}\label{app:mod_sources}
+Every exercise in this module carries its full item-by-item attribution at the end of its section. The summary tables below collect the source prefixes, exercise seeds, and optional research extensions belonging to Module~1 with live internal links.
+
+\section*{Source document prefixes}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Prefix} & \textbf{Document}\\
+\midrule\endhead
+TB- & S.~Boyd and L.~Vandenberghe, \emph{Convex Optimization} --- Solutions Manual (\path{cvxbook_solutions.pdf}, 310 pp.). Original textbook exercise numbers; PDF page numbers as printed in each attribution.\\
+ADD- & S.~Boyd and L.~Vandenberghe, \emph{Additional Exercises for Convex Optimization}, 15 February 2026 (\path{additional_exercises.pdf}, 316 pp.; printed page = PDF page).\\
+SL- / LECTURE & S.~Boyd, L.~Vandenberghe and P.~Nobel, revised lecture slides (\path{bv_cvxslides.pdf}, 402 pp.; slide numbers \emph{chapter.slide}).\\
+ORIGINAL & Material newly constructed for this workbook; each attribution states what is new.\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Source seeds cited in Module 1}
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Exercise} & \textbf{Seeds cited in its attribution}\\
+\midrule\endhead
+\hyperref[ex:F01]{1.1} F01 & TB-2.7, TB-2.15, TB-2.23, TB-2.31\\
+\hyperref[ex:F02]{1.2} F02 & TB-2.31, ADD-2.15\\
+\hyperref[ex:F03]{2.1} F03 & TB-3.1, TB-3.13, TB-3.18, TB-3.22, TB-3.36, TB-3.43\\
+\hyperref[ex:F04]{2.2} F04 & ADD-3.58, ADD-3.59\\
+\hyperref[ex:F05]{2.3} F05 & ADD-3.23\\
+\hyperref[ex:F06]{2.4} F06 & ADD-8.20\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\section*{Optional research extensions in Module 1}
+None of these extensions counts toward the core solving budget. Each appears at the end of its exercise's research reflection.
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Exercise} & \textbf{Optional research extension} & \textbf{Page}\\
+\midrule\endhead
+\hyperref[ext:F01]{1.1} F01 & Changing the projection metric & \pageref{ext:F01}\\
+\hyperref[ext:F02]{1.2} F02 & Quantify inconsistency & \pageref{ext:F02}\\
+\hyperref[ext:F03]{2.1} F03 & A binary score in dual coordinates & \pageref{ext:F03}\\
+\hyperref[ext:F04]{2.2} F04 & A grouped error & \pageref{ext:F04}\\
+\hyperref[ext:F05]{2.3} F05 & Rectangular singular values & \pageref{ext:F05}\\
+\hyperref[ext:F06]{2.4} F06 & Cumulative linear losses & \pageref{ext:F06}\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\chapter{Module 1 Completion Checklist}\label{app:mod_checklist}
+Use this tracking sheet to record independent mastery across every exercise in Module~1. Mark ``Solved'' only when you have written your own solution before consulting the printed proof.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l c >{\raggedright\arraybackslash}X c c c c@{}}
+\toprule
+\textbf{Exercise} & \textbf{Tier} & \textbf{Title} & \textbf{Solved} & \textbf{Verified} & \textbf{Technique} & \textbf{Reflected}\\
+\midrule\endhead
+\hyperref[ex:F01]{1.1} (F01) & A & Geometry of a feasible allocation set & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F02]{1.2} (F02) & A & What linear probes reveal about a set & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F03]{2.1} (F03) & A & Convex loss and risk transformations & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F04]{2.2} (F04) & A & A residual model with two noise mechanisms & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F05]{2.3} (F05) & B & Convex scalar rules on matrix spectra & \cbox & \cbox & \cbox & \cbox\\
+\hyperref[ex:F06]{2.4} (F06) & B & Projection with a different notion of discrepancy & \cbox & \cbox & \cbox & \cbox\\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\vspace{6pt}
+\noindent\textbf{Module milestone sign-off:}\\[4pt]
+\cbox\enspace Completed the essential Tier A exercises in Module~1.\\[3pt]
+\cbox\enspace Completed Extended / Capstone / Supplemental exercises in Module~1 and extracted all transferable proof patterns.
+
+\end{document}

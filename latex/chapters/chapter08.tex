@@ -1,0 +1,801 @@
+
+\WorkbookChapter{8}{Unconstrained algorithms and numerical structure}
+
+A descent direction is only a local prediction. Its step must respect the domain, its convergence proof must use the right curvature assumptions, and its Newton equation must be solved with the matrix structure actually present. This chapter builds the examination toolkit first, then studies a singular low-rank Hessian block, optimized coordinates and a differentiable-iterate failure case.
+
+
+\textbf{Prerequisites} — F03 (convexity), F11 (duality), F27 before all research exercises; F29 also uses F08, and F30 uses F02 and F04. \textbf{Examination focus} — Strong-convexity bounds, exact and Armijo line search, steepest descent, Newton decrement, convergence hypotheses and factor-solve choices. “Unconstrained” means there are no explicit constraints; logarithms still impose a domain.
+
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Exercise} & \textbf{Role} & \textbf{Level} & \textbf{Independent time} \\
+\midrule\endhead
+F27 & Tier A \textperiodcentered{} Comprehensive revision & 2 & 120 min \\
+F28 & Tier A \textperiodcentered{} Research & 4 & 115 min \\
+F29 & Tier B \textperiodcentered{} Extended research & 4 & 150 min \\
+F30 & Tier B \textperiodcentered{} Extended research & 4 & 120 min \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+The essential path is F27–F28, 235 minutes across two sessions. F29 and F30 add 270 minutes in separate extended sessions. Reading, solution review and optional extensions are extra.
+
+
+\ExerciseHeader{8.1}{Choosing and validating a descent step}{F27}{Comprehensive revision}{Tier A}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Comprehensive revision, synthesized. \textbf{Difficulty and time} — Level 2, 120 minutes. \textbf{Prerequisites} — F03 and F11. \textbf{Priority} — High. \textbf{Concepts} — Curvature bounds, gradient certificates, line search and domains, dual-norm steepest directions, Newton models, convergence and factorization.
+\end{exmeta}
+
+\ProblemHeading
+
+For the main model use
+
+
+\[
+f(x)=\frac12x^TQx-b^Tx-\log(c-a^Tx),\quad Q=\operatorname{diag}(2,4),\ b=0,\ a=e_1,\ c=1,\ x^{(0)}=0.
+\]
+
+Its strict domain is $D=\{x:x_1<1\}$. For an exact quadratic line-search calculation, omit the log term and instead use $q(x)=\frac12x^TQx-\tilde b^Tx$ with $\tilde b=(2,4)^T$ and start $x=0$. For a domain rejection check use the one-dimensional function $h(z)=z-\log z$, $z>0$, starting at $z=3$. Backtracking starts at $t=1$ and halves $t$ until the candidate is in the domain and satisfies $f(x+td)\le f(x)+\alpha t\nabla f(x)^Td$, with $\alpha=1/4$. Whenever a general smoothness theorem is requested, state its domain and curvature assumptions rather than silently applying it to an invalid trial point.
+
+
+\PartHeading{a}{Curvature and stopping certificates}{20}
+
+Show that the main model's starting sublevel set $S=\{x\in D:f(x)\le f(0)\}$ is closed as a subset of $\mathbb R^2$ and compact. Give valid constants $0<m\le M<\infty$ for $mI\preceq\nabla^2 f(x)\preceq MI$ on $S$. Derive the quadratic sandwich along segments in $S$ and a bound on $f(x)-f(x^\star)$ from $\|\nabla f(x)\|_2$; state a distance bound too.
+
+
+\begin{hint}
+\hintitem{1}{The quadratic dominates at infinity while the barrier diverges at the finite boundary; minimize the strong-convexity lower model at a gradient step.}
+\hintitem{2}{Show first that $S$ lies in $\{x_1\le0\}$ by comparing $f$ with $f(0)=0$ when $0<x_1<1$; this bounds the barrier's Hessian term. For the distance bound, use strong monotonicity of the gradient between $x$ and $x^\star$.}
+\end{hint}
+
+\PartHeading{b}{Exact versus accepted steps}{20}
+
+For $q$, derive the exact step along $d=-\nabla q(0)$ and compute the new point. For the main model, compute its Newton direction at zero, test the full step against the domain and Armijo conditions, and report its accepted point. Then run the same domain-first backtracking rule for a Newton direction of $h$ at $z=3$, recording the rejected and accepted trial lengths.
+
+
+\begin{hint}
+\hintitem{1}{Along a quadratic line, differentiate a scalar parabola. For the logarithm, never evaluate the objective before checking positivity.}
+\hintitem{2}{The exact step is $g^Tg/(g^TQg)$. For $h$ at $z=3$, the Newton direction is $-h'(3)/h''(3)$; halve $t$ until $3+td>0$, then test Armijo.}
+\end{hint}
+
+\PartHeading{c}{Three steepest directions}{20}
+
+For a general nonzero gradient $g$, derive a normalized steepest direction for the Euclidean norm, for $\|v\|_P=(v^TPv)^{1/2}$ with $P\succ0$, and for $\ell_1$. At the illustrative gradient $g=(2,1)^T$ and $P=\operatorname{diag}(1,4)$, compute one direction and its directional derivative for each norm. Explain why equal or ordered derivatives under different normalization rules do not determine actual objective reduction.
+
+
+\begin{hint}
+\hintitem{1}{Minimize $g^Tv$ over each unit ball using its dual norm; for $\ell_1$, use an extreme point.}
+\hintitem{2}{The dual of $\|\cdot\|_P$ is $\|\cdot\|_{P^{-1}}$ and the dual of $\ell_1$ is $\ell_\infty$. Each normalized direction attains $g^Tv=-\|g\|_*$.}
+\end{hint}
+
+\PartHeading{d}{Newton's local geometry}{20}
+
+At a point with $H=\nabla^2f(x)\succ0$, derive the Newton direction and decrement from the local quadratic model, including the model-predicted reduction. Compute them at the main model's starting point. Prove that an invertible affine change of coordinates preserves the Newton displacement and decrement.
+
+
+\begin{hint}
+\hintitem{1}{Solve $Hd=-g$ instead of writing an inverse in an algorithm. Under $x=Tz+r$, transform both gradient and Hessian.}
+\hintitem{2}{Minimizing the model gives $d=-H^{-1}g$ and model reduction $\tfrac12g^TH^{-1}g$. In new coordinates $g_z=T^Tg_x$ and $H_z=T^TH_xT$.}
+\end{hint}
+
+\PartHeading{e}{Rate and its assumptions}{25}
+
+For a full-domain twice differentiable function with global $mI\preceq\nabla^2F\preceq MI$, derive a one-step objective contraction for gradient descent with step $1/M$. Test a scalar quadratic with a step larger than $2/M$. State sufficient \emph{local} assumptions for Newton's quadratic error contraction. Verify the one-dimensional self-concordance identity for $-\log s$ on $s>0$ and identify for which $a>0$ the scaled function $-a\log s$ satisfies the standard inequality $|f'''|\le2(f'')^{3/2}$.
+
+
+\begin{hint}
+\hintitem{1}{Which two curvature bounds enter the proof, and where must they hold?}
+\hintitem{2}{Combine smooth descent with the strong-convexity gradient bound from (a). Differentiate the log barrier three times.}
+\end{hint}
+
+\PartHeading{f}{Factor, then solve}{15}
+
+Choose a factor-solve route for (i) the main model's SPD Newton Hessian, (ii) a nonsymmetric nonsingular matrix such as $\begin{pmatrix}1&2\\3&4\end{pmatrix}$, and (iii) the symmetric indefinite matrix $\begin{pmatrix}0&1\\1&0\end{pmatrix}$. Give leading dense factorization and per-right-hand-side solve costs in dimension $n$. Explain why eliminating the hub of an SPD star-graph sparsity pattern first causes fill, whereas leaf-first elimination does not. State why explicit inverse formation is unnecessary.
+
+
+\begin{hint}
+\hintitem{1}{Match Cholesky, pivoted LU and symmetric pivoted $LDL^T$ to matrix structure; think of elimination as connecting a removed node's neighbors.}
+\hintitem{2}{Check which factorization exists for $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ without a $2\times2$ pivot. In the star graph, count the new edges created when the hub is removed first.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{8.1}{F27}
+
+\SolutionPart{a}
+
+Here $\nabla f(x)=Qx+e_1/(1-x_1)$ and $H(x)=Q+e_1e_1^T/(1-x_1)^2=\operatorname{diag}(2+(1-x_1)^{-2},4)$. Since $Q\succ0$, the quadratic grows as $\|x\|\to\infty$, dominating the logarithm's at-most-logarithmic negative growth when $x_1\to-\infty$; as $x_1\uparrow1$, $-\log(1-x_1)\to+\infty$. Thus a bounded sublevel cannot escape to infinity or reach the domain boundary. Continuity inside $D$ makes $S$ compact and closed in $\mathbb R^2$. For $0<x_1<1$ we have $f(x)\ge x_1^2-\log(1-x_1)>f(0)=0$, so $S\subseteq\{x_1\le0\}$. Thus $(1-x_1)^{-2}\le1$ on $S$, and valid constants are $m=2$ and $M=4$. For $x,y$ whose segment lies in $S$ (it does because $f$ and $S$ are convex), integrating the Hessian bound twice gives
+
+
+\[
+f(x)+g(x)^T(y-x)+\frac m2\|y-x\|^2\le f(y)\le f(x)+g(x)^T(y-x)+\frac M2\|y-x\|^2.
+\]
+
+The minimizer is interior and unique. Applying the lower bound with $y=x^\star$ and minimizing its right-hand quadratic over $y$ yields $f(x)-f(x^\star)\le\|g(x)\|^2/(2m)$. Strong monotonicity of $g$ between $x$ and $x^\star$, with $g(x^\star)=0$, gives $m\|x-x^\star\|^2\le g(x)^T(x-x^\star)\le\|g(x)\|\|x-x^\star\|$, hence $\|x-x^\star\|\le\|g(x)\|/m$. The bounds are guarantees, not exact error values.
+
+
+\SolutionPart{b}
+
+For the quadratic, $g(0)=-\tilde b=(-2,-4)$ and $d=(2,4)$. Along the line, $q(td)=q(0)+t g^Td+\tfrac12t^2d^TQd$, so $t_{\mathrm{exact}}=g^Tg/(g^TQg)=20/72=5/18$ and $x^+=(5/9,10/9)$. For the main model, $g(0)=(1,0)$ and $H(0)=\operatorname{diag}(3,4)$, so its Newton direction is $d=(-1/3,0)$. The full trial $(-1/3,0)$ lies in $D$, and $f(d)=1/9-\log(4/3)\approx-0.17657\le f(0)+\tfrac14g^Td=-1/12$, so $t=1$ is accepted. For $h$ at $z=3$, $h'(3)=2/3$, $h''(3)=1/9$, hence $d=-6$. Full step gives $-3$ and half step gives $0$, both outside $z>0$. Quarter step gives $z^+=3/2$, with $h(3/2)=3/2-\log(3/2)\approx1.09453$. Its Armijo bound is $h(3)+\tfrac14(1/4)(2/3)(-6)=3-\log3-1/4\approx1.65139$, so $t=1/4$ is accepted. A full Newton direction need not preserve a logarithmic domain.
+
+
+\SolutionPart{c}
+
+For $g\ne0$, Euclidean normalized steepest descent is $-g/\|g\|_2$, with derivative $-\|g\|_2$. For $P\succ0$, it is $-P^{-1}g/\sqrt{g^TP^{-1}g}$, with derivative $-\sqrt{g^TP^{-1}g}$. For $\ell_1$, any $-\operatorname{sign}(g_j)e_j$ with $|g_j|=\|g\|_\infty$ is optimal; when there is a tie, every convex combination of the vectors $-\operatorname{sign}(g_j)e_j$ over $|g_j|=\|g\|_\infty$ is optimal and has unit $\ell_1$ norm. At $g=(2,1)$, the Euclidean choice is $(-2,-1)/\sqrt5$ and derivative $-\sqrt5$; the $P$ choice is $(-4/\sqrt{17},-1/(2\sqrt{17}))$ and derivative $-\sqrt{17}/2$; the $\ell_1$ choice is $(-1,0)$ and derivative $-2$. These are normalized in different norms. Actual reduction at a chosen step also depends on curvature, domain and line search, so the directional derivatives alone do not rank the resulting objective values.
+
+
+\SolutionPart{d}
+
+The quadratic model $m_x(d)=f(x)+g^Td+\tfrac12d^THd$ has unique minimizer from $Hd=-g$. Its decrement is $\lambda_N(x)=\sqrt{-g^Td}=\sqrt{d^THd}$ and the predicted model reduction is $\lambda_N^2/2$. At the main start, $d=(-1/3,0)$, $\lambda_N^2=1/3$ and predicted reduction is $1/6$, which is not the exact reduction $\log(4/3)-1/9$. Under $x=Tz+r$ with invertible $T$, $g_z=T^Tg_x$, $H_z=T^TH_xT$, and $d_z=T^{-1}d_x$ solves $H_zd_z=-g_z$. Hence $Td_z=d_x$ and $-g_z^Td_z=-g_x^Td_x$; displacement and decrement are affine invariant. An implementation uses a factorization and solves, not an explicit inverse.
+
+
+\SolutionPart{e}
+
+On a full domain with global upper Hessian bound, smoothness gives $F(x-g/M)\le F(x)-\|g\|^2/(2M)$. Strong convexity gives $F(x)-F^\star\le\|g\|^2/(2m)$, so $F(x^+)-F^\star\le(1-m/M)(F(x)-F^\star)$. Applying this fixed trial to the barrier model without domain validation would be unjustified. For $F(z)=Mz^2/2$, a fixed step $t$ yields $z^+=(1-tM)z$; if $t>2/M$, $|1-tM|>1$ and iterates diverge unless $z=0$. A local Newton theorem may assume a minimizer $x^\star$, a neighborhood where $H\succeq mI$, a Lipschitz Hessian with constant $L$, and full steps staying in that neighborhood. Along the segment, Taylor's gradient remainder gives $\|x^+-x^\star\|\le L\|x-x^\star\|^2/(2m)$ when the inverse Hessian at $x$ is bounded by $1/m$. For $\varphi(s)=-\log s$, $\varphi''=s^{-2}$ and $\varphi'''=-2s^{-3}$, so $|\varphi'''|=2(\varphi'')^{3/2}$. Scaling gives $2a/s^3\le2a^{3/2}/s^3$ exactly when $a\ge1$. Self-concordance is a distinct global step-analysis tool; the local Lipschitz-Hessian statement does not require it.
+
+
+\SolutionPart{f}
+
+The main Hessian is SPD, so use Cholesky $H=LL^T$ and two triangular solves. A general nonsymmetric nonsingular system uses pivoted LU; the symmetric indefinite example needs a symmetric pivoted $LDL^T$ with a $2\times2$ pivot, not Cholesky. For dense $n\times n$ matrices, Cholesky and symmetric $LDL^T$ take about $n^3/3$ leading arithmetic operations, pivoted LU about $2n^3/3$; each factor-solve uses $O(n^2)$ per right-hand side, with constants depending on pivots. In a star sparsity graph, eliminating the hub first couples every pair of leaves, creating a dense clique in the remaining Schur complement. Eliminating leaves first creates no such pairwise fill. Ordering can therefore dominate sparse cost even when the mathematical matrix is unchanged. Forming $H^{-1}$ wastes work and often worsens numerical stability relative to factor-and-solve.
+
+
+\ReflectionHeading{F27}
+
+\ReflectionSub{Central insight}
+
+Local descent and Newton models become reliable only when their curvature assumptions, domain tests and linear solves match the actual problem.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Validate a proposed step before trusting it: domain first, then sufficient decrease, then a curvature-based certificate.
+  \item \textbf{Recognition signals:} A logarithm, barrier or likelihood in the objective; a Hessian bound known only on a sublevel set; a linear system solved at every iteration.
+  \item \textbf{Action:} Bound the Hessian on the starting sublevel set; backtrack until the trial lies in the domain and satisfies Armijo; solve Newton systems by a factorization matched to the matrix structure.
+  \item \textbf{Mechanism:} Curvature bounds on a convex set give quadratic sandwiches; strong convexity turns a gradient norm into an error bound; affine invariance makes the Newton decrement a coordinate-free stopping test.
+  \item \textbf{Assumptions:} The bounds hold on a set that contains every segment used; trial points are checked to be in the domain before evaluation.
+  \item \textbf{Transfer:} Newton steps for logistic regression and other generalized linear models, line searches in L-BFGS, and factorizations in Gaussian-process and interior-point solvers.
+  \item \textbf{Failure modes:} A full Newton step can leave a logarithmic domain; a sublevel-set bound does not cover arbitrary trial points; hub-first elimination creates dense fill.
+\end{itemize}
+
+\ReflectionSub{AI relevance (foundational)}
+
+Fitting a logistic regression by Newton's method (iteratively reweighted least squares) solves one positive definite system per iteration, the setting of (d) and (f). Likelihoods and barriers take $+\infty$ or produce undefined values outside their domains, so a line search that evaluates before checking the domain fails in the way (b) shows for $h$. Quasi-Newton training with L-BFGS relies on a line search for the same reason. Part (c) explains why coordinate descent for $\ell_1$ problems and preconditioned gradient methods correspond to different norms. Part (f) is why sparse solvers reorder variables before factoring: one dense coupling variable, like the hub in the star graph, can turn a linear-cost factorization into a dense one.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+A valid descent direction can have an invalid full step; a sublevel Hessian bound does not license an arbitrary trial outside that set; pure Newton needs a local region.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item For $h(z)=z-\log z$, show that the Newton direction at $z>0$ is $d=-z(z-1)$. For which $z$ does the full step stay in the domain? Explain why the start $z=3$ needed $t=1/4$.
+  \item Part (e) proved the $(1-m/M)$ contraction for full-domain functions. For the main model with $m=2$, $M=4$ on $S$, prove that for $x\in S$ the whole segment from $x$ to $x-\nabla f(x)/M$ stays in $S$. Use continuity and the strict decrease for step lengths below $2/M$. Conclude that the contraction factor $1/2$ also holds there.
+  \item Count the fill entries in the Cholesky factor of an $n$-node star pattern when the hub is eliminated first, and when it is eliminated last.
+\end{enumerate}
+
+\ExtensionHeading{}{F27}
+
+Derive the unnormalized steepest direction in each norm and a backtracking linear-rate factor under global strong-convexity/smoothness assumptions; compare with the fixed-step factor above.
+
+
+\begin{hint}
+\hintitem{}{Backtracking accepts any $t\le1/M$, and halving gives an accepted $t\ge\min(1,\beta/M)$ with $\beta=1/2$. Combine the Armijo decrease $\alpha t\|g\|^2$ with $f-f^\star\le\|g\|^2/(2m)$.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{TEXTBOOK:} \path{cvxbook_solutions.pdf}, TB-9.5 PDF p. 244 (backtracking), TB-9.7 p. 245 (dual-norm directions), TB-9.9 p. 246 (decrement), TB-9.10 p. 246 (full-Newton failure), TB-9.15 pp. 249–250 (self-concordance context). \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Appendix B PDF pp. 264–286 and Ch. 9 PDF pp. 287–326. \textbf{ORIGINAL modifications:} The two-coordinate barrier, separate quadratic data, generic-gradient direction check, domain test and star fill example are new. The hard sharp-rate proof is reserved for F29 as approved.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{8.2}{Second order computation with many features}{F28}{Research investigation}{Tier A}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Tier A research, adapted and extended. \textbf{Difficulty and time} — Level 4, 115 minutes. \textbf{Prerequisite} — F27. \textbf{Recall} — F03(b). \textbf{Priority} — High. \textbf{Concepts} — Softmax Hessian, covariance rank, singular-block handling, low-rank Newton solves and flop counts.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $A\in\mathbb R^{m\times n}$ have rows $a_i^T$, with $1\le m\ll n$ in the intended computational regime, and let $\mu>0$. Consider
+
+
+\[
+f(x)=\frac\mu2\|x\|_2^2+\log\sum_{i=1}^m\exp(a_i^Tx+b_i)-c^Tx.
+\]
+
+All logits are finite; to evaluate probabilities numerically, subtract their maximum before exponentiating. Let $g=\nabla f(x)$ and $H=\nabla^2f(x)$. For the arithmetic-only residual check in (e), set aside $m\ll n$ and use $m=n=2$, $A=\begin{pmatrix}1&0\\-1&0\end{pmatrix}$, $b=(0,0)$, $c=(2,1)$, $\mu=1$ and $x=0$.
+
+
+\PartHeading{a}{Recall softmax curvature}{15}
+
+Recall the log-sum-exp Hessian from F03(b) and use the affine logits to obtain $g$ and $H$. Verify $H\succ0$ without assuming the rows of $A$ are independent.
+
+
+\begin{hint}
+\hintitem{1}{Differentiate log-sum-exp first; a second derivative of the probabilities subtracts an outer product of their mean.}
+\hintitem{2}{The logit Hessian is $C=\operatorname{diag}(p)-pp^T$. Write $v^THv$ and show the curvature term is nonnegative.}
+\end{hint}
+
+\PartHeading{b}{Find the missing direction}{10}
+
+For strictly positive softmax probabilities, determine the exact nullspace and rank of $C$. Explain why a Woodbury formula that uses $C^{-1}$ cannot be applied as written.
+
+
+\begin{hint}
+\hintitem{1}{Express $v^TCv$ as a weighted variance of the coordinates of $v$.}
+\hintitem{2}{A weighted variance with strictly positive weights vanishes only when all values are equal.}
+\end{hint}
+
+\PartHeading{c}{A rank-sized positive definite solve}{45}
+
+Find a factor $B$ with $C=B^TB$ having exactly $\operatorname{rank}C$ rows. Derive a construction that applies $B$ to a dense $A$ in $O(mn)$ arithmetic without forming a dense orthonormal basis. Use diagonal-plus-Gram elimination to solve $Hd=-g$ with an SPD system of order $m-1$. Explain why a different orthonormal basis in the factorization gives the same $d$.
+
+
+\begin{hint}
+\hintitem{1}{Which one-dimensional direction disappears from a suitably rescaled covariance? Seek an orthogonal transformation that sends it to one coordinate.}
+\hintitem{2}{Start with $q=\sqrt p$ and $C=\operatorname{Diag}(\sqrt p)(I-qq^T)\operatorname{Diag}(\sqrt p)$. Seek an orthogonal matrix determined by a single vector, so that applying it to $A$ costs $O(mn)$, that maps $q$ to $\pm e_m$. Then write $H=\mu I+W^TW$ and apply the diagonal-plus-Gram elimination.}
+\end{hint}
+
+\PartHeading{d}{Cost the algorithm and reduce the binary case}{30}
+
+Count dense arithmetic for forming the small system, factoring it and recovering $d$, and compare with direct dense $n\times n$ Cholesky. State the storage costs and the regime in which reduction is attractive, without asserting a universal hardware crossover. For $m=2$, identify a single feature direction carrying all the curvature beyond $\mu I$ and give the scalar solve.
+
+
+\begin{hint}
+\hintitem{1}{Which arrays need to be stored once you have $B A$?}
+\hintitem{2}{Count the Gram formation and the small Cholesky separately. For $m=2$, use $p_1+p_2=1$ to factor the two-row covariance directly.}
+\end{hint}
+
+\PartHeading{e}{Remove regularization carefully}{15}
+
+State the exact condition for $H$ to remain invertible at $\mu=0$ and explain why it cannot hold when $n>m-1$. Compute $g,H,d$ for the supplied small check and verify $Hd+g=0$ and the Newton decrement squared.
+
+
+\begin{hint}
+\hintitem{1}{A Gram matrix is positive definite exactly when its feature map has zero kernel.}
+\hintitem{2}{$A^TCA=W^TW$ with $W$ having $m-1$ rows. For the check, $p=(1/2,1/2)$, and the binary formula from (d) gives a scalar solve.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{8.2}{F28}
+
+\SolutionPart{a}
+
+Put $z_i=a_i^Tx+b_i$ and $p_i=e^{z_i-z_{\max}}/\sum_j e^{z_j-z_{\max}}$. Then $p_i>0$ and $\sum_i p_i=1$. Differentiation gives $g=\mu x+A^Tp-c$. The Jacobian of $p$ with respect to logits is $C=\operatorname{diag}(p)-pp^T$, so $H=\mu I+A^TCA$. For any $v\in\mathbb R^n$, $v^THv=\mu\|v\|^2+(Av)^TC(Av)\ge\mu\|v\|^2>0$ for $v\ne0$, because $C$ is a covariance matrix. No rank assumption on $A$ is needed.
+
+
+\SolutionPart{b}
+
+For $u\in\mathbb R^m$, $u^TCu=\sum_i p_i(u_i-\bar u)^2$, where $\bar u=\sum_i p_i u_i$. Since every $p_i>0$, this variance is zero exactly when all $u_i$ are equal. Thus $\ker C=\operatorname{span}\{\mathbf1\}$ and $\operatorname{rank}C=m-1$ (for $m=1$, rank zero). A formula involving $C^{-1}$ is undefined even though $H\succ0$ when $\mu>0$; regularization repairs the full Hessian, not the covariance block.
+
+
+\SolutionPart{c}
+
+Let $q=\sqrt p$ and $P=I-qq^T$. Because $q^Tq=1$, $P$ is the orthogonal projector onto $q^\perp$ and $C=\operatorname{Diag}(\sqrt p)P\operatorname{Diag}(\sqrt p)$. Take $v=q+e_m$ and set $R=I-2vv^T/(v^Tv)$. Here $v^Tv=2(1+q_m)>0$ and $Rq=-e_m$. Thus the first $m-1$ rows $R_0$ of $R$ are orthonormal and satisfy $R_0^TR_0=P$. The factor $B=R_0\operatorname{Diag}(\sqrt p)$ has $m-1$ rows and $B^TB=C$. To form $W=BA$, scale the rows of $A$, apply $R$ as a rank-one update, and keep its first $m-1$ rows. This takes $O(mn)$ arithmetic.
+
+
+Set $r=m-1$ and $y=Wd$. Then $H=\mu I+W^TW$ and the equation $\mu d+W^Ty=-g$ gives
+
+
+\[
+\big(I_r+\mu^{-1}WW^T\big)y=-\mu^{-1}Wg,\qquad d=-\mu^{-1}(g+W^Ty).
+\]
+
+The small equation enforces $y=Wd$, so substitution proves equivalence. Its matrix is SPD because its quadratic form is $\|z\|^2+\mu^{-1}\|W^Tz\|^2$ for any $z$. If another orthonormal row basis of $q^\perp$ is used, it rotates $W$ and $y$ by the same orthogonal matrix. The product $W^Ty$ and therefore $d$ are unchanged.
+
+
+\SolutionPart{d}
+
+Form $W$ in $O(mn)$ arithmetic. Forming $WW^T$ costs $O(nr^2)$ with $r=m-1$. Cholesky and its solves cost $O(r^3)$ and $O(r^2)$, and the remaining products and recovery cost $O(nr+n)$. Storage is $O(mn+r^2)$ including the input. Forming and factoring a dense primal Hessian costs $O(mn^2+n^3)$ and uses $O(n^2)$ storage beyond the input. For dense $A$ with $m\ll n$, the rank-sized solve reduces both costs. Actual crossover also depends on conditioning, sparsity and the implementation.
+
+
+When $m=2$, $C=p_1p_2(1,-1)^T(1,-1)$, so the curvature update is $ww^T$ for $w=\sqrt{p_1p_2}(a_1-a_2)\in\mathbb R^n$. Use $y=-w^Tg/(\mu+\|w\|^2)$ and $d=-(g+wy)/\mu$. This scalar remains well defined even if the two feature rows coincide, in which case $d=-g/\mu$.
+
+
+\SolutionPart{e}
+
+At $\mu=0$, $H=A^TCA=W^TW$ is invertible exactly when $\ker W=\{0\}$, equivalently $\ker(C^{1/2}A)=\{0\}$. Since $\operatorname{rank}C=m-1$, this is impossible when $n>m-1$. In the numerical check, $p=(1/2,1/2)$, $A^Tp=0$, so $g=(-2,-1)$. Direct multiplication gives $A^TCA=\operatorname{diag}(1,0)$ and $H=\operatorname{diag}(2,1)$. The scalar solve uses $w=(1,0)$ and gives $y=1$, $d=(1,1)$, and $Hd+g=(2,1)+(-2,-1)=0$. Its decrement squared is $-g^Td=3$, equal to $d^THd=3$.
+
+
+\ReflectionHeading{F28}
+
+\ReflectionSub{Central insight}
+
+Softmax curvature lives in the subspace of logit contrasts. A reflector removes the null direction and gives an SPD Newton solve with one fewer unknown than the number of logits.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Solve $(\mu I+A^TCA)d=-g$ through a system whose size is the rank of $C$, not the parameter dimension.
+  \item \textbf{Recognition signals:} A damped Hessian or Gauss–Newton matrix in many parameters whose data term passes through few outputs; a singular output curvature with a known nullspace.
+  \item \textbf{Action:} Identify $\ker C$; factor $C=B^TB$ with exactly $\operatorname{rank}C$ rows by a structured orthogonal map; set $W=BA$ and eliminate $d$.
+  \item \textbf{Mechanism:} $C=\operatorname{Diag}(\sqrt p)(I-qq^T)\operatorname{Diag}(\sqrt p)$; a reflector sends $q$ to a coordinate vector; the positive diagonal $\mu I$ makes elimination valid even though $C$ is singular.
+  \item \textbf{Assumptions:} $\mu>0$; strictly positive probabilities; dense algebra counted, with the regime $m\ll n$.
+  \item \textbf{Transfer:} Damped Gauss–Newton and natural-gradient steps on small batches, multinomial logistic regression with many features, and kernel or Gaussian-process solves in a dual form.
+  \item \textbf{Failure modes:} Inverting $C$ directly; using $\mu=0$ when $n>m-1$; summing many observations until the stacked rank approaches $n$; small $\mu$ causing poor conditioning.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} A second-order or natural-gradient step for a classifier with $n$ parameters needs a solve with an $n\times n$ curvature matrix. For large $n$ that matrix cannot be formed or factored. The data enter only through $m$ logits, which suggests a smaller system, but the standard Woodbury identity needs $C^{-1}$ and the softmax covariance is singular.
+
+
+\textbf{What each part contributes.} Part (a) gives $H=\mu I+A^TCA$ and shows $\mu>0$ suffices for invertibility. Part (b) finds the obstruction: $\ker C=\operatorname{span}\{\mathbf1\}$, because adding the same number to every logit leaves the probabilities unchanged. Part (c) removes exactly that direction and produces the order-$(m-1)$ SPD system. Part (d) quantifies the saving: $O(mn+nm^2+m^3)$ arithmetic instead of $O(mn^2+n^3)$. Part (e) shows that without damping the curvature cannot be inverted once $n>m-1$.
+
+
+\textbf{Mechanism in networks: Gauss–Newton equals Fisher here.} Let a network map parameters $\theta$ to logits $z(\theta)$ with Jacobian $J$. For softmax cross-entropy, the Hessian of the loss in the logits is $C$ whatever the label. The generalized Gauss–Newton matrix $J^TCJ$ therefore coincides with the Fisher matrix $\mathbb E_{y\sim p}[\nabla_\theta\ell\,\nabla_\theta\ell^T]=J^TCJ$ used by natural-gradient methods. \href{https://www.jmlr.org/papers/v21/17-678.html}{Martens (2020)}. F28 is the case $J=A$ with one observation.
+
+
+\textbf{Research method: exact small-batch solves.} Do not conflate F28's single-log-sum-exp curvature (rank at most $m-1$) with a full dataset-summed multinomial logistic objective. For a batch of $N$ observations with Jacobians $J_k$, factor each $C_k=B_k^TB_k$ as in (c) and stack $W=[B_1J_1;\dots;B_NJ_N]$, which has $N(m-1)$ rows, so the dataset-summed curvature $\sum_{k=1}^N J_k^TC_kJ_k=W^TW$ has rank at most $\min(n,N(m-1))$. Then
+
+
+\[
+\mu I+\sum_kJ_k^TC_kJ_k=\mu I+W^TW,\qquad(\mu I_{N(m-1)}+WW^T)y=-Wg,\qquad d=-\mu^{-1}(g+W^Ty).
+\]
+
+The cost is $O(nN^2m^2+N^3m^3)$, linear in $n$. Ren and Goldfarb build damped subsampled Gauss–Newton and natural-gradient methods on this Woodbury reduction, computing the needed products by backpropagation. \href{https://arxiv.org/abs/1906.02353}{Ren and Goldfarb (2019)}.
+
+
+\textbf{Where exact reduction stops.} The stacked rank grows with the batch. Once $N(m-1)$ is comparable with $n$, forming $WW^T$ no longer pays. Hessian-free optimization then uses conjugate gradients with curvature–vector products and never forms a matrix. \href{https://icml.cc/Conferences/2010/papers/458.pdf}{Martens (2010)}. K-FAC approximates each layer's Fisher block by a Kronecker product of two small matrices, \href{https://proceedings.mlr.press/v37/martens15.html}{Martens and Grosse (2015)}, and Shampoo maintains separate per-mode tensor preconditioners for weight matrices. \href{https://proceedings.mlr.press/v80/gupta18a.html}{Gupta, Koren and Singer (2018)}. These methods trade F28's exactness for scale: Hessian-free is exact only if conjugate gradients run to convergence, and the Kronecker or tensor-factor forms of K-FAC and Shampoo are approximations.
+
+
+\textbf{Numerical limits.} The reduced matrix $\mu I+WW^T$ has condition number $(\mu+\sigma_{\max}^2(W))/\mu$, so very small damping makes it ill-conditioned. Recovering $d=-\mu^{-1}(g+W^Ty)$ then subtracts nearly equal vectors. The damping $\mu$ in these methods is therefore a numerical and a trust-region parameter, not only a regularizer.
+
+
+\textbf{Research extension.} Implement the stacked solve for a linear softmax model on a batch of size $N$, and compare its time and accuracy with conjugate gradients on $\mu I+W^TW$ as $N(m-1)/n$ increases.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The high-dimensional invertibility guarantee uses $\mu>0$. Very small $\mu$ can cause poor conditioning or cancellation in recovery, and a dense Gram step can still be costly for many logits.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item For $N$ observations with $m$ classes and logit maps $A_k$, show that the curvature $\sum_kA_k^TC_kA_k$ has rank at most $\min(n,N(m-1))$. Derive the stacked small system and its dense cost. Below what batch size is it cheaper than a dense $n\times n$ Cholesky factorization, counting leading terms only?
+  \item Multiply the small system of (c) by $\mu$ to obtain $(\mu I+WW^T)y=-Wg$. Compute its condition number in terms of $\mu$ and the singular values of $W$. Does this rescaling change the conditioning?
+  \item Prove that the Fisher matrix $\sum_kp_k\nabla\ell_k\nabla\ell_k^T$ of softmax cross-entropy with respect to the logits equals $C$. Here $\ell_k$ is the loss when the label is $k$.
+\end{enumerate}
+
+\ExtensionHeading{}{F28}
+
+Replace $\mu I$ with an easily invertible positive diagonal matrix and derive the corresponding small system without forming its inverse explicitly. Explain what such a diagonal would represent if it came from an adaptive optimizer's second-moment estimate.
+
+
+\begin{hint}
+\hintitem{}{Write $\Lambda d+W^Ty=-g$ with $y=Wd$, solve the first equation for $d$ using only divisions by the diagonal of $\Lambda$, and substitute into $y=Wd$.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-9.6, printed/PDF p. 152, original log-sum-exp Newton equation with $m\ll n$. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Appendix B PDF pp. 264–286 and Ch. 9 PDF pp. 287–326. \textbf{ORIGINAL modifications:} Positive parameter $\mu$, linear term $-c^Tx$, singular covariance diagnosis, stabilized logits and a two-dimensional residual check are added. The source objective corresponds to $\mu=1,c=0$. The new algorithm constructs and applies an $(m-1)$-row covariance factor in linear work in the size of $A$ and makes the binary case a scalar solve.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{8.3}{Choosing coordinates for a quadratic solver}{F29}{Extended research}{Tier B}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Tier B research, adapted and extended. \textbf{Difficulty and time} — Level 4, 150 minutes. \textbf{Prerequisites} — F27, F11 and F08. \textbf{Priority} — Extended. \textbf{Concepts} — Spectral conditioning, hidden SDP, Kantorovich inequality, sharp exact-search rate and diagonal-preconditioner limits.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $Q\in\mathbb S_{++}^n$. A positive diagonal matrix $D$ changes coordinates and yields the Hessian $DQD$; multiplying $D$ by a positive scalar does not change its spectral condition number $\kappa(DQD)=\lambda_{\max}(DQD)/\lambda_{\min}(DQD)$. Also consider $q(x)=\frac12x^TQx-b^Tx$ and gradient descent with exact line search. In (c)–(d), recover the sharp rate for exact line search and use it in (e).
+
+
+\PartHeading{a}{Remove one scale}{25}
+
+For a proposed $\kappa_0\ge1$, express feasibility of some positive diagonal $D$ with $\kappa(DQD)\le\kappa_0$ as diagonal matrix inequalities involving a positive scalar scale. Explain why fixing $\kappa_0$ gives a convex feasibility problem and hence a quasiconvex/bisection route.
+
+
+\begin{hint}
+\hintitem{1}{Bound the scaled Hessian between two scalar multiples of the identity, then apply a diagonal congruence.}
+\hintitem{2}{From $sI\preceq DQD\preceq\kappa_0sI$, multiply on both sides by $D^{-1}$ and collect $s$ and $D$ into one diagonal variable $E$.}
+\end{hint}
+
+\PartHeading{b}{Discover an SDP without bisection}{35}
+
+Find an inverse-scale diagonal variable that turns optimizing the condition number into a single SDP of the form “maximize a scalar subject to two linear matrix inequalities.” Prove both directions of the equivalence, recover $D$, and explain precisely why dividing an inequality by its positive scalar scale does not require dividing the fixed matrix $Q$ by a variable inside the final SDP.
+
+
+\begin{hint}
+\hintitem{1}{What single scalar represents the quality of a proposed spectral interval?}
+\hintitem{2}{Normalize the lower endpoint to one after congruence. Try the reciprocal of the candidate condition number as the scalar to maximize.}
+\end{hint}
+
+\PartHeading{c}{Recall a sharp spectral inequality}{10}
+
+Let $m=\lambda_{\min}(Q)$ and $M=\lambda_{\max}(Q)$. Prove the Kantorovich inequality for unit $u$
+
+
+\[
+(u^TQu)(u^TQ^{-1}u)\le\frac{(M+m)^2}{4Mm}.
+\]
+
+State the equality weights for $m<M$ and the result for $m=M$.
+
+
+\begin{hint}
+\hintitem{1}{Check a scalar inequality for every eigenvalue in $[m,M]$, average it over squared eigenvector coefficients, then apply arithmetic–geometric mean.}
+\hintitem{2}{$(M-\lambda)(\lambda-m)\ge0$ gives $\lambda+Mm/\lambda\le M+m$. Track which equalities must hold in both steps.}
+\end{hint}
+
+\PartHeading{d}{Recall exact-search contraction}{10}
+
+Recall the exact step and error ratio for direction $-g$. Apply (c) to recover the sharp factor $((\kappa-1)/(\kappa+1))^2$. State the equality condition and the $\kappa=1$ case.
+
+
+\begin{hint}
+\hintitem{1}{The objective error is a quadratic form in $Q^{-1}$; exact line search removes a square divided by $g^TQg$.}
+\hintitem{2}{Write the error ratio as $1-(g^Tg)^2/[(g^TQg)(g^TQ^{-1}g)]$ and apply (c) to $u=g/\|g\|$.}
+\end{hint}
+
+\PartHeading{e}{When is Jacobi optimal?}{70}
+
+First take $Q_2=\begin{pmatrix}4&3\\3&9\end{pmatrix}$. Compare the original coordinates, Jacobi scaling $D=\operatorname{diag}(Q_2)^{-1/2}$, the best positive diagonal scaling, and exact-Hessian preconditioning. Prove the best diagonal condition number and quantify the sharp rates from (d).
+
+
+Next take $u=(5,3,4)^T$, $v=(-5,3,4)^T$, and $Q_3=I+(2uu^T-vv^T)/100$. Solve the diagonal-scaling SDP for this matrix by finding a feasible pair and a matching upper bound on $t$. Decide whether Jacobi scaling attains the optimum, with a proof.
+
+
+\begin{hint}
+\hintitem{1}{Which scalar is invariant under diagonal congruence in two dimensions? In three dimensions, test the two inequalities in (b) on directions that a diagonal matrix measures identically.}
+\hintitem{2}{In two dimensions minimize $(\operatorname{tr} DQ_2D)^2/\det(DQ_2D)$. For $Q_3$, compute its eigenvalues on $u$, $v$, and their orthogonal complement. Equality in the upper-bound certificate constrains $Ev$.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{8.3}{F29}
+
+\SolutionPart{a}
+
+If $K=DQD$ has eigenvalues in $[s,\kappa_0s]$ for some $s>0$, then $sI\preceq DQD\preceq\kappa_0sI$. Congruence by $D^{-1}$ gives $sD^{-2}\preceq Q\preceq\kappa_0sD^{-2}$. Let $E=sD^{-2}$, a positive diagonal matrix. Fixed-$\kappa_0$ feasibility is $E\preceq Q\preceq\kappa_0E$, with $E$ diagonal and positive. Both inequalities are affine in $E$ for fixed $\kappa_0$, so this is an SDP feasibility test; monotonicity in $\kappa_0$ permits bisection. Conversely, from a feasible $E$, choose $D=E^{-1/2}$ (corresponding to scale $s=1$); congruence yields $I\preceq DQD\preceq\kappa_0I$.
+
+
+\SolutionPart{b}
+
+Put $t=1/\kappa_0$. The inequalities $E\preceq Q\preceq\kappa_0E$ are equivalent, for $t>0$, to
+
+
+\[
+\boxed{\quad\max_{t,E}\ t\quad\text{subject to }tQ\preceq E\preceq Q,\quad E\text{ diagonal},\quad t\ge0.\quad}
+\]
+
+The constraints are affine in $(t,E)$ because $Q$ is fixed. Summing the two PSD differences gives $(1-t)Q\succeq0$, so $t\le1$, and $0\preceq E\preceq Q$ bounds the diagonal. The feasible set is closed and bounded and admits a positive $t$ by (a) with $D=I$. An optimum therefore exists with $t_\star>0$. Any feasible pair with $t>0$ has $E\succeq tQ\succ0$, so $D=E^{-1/2}$ is defined; congruence gives $tDQD\preceq I\preceq DQD$ and $\kappa(DQD)\le1/t$. Conversely, given any $D$, let $K=DQD$, $s=\lambda_{\min}(K)$ and $E=sD^{-2}$. Then $E\preceq Q\preceq\kappa(K)E$, so $t=1/\kappa(K)$ is feasible. Optimal values therefore satisfy $\kappa_\star=1/t_\star$, and $D=E_\star^{-1/2}$ recovers an optimal scaling up to a scalar. The passage from $Q\preceq\kappa E$ to $tQ\preceq E$ multiplies the whole inequality by the positive reciprocal $t$; no variable times $E$ remains. Writing $E=D^{-2}$ without the free scale could exclude normalized versions of valid $D$, which is why the scale $s$ is retained before this step.
+
+
+\SolutionPart{c}
+
+Choose an orthonormal eigenbasis, and write $u=\sum_i u_i v_i$ with weights $w_i=u_i^2\ge0$, $\sum_iw_i=1$, eigenvalues $\lambda_i\in[m,M]$. For every such eigenvalue, $(M-\lambda_i)(\lambda_i-m)\ge0$, which rearranges to $\lambda_i+Mm/\lambda_i\le M+m$. Let $A=\sum_iw_i\lambda_i=u^TQu$ and $B=\sum_iw_i/\lambda_i=u^TQ^{-1}u$. Averaging gives $A+MmB\le M+m$. Arithmetic–geometric mean gives $2\sqrt{MmAB}\le A+MmB$, hence the displayed inequality. If $m<M$, equality in the first inequality requires all positive weights to lie on the $m$ and $M$ eigenspaces. Equality in AM–GM requires $A=MmB$; with endpoint weights $w_M,w_m$, this says $w_M=w_m=1/2$. Conversely those weights give equality. If $m=M$, $Q=mI$ and both sides equal one for every unit $u$.
+
+
+\SolutionPart{d}
+
+The exact step is $\tau=g^Tg/(g^TQg)$ when $g\ne0$. Since $x-x^\star=Q^{-1}g$, current error is $E=q(x)-q(x^\star)=\tfrac12g^TQ^{-1}g$. Substituting the exact step gives $E^+=E-(g^Tg)^2/(2g^TQg)$. Apply (c) to $u=g/\|g\|$ to obtain
+
+
+\[
+\frac{E^+}{E}=1-\frac{(g^Tg)^2}{(g^TQg)(g^TQ^{-1}g)}\le1-\frac{4Mm}{(M+m)^2}=\left(\frac{M-m}{M+m}\right)^2.
+\]
+
+For $m<M$, equality occurs exactly when the squared norm of $g$ is split equally between the endpoint eigenspaces, with no weight elsewhere. If $m=M$, the exact step $1/m$ reaches the minimizer in one iteration. Writing $\kappa=M/m$ gives the stated factor.
+
+
+\SolutionPart{e}
+
+For $Q_2$, the original eigenvalues are $(13\pm\sqrt{61})/2$ and $\kappa_0=(13+\sqrt{61})/(13-\sqrt{61})\approx4.01$. A positive diagonal congruence has form $\begin{pmatrix}a&\rho\sqrt{ab}\\\rho\sqrt{ab}&b\end{pmatrix}$ with $\rho=1/2$, $a=4d_1^2$ and $b=9d_2^2$. Its trace squared over determinant is $(a+b)^2/[ab(1-\rho^2)]$. This is increasing in the eigenvalue ratio since $(\lambda_1+\lambda_2)^2/(\lambda_1\lambda_2)=\kappa+2+1/\kappa$ for $\kappa\ge1$. It is minimized exactly at $a=b$. The same calculation applies to any $2\times2$ SPD Hessian, with its own normalized correlation $\rho\in(-1,1)$. Jacobi equalizes the diagonal and attains $\kappa_\star=(1+\rho)/(1-\rho)=3$. The sharp one-step objective-error factors are $61/169$ originally and $1/4$ after best diagonal scaling. Exact-Hessian preconditioning solves $Q_2d=-g$, reaches the solution in a unit step and has factor zero. The bounds are worst-case statements over starting errors.
+
+
+For $Q_3$, the orthogonal vectors $u,v$ each have squared norm $50$. Their eigenvalues are $2$ and $1/2$ respectively, and the remaining eigenvalue is $1$. Hence $t=1/4$, $E=I/2$ is feasible. For any feasible pair, the diagonal constraint and the matching squared coordinates of $u,v$ give
+
+
+\[
+100t=t\,u^TQ_3u\le u^TEu=v^TEv\le v^TQ_3v=25.
+\]
+
+This certifies $t_\star=1/4$ and $\kappa_\star=4$. At equality $v^T(Q_3-E)v=0$ with $Q_3-E\succeq0$, hence $(Q_3-E)v=0$. Since $Q_3v=v/2$ and every $v_i\ne0$, the only optimal diagonal $E$ is $I/2$. Jacobi would require $E$ proportional to $\operatorname{diag}(Q_3)$, whose three diagonal entries $1+u_i^2/100$ are distinct. Thus Jacobi is strictly suboptimal for $Q_3$. The optimal scaling is scalar in these coordinates.
+
+
+\ReflectionHeading{F29}
+
+\ReflectionSub{Central insight}
+
+Optimizing coordinates can itself be an SDP, but diagonal scaling cannot remove correlation; a sharp spectral inequality quantifies the remaining gradient-descent penalty.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Optimize a condition number over a structured congruence class by normalizing one end of the spectrum.
+  \item \textbf{Recognition signals:} Minimizing $\lambda_{\max}/\lambda_{\min}$ of $DQD$ over diagonal or block-diagonal $D$; a fixed preconditioner in a first-order method.
+  \item \textbf{Action:} Write $sI\preceq DQD\preceq\kappa sI$; move the scale into $E=sD^{-2}$; set $t=1/\kappa$ to obtain $tQ\preceq E\preceq Q$; certify optimality with test vectors on which every admissible $E$ has the same quadratic form.
+  \item \textbf{Mechanism:} Congruence preserves semidefinite order; the reciprocal removes the product $\kappa E$; vectors with equal squared coordinates cancel the unknown diagonal.
+  \item \textbf{Assumptions:} $Q\succ0$ fixed; the preconditioner is constant; the rate statements concern exact line search on quadratics.
+  \item \textbf{Transfer:} Choosing diagonal preconditioners for conjugate gradients and interior-point systems, and analyzing what per-coordinate adaptive optimizers can and cannot fix.
+  \item \textbf{Failure modes:} A strong correlation between two coordinates sets a floor that no diagonal scaling removes; Jacobi scaling can be suboptimal in dimension three; non-diagonal preconditioning needs a solve.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} Adaptive optimizers rescale every parameter by its own factor. Whether this can fix slow convergence in an ill-conditioned valley is a question about $\min_D\kappa(DQD)$ over positive diagonal $D$. That problem is not convex in $D$ as written.
+
+
+\textbf{Why diagonal scaling is a change of coordinates.} A fixed diagonal preconditioner $P=D^2$ in the update $x^+=x-\eta P\nabla q(x)$ is gradient descent in the coordinates $z=D^{-1}x$, where the Hessian is $DQD$. So $\kappa(DQD)$ governs its speed. AdaGrad and Adam choose $P$ from accumulated squared gradients. \href{https://www.jmlr.org/papers/v12/duchi11a.html}{Duchi, Hazan and Singer (2011)}; \href{https://arxiv.org/abs/1412.6980}{Kingma and Ba (2015)}. Sophia divides by a clipped estimate of the diagonal Hessian. \href{https://arxiv.org/abs/2305.14342}{Liu et al. (2024)}. With an exact diagonal and no clipping, that is Jacobi scaling, which (e) studies. These optimizers also handle noise and changing curvature; a static quadratic captures only their conditioning effect.
+
+
+\textbf{What each part contributes.} Parts (a)–(b) turn the best diagonal scaling into one SDP, so it can be computed and certified. Parts (c)–(d) convert a condition number into the exact worst-case contraction $((\kappa-1)/(\kappa+1))^2$. Part (e) gives the two limits. For $Q_2$, Jacobi is optimal and still leaves $\kappa=3$, because the correlation $\rho=1/2$ is invariant under diagonal congruence. For $Q_3$, the unique optimal scaling is scalar, $\kappa_\star=4$, and Jacobi gives $\kappa\approx4.021$: equalizing the diagonal makes conditioning slightly worse than doing nothing.
+
+
+\textbf{A general floor.} The $2\times2$ principal submatrix of $DQD$ on coordinates $i,j$ has correlation $\rho_{ij}=Q_{ij}/\sqrt{Q_{ii}Q_{jj}}$ for every positive diagonal $D$. Eigenvalue interlacing bounds the spectrum of the whole matrix by that of the submatrix, so
+
+
+\[
+\kappa(DQD)\ \ge\ \max_{i\ne j}\frac{1+|\rho_{ij}|}{1-|\rho_{ij}|}\qquad\text{for every positive diagonal }D.
+\]
+
+Two strongly correlated parameters therefore keep any per-coordinate method slow on the quadratic model. Block preconditioners that couple those parameters, such as K-FAC or Shampoo, are designed to address this. \href{https://proceedings.mlr.press/v80/gupta18a.html}{Gupta, Koren and Singer (2018)}.
+
+
+\textbf{Research method: computing optimal diagonal preconditioners.} Qu, Gao, Hinder, Ye and Zhou study exactly this problem. They show that one-sided optimal diagonal preconditioning is a standard dual SDP, the form of (b), and develop interior-point and customized solvers. Their experiments report that optimal diagonal preconditioners can improve significantly on heuristic ones, Jacobi included, for conditioning and for iterative solvers. \href{https://doi.org/10.1287/opre.2022.0592}{Qu et al. (2025)}. The SDP costs far more than one gradient step, so it pays when the same matrix is solved many times.
+
+
+\textbf{Limits.} All rates here are for exact line search on fixed quadratics. Training losses change curvature, use stochastic gradients and are often nonconvex. The floor above is a statement about the local quadratic model, not a proof that adaptive optimizers fail on networks.
+
+
+\textbf{Research extension.} For a block-diagonal class, compare the floor with the SDP optimum on random matrices with planted correlated pairs, first when each pair is inside one block and then when it crosses blocks.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+Jacobi is optimal for a two-dimensional SPD Hessian but can be strictly suboptimal in dimension three. Full-Hessian preconditioning requires a solve. The sharp rate concerns exact line search on SPD quadratics.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Prove the floor $\kappa(DQD)\ge(1+|\rho_{ij}|)/(1-|\rho_{ij}|)$ from eigenvalue interlacing. Evaluate it for $Q_3$ and compare with $\kappa_\star=4$. Is the floor attained there?
+  \item Show that preconditioned gradient descent $x^+=x-\eta D^2(Qx-b)$ produces the iterates $x=Dz$ of plain gradient descent on $z$ with Hessian $DQD$.
+  \item Compute $\kappa$ for Jacobi scaling of $Q_3$ numerically or by the characteristic polynomial. Which step of the certificate in (e) shows that Jacobi cannot be optimal, without computing its condition number?
+\end{enumerate}
+
+\ExtensionHeading{}{F29}
+
+For a block-diagonal preconditioner class, formulate a fixed-condition-number feasibility test and identify which step of the diagonal SDP still applies.
+
+
+\begin{hint}
+\hintitem{}{Replace ``diagonal'' by ``block-diagonal'' for $E$ and recover $D$ as the block-wise inverse square root. Check whether the upper-bound certificate in (e) survives: it needed directions on which every admissible $E$ has the same quadratic form.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-21.26 printed/PDF pp. 311–312 (optimal diagonal scaling) and ADD-5.14 printed/PDF p. 60 (Kantorovich inequality). \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 9 and Appendix B. \textbf{ORIGINAL modifications:} The unequal-diagonal comparison and the exact three-dimensional SDP certificate show where Jacobi does and does not give an optimal scaling.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{8.4}{A smooth trajectory ending at a nonsmooth point}{F30}{Extended research}{Tier B}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Tier B research, adapted and extended. \textbf{Difficulty and time} — Level 4, 120 minutes. \textbf{Prerequisites} — F02, F27 and F04. \textbf{Priority} — Extended. \textbf{Concepts} — Support functions, piecewise differentiability, exact-search recurrence, nonsmooth stationarity and invalid convergence inferences.
+\end{exmeta}
+
+\ProblemHeading
+
+Fix $\gamma>1$ and define the convex function
+
+
+\[
+f(x_1,x_2)=\begin{cases}\sqrt{x_1^2+\gamma x_2^2},&|x_2|\le x_1,\\(x_1+\gamma|x_2|)/\sqrt{1+\gamma},&\text{otherwise}.\end{cases}
+\]
+
+Start gradient descent at $x^{(0)}=(\gamma,1)$ and use an exact line search in direction $-\nabla f(x^{(k)})$ whenever the gradient exists. The joining rays $x_1=|x_2|>0$ belong to both displayed formulas and agree there. No lower-bound or minimizer assumption is supplied.
+
+
+\PartHeading{a}{Hidden support geometry}{25}
+
+Verify the representation $f(x)=\sup\{x_1y_1+\sqrt\gamma x_2y_2:y_1^2+y_2^2\le1,\ y_1\ge1/\sqrt{1+\gamma}\}$. Use it to prove convexity, and determine whether $f$ is bounded below.
+
+
+\begin{hint}
+\hintitem{1}{The unrestricted disk maximizer works only in one cone; outside it, the constraint on $y_1$ is active.}
+\hintitem{2}{The disk maximizer is $(x_1,\sqrt\gamma x_2)/\sqrt{x_1^2+\gamma x_2^2}$. Check its first coordinate against $1/\sqrt{1+\gamma}$, and evaluate $f$ along the negative $x_1$-axis.}
+\end{hint}
+
+\PartHeading{b}{Locate true nonsmoothness}{25}
+
+Compute gradients in the curved and linear regions, check their agreement on each joining ray away from the origin, and identify the actual nondifferentiability set. Explain why checking only the two formulas' values on a join is insufficient.
+
+
+\begin{hint}
+\hintitem{1}{Compare one-sided gradients at $x_1=|x_2|>0$, then inspect the absolute value where $x_2=0$ on the left half-plane.}
+\hintitem{2}{Nondifferentiability of a support function occurs where its maximizer is not unique.}
+\end{hint}
+
+\PartHeading{c}{Follow the exact-search path}{35}
+
+Derive a closed recurrence for all iterates and line-search step lengths from $x^{(0)}=(\gamma,1)$. Prove each iterate lies strictly inside the curved differentiable region, and find its limit. Do not assume the limit is optimal.
+
+
+\begin{hint}
+\hintitem{1}{Look for a relation between the coordinates that the exact line search might preserve.}
+\hintitem{2}{Try an invariant pair whose first coordinate is $\gamma$ times the magnitude of its second; the gradient then points along a signed diagonal.}
+\end{hint}
+
+\PartHeading{d}{Audit the limit}{20}
+
+Compute $\partial f(0)$ from the support representation and decide whether the limit is stationary. Diagnose precisely why monotone descent and differentiability of every iterate do not imply stationarity at the limit in this example.
+
+
+\begin{hint}
+\hintitem{1}{The origin's subgradient set is the set of allowed support slopes; inspect its first coordinate.}
+\hintitem{2}{Compute the gradients at consecutive iterates and ask whether their norms tend to zero.}
+\end{hint}
+
+\PartHeading{e}{A responsible remedy claim}{15}
+
+Suppose one proposes smoothing or proximal steps. State what additional lower-boundedness, domain/level-set and stationarity assumptions would be needed to justify a convergence claim for the modified problem, and explain why smoothing or a proximal update alone cannot establish a global optimum for the given unbounded-below objective.
+
+
+\begin{hint}
+\hintitem{1}{Separate a well-defined step from the existence of a finite optimum and from convergence to it.}
+\hintitem{2}{A proximal subproblem has a quadratic term that makes each step well defined. Ask whether the sequence of steps has a finite target.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{8.4}{F30}
+
+\SolutionPart{a}
+
+Let $a=1/\sqrt{1+\gamma}$. Maximizing the linear form over the full unit disk gives $\sqrt{x_1^2+\gamma x_2^2}$ at $(y_1,y_2)=(x_1,\sqrt\gamma x_2)/\sqrt{x_1^2+\gamma x_2^2}$ when $x\ne0$. This maximizer obeys $y_1\ge a$ exactly when $x_1\ge|x_2|$ (including the required positive sign). Otherwise the maximum over the truncated disk occurs at $y_1=a$, $y_2=\operatorname{sign}(x_2)\sqrt{1-a^2}=\operatorname{sign}(x_2)\sqrt{\gamma/(1+\gamma)}$, yielding $(x_1+\gamma|x_2|)/\sqrt{1+\gamma}$. The formula also holds at zero by continuity. A support function is convex, so $f$ is convex. Along $(x_1,x_2)=(-t,0)$, $f=-t/\sqrt{1+\gamma}\to-\infty$ as $t\to\infty$, so it has no finite minimum.
+
+
+\SolutionPart{b}
+
+In the interior curved region, $\nabla f=(x_1,\gamma x_2)/\sqrt{x_1^2+\gamma x_2^2}$. In the exterior where $x_2\ne0$, $\nabla f=(1,\gamma\operatorname{sign}x_2)/\sqrt{1+\gamma}$. At $x_1=|x_2|>0$, the curved expression equals exactly the exterior expression, so $f$ is differentiable across the joining rays away from zero. In the exterior with $x_2=0$ and $x_1<0$, the term $\gamma|x_2|/\sqrt{1+\gamma}$ has unequal one-sided derivatives; this negative horizontal ray is nonsmooth. The origin is also nonsmooth, as its support set contains multiple slopes. For $x_2=0,x_1>0$, the curved gradient is $(1,0)$ and is smooth locally. Matching function values only proves continuity, not matching gradients.
+
+
+\SolutionPart{c}
+
+Set $r=(\gamma-1)/(\gamma+1)\in(0,1)$. Suppose $x^{(k)}=(\gamma r^k,(-1)^kr^k)$. It lies in $x_1>|x_2|$, and its gradient is $h(1,(-1)^k)$ with $h=\sqrt{\gamma/(\gamma+1)}$, independent of $k$ in magnitude. Along $x-t\nabla f(x)$, choose $t_k=2r^k\sqrt{\gamma/(\gamma+1)}=2r^kh$. The resulting point is $(\gamma r^{k+1},(-1)^{k+1}r^{k+1})$. At that point the gradient exists and is perpendicular to the search direction, so the derivative of the convex line-restriction vanishes; this proves optimality. The search line misses the origin since $\gamma>1$. At the new point it lies locally in the curved region, where the weighted Euclidean norm has strictly positive second derivative along a line missing the origin. Thus the minimizer is unique by convexity. The base case is the supplied start, so induction proves the formula for all $k$. Every iterate is strictly in the curved region because $\gamma r^k>r^k>0$, and $x^{(k)}\to0$ geometrically. Function values decrease to $f(0)=0$ even though $\inf f=-\infty$.
+
+
+\SolutionPart{d}
+
+For a support function of a compact convex set $K$, $\partial f(0)=K$. Here
+
+
+\[
+\partial f(0)=\{(y_1,\sqrt\gamma y_2):y_1^2+y_2^2\le1,\ y_1\ge1/\sqrt{1+\gamma}\}.
+\]
+
+Every subgradient has positive first coordinate, so $0\notin\partial f(0)$: the limit is not stationary or optimal. In fact the gradients at iterates alternate between $h(1,1)$ and $h(1,-1)$ and never approach zero. Exact line search makes consecutive gradients orthogonal but does not make their norms vanish. The function is not differentiable at the limit, has no global lower bound, and lacks the smoothness/level-set assumptions used in standard gradient-descent convergence theorems. Differentiability at each individual iterate is therefore insufficient. The example can also be made bounded below and attained by adding $\max(0,-x_1-1)^2$. All selected line minimizers have $x_1>0$ and the added term is nonnegative and zero there, so the unique line-search steps are unchanged. The modified objective is bounded below by $x_1/\sqrt{1+\gamma}+\max(0,-x_1-1)^2$. This scalar bound attains its minimum at a negative $x_1$, where $x_2=0$ realizes equality for the full objective. The addition vanishes around the origin, so the same nonstationary limit persists.
+
+
+\SolutionPart{e}
+
+A convergence theorem for a modified method would need a well-defined update, a finite lower bound or attained minimum on the region of interest, a domain-preserving rule, and regularity appropriate to the method—for example, a Lipschitz gradient on an invariant bounded level set for smooth gradient descent, or a proper lower-bounded closed convex objective and controlled proximal steps for proximal arguments. One must also prove that a limiting stationarity condition for the modified problem corresponds to the desired original objective, if that is the goal. Smoothing changes the objective and need not manufacture a minimizer of an unbounded-below function. A proximal subproblem may be well defined because of its quadratic term while repeated steps still move toward $-\infty$. Neither modification alone justifies a claim of global convergence here.
+
+
+\ReflectionHeading{F30}
+
+\ReflectionSub{Central insight}
+
+Exact search can decrease a convex objective along differentiable iterates and still converge to a nonstationary kink. The bounded-below variant shows the failure survives when a minimizer exists.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Audit a convergence claim for a nonsmooth function with a support-function representation and an exact trajectory.
+  \item \textbf{Recognition signals:} A piecewise-defined convex function; an argument that relies on every iterate being differentiable and on monotone decrease.
+  \item \textbf{Action:} Write $f(x)=\sup_{y\in K}\langle Ax,y\rangle$; read convexity and $\partial f(0)=A^TK$ from it; locate nonsmoothness where the maximizer is not unique; derive the iterates in closed form; test $0\in\partial f$ at the limit.
+  \item \textbf{Mechanism:} Exact line search makes consecutive gradients orthogonal; here their norms stay fixed while the step lengths shrink geometrically, so the path has finite length and stops at the kink.
+  \item \textbf{Assumptions:} $f$ is a support function of a compact convex set, hence positively homogeneous; the trajectory stays in a smooth region.
+  \item \textbf{Transfer:} Testing line-search and quasi-Newton methods on losses with ReLU, hinge, $\ell_1$ or max terms; choosing between subgradient, bundle and smoothing methods.
+  \item \textbf{Failure modes:} Inferring stationarity from small steps or stable function values; treating gradient continuity along the iterates as continuity at the limit.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} Losses built from ReLU, max-pooling, hinge or $\ell_1$ terms are differentiable almost everywhere, so automatic differentiation returns a gradient at almost every iterate. Convergence theorems for smooth methods need more: a gradient that is continuous, usually Lipschitz, on a region containing the limit. Whether ``differentiable at every iterate and decreasing'' is enough is the question this exercise settles.
+
+
+\textbf{What each part contributes.} Part (a) gives the support representation, which yields convexity and the subdifferential at once. Part (b) shows that the only true kinks are the origin and the negative $x_1$-axis. Part (c) gives an exact trajectory that never meets a kink. Part (d) proves the limit is not stationary, and the bounded-below variant in its solution shows that unboundedness is not the cause. Part (e) separates a well-defined remedy step from a convergence claim.
+
+
+\textbf{Mechanism.} The steps of (c) are $t_k=2r^kh$, so
+
+
+\[
+\sum_kt_k=\frac{2h}{1-r}=h(\gamma+1)<\infty,\qquad\sum_k\|x^{(k+1)}-x^{(k)}\|=\sqrt2\,\gamma.
+\]
+
+The gradient norm stays $\sqrt2\,h$, yet the trajectory has finite length and ends at the origin. This is Wolfe's example. \href{https://doi.org/10.1007/BFb0120703}{Wolfe (1975)}.
+
+
+\textbf{Research method 1: aggregate subgradients.} Wolfe's remedy averages recent gradients and moves along the negative minimum-norm element of their convex hull. The last two gradients $h(1,1)$ and $h(1,-1)$ average to $(h,0)$, and moving along $-(1,0)$ decreases $f$ linearly: $f(-s,0)=-s/\sqrt{1+\gamma}$. The minimum-norm element of $\partial f(0)$ is $(1/\sqrt{1+\gamma},0)$, which points the same way. Bundle methods build on this aggregation.
+
+
+\textbf{Research method 2: smoothing.} Nesterov's smoothing replaces the support function by $f_\mu(x)=\max_{y\in K}\{\langle Ax,y\rangle-\tfrac\mu2\|y\|^2\}$ with $A=\operatorname{diag}(1,\sqrt\gamma)$. Since $\|y\|\le1$ on $K$, $f-\mu/2\le f_\mu\le f$. The gradient $A^T\Pi_K(Ax/\mu)$ is Lipschitz with constant $\|A\|^2/\mu=\gamma/\mu$. \href{https://doi.org/10.1007/s10107-004-0552-5}{Nesterov (2005)}. Smoothing restores the hypothesis that failed, at an error of at most $\mu/2$. It does not create a minimizer: $f_\mu$ is still unbounded below.
+
+
+\textbf{Research method 3: stochastic subgradients on networks.} Davis, Drusvyatskiy, Kakade and Lee prove that the stochastic subgradient method converges on locally Lipschitz Whitney-stratifiable functions, a class that includes standard ReLU networks. Their assumptions include non-summable, square-summable step sizes and bounded iterates. Under these, limit points are Clarke stationary and function values converge. \href{https://doi.org/10.1007/s10208-018-09409-5}{Davis et al. (2020)}. The contrast with (c) is in the step rule: the exact-search steps are summable. This exercise is therefore a warning about line-search and quasi-Newton methods on kinked losses, not a claim that stochastic training of ReLU networks stalls.
+
+
+\textbf{Limits.} The example is two-dimensional and built for exact line search. Inexact Armijo or Wolfe line searches, randomization and finite precision can change the trajectory. The lesson is about which hypothesis a convergence proof needs, not a prediction for a particular network.
+
+
+\textbf{Research extension.} On the bounded-below variant, run gradient descent with exact search, with Armijo backtracking, and with diminishing steps $\alpha_k=1/\sqrt{k+1}$ along subgradients. Record which methods cross the origin and reach the minimizer on the negative $x_1$-axis.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The failure is convergence to a point at which the gradient no longer varies continuously. The joining rays away from the origin are differentiable. A theorem for smooth objectives must control regularity at the limit as well as along the accepted iterates.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Compute $\sum_kt_k$ and the total path length from $x^{(0)}=(\gamma,1)$. Explain why a finite path length together with a gradient norm bounded below rules out the usual smooth-descent argument.
+  \item Find the minimum-norm element of $\partial f(0)$ and show that $f$ decreases linearly along its negative. Then show that the average of the gradients at two consecutive iterates points in the same direction.
+  \item Prove $f-\mu/2\le f_\mu\le f$ for the smoothed function above, and that $\inf f_\mu=-\infty$. Which hypothesis of a smooth convergence theorem does smoothing restore, and which does it not?
+\end{enumerate}
+
+\ExtensionHeading{}{F30}
+
+Add a compact convex constraint containing the initial point and a portion of the negative horizontal axis. Study how projected gradient or a proximal step changes the stationary-point conclusion, explicitly checking the new boundary normal cones.
+
+
+\begin{hint}
+\hintitem{}{For a constrained problem, stationarity is $0\in\partial f(x)+N_C(x)$. If the origin is an interior point of the constraint set, its normal cone is $\{0\}$ and part (d) still applies; otherwise check whether a normal vector can cancel a subgradient whose first coordinate is positive.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-9.1, printed/PDF p. 149, original piecewise function, support representation, start and exact-search trajectory. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 9 gradient-descent assumptions, PDF pp. 287–326. \textbf{ORIGINAL modifications:} The exact step-length derivation, full differentiability locus, origin subdifferential and qualified remedy analysis are added. The source's joining rays are verified smooth away from zero; no claim that the iterates leave the curved region is made.
+\end{sourcenote}
+
+\end{fullonly}
+
+\begin{fullonly}
+
+\ChapterEndSection{Chapter coverage and workload}
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Essential concept} & \textbf{Importance and lecture locator} & \textbf{Source seed} & \textbf{Actively tested} \\
+\midrule\endhead
+Closed sublevels, Hessian bounds and gradient certificates & Essential; slides 9.2–9.6, PDF pp. 289–293 & TB-9.5 & F27(a,e), F30(d) \\
+Exact/Armijo search and domain validation & Essential; slides 9.8–9.14, PDF pp. 295–301 & TB-9.5, TB-9.10 & F27(b,e), F30(c) \\
+Steepest descent and dual norms & Essential; slides 9.16–9.18, PDF pp. 303–305 & TB-9.7 & F27(c) \\
+Newton model, decrement and convergence assumptions & Essential; slides 9.20–9.30, PDF pp. 307–317 & TB-9.9, TB-9.10 & F27(d,e), F28(c,e) \\
+Self-concordance & Important; slides 9.32–9.36, PDF pp. 319–323 & TB-9.15 & F27(e) \\
+Factor-solve and flop structure & Essential; Appendix B, PDF pp. 264–286 & SL-AppB & F27(f), F28(c,d) \\
+Sharp rate and coordinate design & Extended research & ADD-5.14, ADD-21.26 & F29(a–e) \\
+Nonsmooth limit counterexample & Extended research & ADD-9.1 & F30(a–e) \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+F27 has six linked revision parts for 120 minutes. F28 has five parts for 115 minutes. F29 has five parts for 150 minutes; F30 has five for 120 minutes. The essential workload is 235 minutes, with 270 additional extended minutes. Full backtracking-rate derivation, global self-concordant iteration theory and sparse-fill engineering are identified gaps. F27's optional extension addresses one rate gap without adding a required exercise.
+
+
+\end{fullonly}

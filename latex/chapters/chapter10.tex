@@ -1,0 +1,581 @@
+
+\WorkbookChapter{10}{Interior point and conic barrier methods}
+
+A barrier turns strict feasibility into a smooth domain, while centrality turns stationarity into an explicit dual certificate. The revision exercise follows this chain for a linear program. The research exercise finds a certificate before centering is complete. An optional advanced capstone constructs a self-concordant barrier for exponential-cone models.
+
+
+\textbf{Prerequisites} — F11 (duality), F27 (Newton methods), F31 (equality-constrained Newton), F32 before F34, and F03 for F35. \textbf{Examination focus} — Phase I, central paths, primal-dual gaps, domain-first Newton steps, iteration counts and cone barriers.
+
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Exercise} & \textbf{Role} & \textbf{Level} & \textbf{Independent time} \\
+\midrule\endhead
+F33 & Tier A \textperiodcentered{} Comprehensive revision & 2 & 110 min \\
+F34 & Tier A \textperiodcentered{} Research & 4 & 120 min \\
+F35 & Tier C \textperiodcentered{} Advanced capstone & 5 & 180 min \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+F33–F34 are the 230-minute essential path across two sessions. F35 is a separate 180-minute advanced session. Reading, solution review and optional extensions take additional time.
+
+
+\ExerciseHeader{10.1}{Following a barrier path with certificates}{F33}{Comprehensive revision}{Tier A}{first}
+
+\begin{exmeta}
+\textbf{Type and origin} — Comprehensive revision, synthesized. \textbf{Difficulty and time} — Level 2, 110 minutes. \textbf{Prerequisites} — F11, F31. \textbf{Priority} — High. \textbf{Concepts} — Strict feasibility, log barrier, central-path multipliers, exact primal-dual gap, Phase I, Newton centering, self-concordant complexity and conic residuals. \textbf{Reason for selection} — One polyhedral model supports the standard exam derivations; a one-dimensional instance makes the gap distinction explicit.
+\end{exmeta}
+
+\ProblemHeading
+
+Consider the LP $\min c^Tx$ subject to $Gx\le h$ and, optionally, $Ax=b$, where $G\in\mathbb R^{m\times n}$, $A$ has full row rank, and the feasible set in the affine slice is bounded and has a point with $Gx<h$. Write $s=h-Gx>0$ for inequality slacks. In part (b), specialize to $\min x$ subject to $0\le x\le1$ (thus $m=2$). For centering backtracking take $0<\alpha<1/2$, $0<\beta<1$.
+
+
+\PartHeading{a}{From centrality to a dual point}{20}
+
+Form the barrier objective $F_t(x)$, its gradient and Hessian. Justify existence and uniqueness for $t>0$, then write the equality-constrained centering equations. From a central point, derive nonnegative inequality multipliers and an equality multiplier for the original LP; prove their stationarity and individual complementarity products.
+
+
+\begin{hint}
+\hintitem{1}{What happens as a strict-feasible sequence approaches the relative boundary? What would a nonzero direction in both nullspaces imply?}
+\hintitem{2}{Differentiate each $-\log s_i$; divide the centering stationarity equation by $t$.}
+\end{hint}
+
+\PartHeading{b}{A solvable central path}{20}
+
+Compute the central point for the scalar interval and its two multipliers as functions of $t$. Calculate the associated dual objective, the exact primal-dual gap, and the actual primal error. Explain which of these equals $m/t$.
+
+
+\begin{hint}
+\hintitem{1}{Solve $t-1/x+1/(1-x)=0$ and retain the root in $(0,1)$.}
+\hintitem{2}{The two multipliers are $1/(ts_i)$. Compute $\lambda_1s_1+\lambda_2s_2$ and compare it with $x(t)-p^\star$.}
+\end{hint}
+
+\PartHeading{c}{An executable path method}{15}
+
+Specify an outer update of $t$ and an inner feasible Newton centering procedure, including KKT equations, decrement, domain-first Armijo backtracking, and a certified stopping rule. Distinguish an exactly centered certificate from an approximate-center stopping test.
+
+
+\begin{hint}
+\hintitem{1}{Use the feasible Newton system from Chapter 9 and test slacks before evaluating logarithms.}
+\hintitem{2}{Ask which identity from (a) needs exact stationarity, and what must be checked before an approximate center yields a certified gap.}
+\end{hint}
+
+\PartHeading{d}{Phase I without an attainment assumption}{15}
+
+Construct a scalar-slack Phase I problem for finding $Gx<h$, $Ax=b$. Prove that strict feasibility is equivalent to its infimum being negative, including when the infimum is not attained or equals $-\infty$. Give a practical stopping event for a Phase I search.
+
+
+\begin{hint}
+\hintitem{1}{A feasible pair with $s<0$ is already the desired witness; the infimum need not have a minimizer.}
+\hintitem{2}{For one direction, evaluate the maximum residual at a strictly feasible point. For the other, use the definition of an infimum.}
+\end{hint}
+
+\PartHeading{e}{Which iteration count?}{25}
+
+If centering were exact at each outer step $t_{k+1}=\mu t_k$ with $\mu>1$, derive the number of outer updates needed for the $m/t<\epsilon$ certificate. Then state a standard \emph{qualified} self-concordant path-following complexity bound, naming its assumptions and explaining why the outer count is not the total number of Newton steps. Give the barrier parameters for one nonnegative scalar, a Lorentz second-order cone, and an $r\times r$ positive-semidefinite cone. Finally, write primal, dual and complementarity residuals for the LP and its surrogate gap at a general primal-dual iterate.
+
+
+\begin{hint}
+\hintitem{1}{Count geometric growth separately from centering work. Cone barrier degrees add under products.}
+\hintitem{2}{Solve $m/(t_0\mu^k)<\epsilon$ for $k$. For the residuals, remember that $s^T\lambda$ is an exact objective gap only when the primal and dual residuals vanish.}
+\end{hint}
+
+\PartHeading{f}{A missing central path}{15}
+
+For the separate LP $\min x_2$ subject to $x_1\le x_2$ and $0\le x_2$, show that the primal optimum is finite and attained but the logarithmic centering objective is unbounded below for every $t>0$. Identify the failed assumption and show that adding $x_1\ge-1$ can restore the path while preserving the optimal value.
+
+
+\begin{hint}
+\hintitem{1}{Hold $x_2>0$ fixed and send $x_1$ in the direction that increases the first slack.}
+\hintitem{2}{With $x_1\ge-1$ added, maximize the product of the two slacks involving $x_1$ for fixed $x_2$, then study the remaining one-variable barrier.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{10.1}{F33}
+
+\SolutionPart{a}
+
+The strict-domain objective is $F_t(x)=tc^Tx-\sum_{i=1}^m\log s_i$. Its derivatives are $\nabla F_t=tc+G^TS^{-1}\mathbf1$ and $\nabla^2F_t=G^TS^{-2}G$, where $S=\operatorname{Diag}(s)$. The closure of the strict domain in the affine slice is compact by boundedness and strict feasibility. As a sequence approaches the boundary, at least one slack tends to zero, all slacks are bounded above, and the linear term stays bounded. Hence $F_t$ tends to $+\infty$ there and attains a minimum on the strict domain. A nonzero $d\in\ker A\cap\ker G$ would give a whole strictly feasible line through a strict point, contrary to boundedness. Therefore the Hessian is positive definite on $\ker A$ and the minimizer is unique (also if the affine slice is a singleton). At a central point $x(t)$, $Ax=b$ and $tc+G^TS^{-1}\mathbf1+A^Tw=0$ for a centering multiplier $w$. Put $\lambda_i=1/(t s_i)>0$ and $\nu=w/t$. Then $c+G^T\lambda+A^T\nu=0$ and $\lambda_i s_i=1/t$. The LP dual, with $L=c^Tx+\lambda^T(Gx-h)+\nu^T(Ax-b)$, maximizes $-h^T\lambda-b^T\nu$ under this stationarity and $\lambda\ge0$. The derived pair is dual feasible.
+
+
+\SolutionPart{b}
+
+Here $s_1=x$, $s_2=1-x$ and $F_t=tx-\log x-\log(1-x)$. The stationarity equation rearranges to $t x^2-(t+2)x+1=0$. The root in $(0,1)$ is
+
+
+\[
+x(t)=\frac{t+2-\sqrt{t^2+4}}{2t}=\frac{2}{t+2+\sqrt{t^2+4}}.
+\]
+
+The multipliers for $-x\le0$ and $x-1\le0$ are $\lambda_1=1/(tx)$ and $\lambda_2=1/[t(1-x)]$. Stationarity gives $1-\lambda_1+\lambda_2=0$. The dual objective is $-\lambda_2$, so the exact primal-dual gap is $x+\lambda_2=\lambda_1x+\lambda_2(1-x)=2/t=m/t$. The true optimum is $p^\star=0$ at $x=0$, so the actual primal error is $x(t)$, strictly less than $2/t$. Thus $m/t$ is an exact gap to this particular dual point and an upper bound on primal suboptimality, not generally the exact suboptimality.
+
+
+\SolutionPart{c}
+
+Choose $t_0>0$, $\mu>1$, a strictly feasible initial point, and solve successive centering problems for $t_k=t_0\mu^k$. At feasible $x$, solve $\begin{bmatrix}\nabla^2F_t&A^T\\A&0\end{bmatrix}(d,w)^T=(-\nabla F_t,0)^T$; if there is no equality, solve the Hessian equation alone. The constrained decrement is $\lambda_N^2=-\nabla F_t^Td=d^T\nabla^2F_t d$. Starting at step length $1$, shrink by $\beta$ until every $s_i(x+\alpha_{\mathrm{step}}d)>0$, then require $F_t(x+\alpha_{\mathrm{step}}d)\le F_t(x)+\alpha\alpha_{\mathrm{step}}\nabla F_t^Td$ and update $x$. (Here $\alpha$ is the Armijo parameter and $\alpha_{\mathrm{step}}$ denotes a trial length.) A small decrement is an inner accuracy diagnostic under appropriate local assumptions. Only at exact centering do the multipliers from (a) satisfy exact dual stationarity and yield the $m/t$ certificate. With an approximate center, compute and check a repaired or explicitly feasible dual point and its actual gap, or use a theorem with a quantified centering error. For exact centers, stop when $m/t<\epsilon$.
+
+
+\SolutionPart{d}
+
+Solve the auxiliary optimization problem $\inf_{x,s}\{s:G_i x-h_i\le s\ (i=1,\ldots,m),\ Ax=b\}$. If a strictly feasible $x$ exists, its finite maximum residual $s_0=\max_i(G_i x-h_i)<0$ gives a feasible negative value, hence the infimum is negative (possibly $-\infty$). Conversely, if the infimum is negative, the definition of infimum supplies some feasible pair with $s<0$; that $x$ satisfies every original inequality strictly. This argument does not require an optimizer of Phase I. Stop the search as soon as any feasible $s<0$ appears. The scalar objective of Phase I is an auxiliary feasibility measure, not an original objective value.
+
+
+\SolutionPart{e}
+
+After $k$ exact outer updates the bound is $m/(t_0\mu^k)$. The smallest nonnegative integer with strict $m/(t_0\mu^k)<\epsilon$ is the smallest $k\ge0$ satisfying $k>\log(m/(t_0\epsilon))/\log\mu$; a ceiling suffices for a non-strict $\le\epsilon$ rule, with one extra update if equality occurs. This counts centering problems, not their Newton iterations. Under a $\vartheta$-self-concordant barrier, strict primal-dual feasibility or a valid initialization/Phase I procedure, an attained finite optimum and controlled central-path neighborhood, choosing $\mu=1+\Theta(1/\sqrt\vartheta)$ gives a standard short-step bound of $O(\sqrt\vartheta\log(\vartheta/(t_0\epsilon)))$ Newton steps after entering the neighborhood; constants and initialization work depend on the precise theorem. A fixed large $\mu$ can require multiple inner steps, so the elementary logarithmic outer count is not this total bound.
+
+
+The standard logarithmic barriers have parameter $1$ for $\mathbb R_+$, $2$ for a Lorentz cone of dimension at least two, and $r$ for $\mathbb S_+^r$ via $-\log\det X$; product parameters add. For the LP treat $s>0$ and $\lambda>0$ as variables at a general primal-dual iterate. Its residuals are $r_{p,\mathrm{eq}}=Ax-b$, $r_{p,\mathrm{ineq}}=Gx+s-h$, $r_d=c+G^T\lambda+A^T\nu$, and componentwise centrality residual $r_c=\lambda\circ s-(1/t)\mathbf1$. When primal and dual feasibility hold, its exact primal-dual gap is $s^T\lambda$; at a center it equals $m/t$. An infeasible iterate's $s^T\lambda$ is only a surrogate complementarity measure, not a certified objective gap.
+
+
+\SolutionPart{f}
+
+The primal minimum is $0$, achieved by every $(x_1,0)$ with $x_1\le0$. Strictly feasible points exist, for example $(0,1)$. The centering objective is $t x_2-\log(x_2-x_1)-\log x_2$. Fix $x_2=1$ and let $x_1\to-\infty$; the first logarithm sends the objective to $-\infty$. Hence no central minimizer exists for any $t>0$. Boundedness fails here. Adding $x_1\ge-1$ keeps the value zero, attained at $(0,0)$. For each $x_2>0$, the product of the two slacks $x_2-x_1$ and $x_1+1$ is maximized when they are equal, at $x_1=(x_2-1)/2$. The remaining barrier is $t x_2-\log x_2-2\log((x_2+1)/2)$. It diverges at zero and infinity for $t>0$, and its second derivative is strictly positive. Thus the altered representation has a unique center at every $t>0$. The added constraint removes feasible points while preserving the original optimal value.
+
+
+\ReflectionHeading{F33}
+
+\ReflectionSub{Central insight}
+
+At an exact center, the barrier gradient creates feasible dual multipliers and makes every inequality contribute exactly $1/t$ to complementarity.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Read a dual certificate from the stationarity condition of a barrier problem.
+  \item \textbf{Recognition signals:} A log-barrier gradient containing reciprocal slacks $1/s_i$; a question about how accurate an interior-point iterate is.
+  \item \textbf{Action:} Set $\lambda_i=1/(ts_i)$ and $\nu=w/t$; check dual feasibility; compute the gap $s^T\lambda$; check that the centering problem has a minimizer before speaking of a path.
+  \item \textbf{Mechanism:} Dividing centering stationarity by $t$ gives Lagrangian stationarity with positive multipliers and $\lambda_is_i=1/t$.
+  \item \textbf{Assumptions:} Exact centering for the $m/t$ identity; a bounded strictly feasible set for existence; feasibility of both iterates before $s^T\lambda$ is called a gap.
+  \item \textbf{Transfer:} Stopping rules of conic solvers, Phase I feasibility detection, and certificates for convex relaxations.
+  \item \textbf{Failure modes:} Reading $m/t$ as the true error; trusting $s^T\lambda$ at infeasible iterates; assuming a central path exists whenever the optimum is finite.
+\end{itemize}
+
+\ReflectionSub{AI relevance (foundational)}
+
+Convex models in machine learning are often solved by calling a conic solver (such as Clarabel, MOSEK, or ECOS) through a modeling layer such as CVXPY. The solver stops when its primal, dual and complementarity residuals, the quantities of (e), are small. The certificate it returns is a duality gap, as in (b): an exact bound on optimization error for the stated model, and nothing about generalization. Part (d) is why a solver can report infeasibility instead of iterating forever. Part (f) shows that a model with a finite optimum can still have no central path, one reason solvers embed the problem in a homogeneous self-dual form. A first-order method stopped on a small gradient norm has no such dual witness.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+A finite attained primal optimum need not give a central path; approximate centering does not automatically yield exact dual feasibility; the short-step complexity requires a self-concordant barrier and a controlled neighborhood.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item In (b), compute the ratio of the actual error $x(t)$ to the gap $2/t$, and find its limits as $t\to0$ and $t\to\infty$.
+  \item For $\mu=2$, $t_0=1$, $m=100$ and $\epsilon=10^{-6}$, count the outer updates from (e). Then compare with $\mu=1+1/\sqrt m$, and explain why fewer outer updates need not mean fewer Newton steps.
+  \item In (f), show that adding $x_1\ge-1$ changes the dual problem but not the optimal value. Which dual multiplier is zero at the optimum?
+\end{enumerate}
+
+\ExtensionHeading{}{F33}
+
+Form the sum-of-infeasibilities Phase I variant and explain why an optimum of zero can coexist with no strictly feasible point.
+
+
+\begin{hint}
+\hintitem{}{Minimize $\mathbf1^Ts$ subject to $Gx-h\le s$, $s\ge0$. Look for a feasible set with empty interior, such as $\{x:x\le0,\ -x\le0\}$.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{TEXTBOOK:} \path{cvxbook_solutions.pdf}, TB-11.1 PDF p. 287 (scalar path context), TB-11.2 p. 287 (unbounded centering counterexample), TB-11.4 p. 288 (strong-convexity/centering context), TB-11.5 pp. 288–289 (two scalar barriers versus one SOC barrier), TB-11.16 p. 298 (cone logarithm degree). \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 11 PDF pp. 353–395, especially slides 11.5–11.17, 11.19–11.30 and 11.32–11.42. \textbf{ORIGINAL modifications:} The interval LP uses a linear objective for an explicit central path; the Phase I logical audit, exact outer-count distinction and residual listing are synthesized. TB-11.2 is retained with new explanatory subquestions.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{10.2}{A certificate before centering is complete}{F34}{Research investigation}{Tier A}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Research, adapted and extended. \textbf{Difficulty and time} — Level 4, 120 minutes. \textbf{Prerequisites} — F33, F32. \textbf{Priority} — High. \textbf{Concepts} — Matrix log barrier, Newton correction, dual feasibility, PSD congruence, decrement and an actual SDP gap. \textbf{Reason for selection} — A Newton equation unexpectedly repairs dual equality constraints before the central path is reached.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $W\in\mathbb S^n$ be given. Consider the primal SDP $\min\mathbf1^Tx$ subject to $X=W+\operatorname{Diag}(x)\succeq0$ and its dual $\max-\operatorname{tr}(WZ)$ subject to $\operatorname{diag}Z=\mathbf1$, $Z\succeq0$. Let $x$ be strictly feasible, so $X\succ0$, and take $t>0$. Define the \textbf{convex} centering objective
+
+
+\[
+\phi_t(x)=t\mathbf1^Tx-\log\det X=t\mathbf1^Tx+\log\det(X^{-1}).
+\]
+
+Use the standard (unsquared) Newton decrement $\lambda=(\nabla\phi_t^T(\nabla^2\phi_t)^{-1}\nabla\phi_t)^{1/2}$ and let $v$ be the Newton step. The source calls $\lambda^2$ its “Newton decrement”; here the square root avoids ambiguity.
+
+
+\PartHeading{a}{Differentiate with the correct sign}{25}
+
+Derive $g=\nabla\phi_t$ and $H=\nabla^2\phi_t$, prove $H\succ0$, and write the Newton equation for $v$. State the exact-center dual matrix.
+
+
+\begin{hint}
+\hintitem{1}{Differentiate $-\log\det X$ along diagonal perturbations and express the Hessian as a trace square.}
+\hintitem{2}{$\partial(-\log\det X)/\partial x_i=-Q_{ii}$ with $Q=X^{-1}$, and the second derivative is $Q_{ij}^2$. Positive definiteness follows as in F32(c).}
+\end{hint}
+
+\PartHeading{b}{Repair dual equalities}{35}
+
+The simple inverse slack $X^{-1}/t$ need not have unit diagonal at an incomplete center. Use the Newton equation to construct a symmetric correction involving $v$ whose diagonal makes a candidate dual matrix $\widehat Z$ satisfy $\operatorname{diag}\widehat Z=\mathbf1$. Check that the correction vanishes at an exact center. This part asks you to discover the correction before reading the solution.
+
+
+\begin{hint}
+\hintitem{1}{In F32, how did diagonal constraints read a matrix correction? Identify the diagonal error that must vanish here.}
+\hintitem{2}{Try a congruence of $\operatorname{Diag}(v)$ by $Q=X^{-1}$ and compare its diagonal with $Hv$.}
+\end{hint}
+
+\PartHeading{c}{Exact PSD condition}{20}
+
+Use congruence to give a necessary and sufficient eigenvalue condition for $\widehat Z\succ0$ and for $\widehat Z\succeq0$. Explain why an operator-norm bound is sufficient for strict positivity but is not necessary.
+
+
+\begin{hint}
+\hintitem{1}{Positive definiteness survives multiplication on both sides by an invertible symmetric square root.}
+\hintitem{2}{Factor $\widehat Z=t^{-1}X^{-1/2}(I-B)X^{-1/2}$ for a suitable symmetric $B$, and ask which eigenvalue of $B$ decides the sign of $I-B$.}
+\end{hint}
+
+\PartHeading{d}{Decrement as a sufficient test}{25}
+
+Express $\lambda^2$ as a Frobenius norm involving the congruence correction. Prove that $\lambda<1$ guarantees a strictly feasible dual matrix. Distinguish this sufficient test from the exact eigenvalue condition in (c).
+
+
+\begin{hint}
+\hintitem{1}{Multiply $Hv=-g$ by $v^T$ and use $\|B\|_{\mathrm{op}}\le\|B\|_F$.}
+\hintitem{2}{Write $v^THv=\operatorname{tr}(Q\operatorname{Diag}(v)Q\operatorname{Diag}(v))$ and recognize $\operatorname{tr}(B^2)$.}
+\end{hint}
+
+\PartHeading{e}{Actual gap and edge cases}{15}
+
+Compute the primal-dual gap when $\widehat Z\succeq0$, and simplify it at a center. Give an explicit example with $\lambda\ge1$ for which the repaired matrix is nevertheless dual feasible. Give an example of a singular, merely PSD repaired matrix, and explain what failure of $\lambda<1$ does and does not imply.
+
+
+\begin{hint}
+\hintitem{1}{Use $W=X-\operatorname{Diag}(x)$ for the gap. Compare two positive values of $t$ with the same symmetric $2\times2$ slack.}
+\hintitem{2}{For $X=\begin{pmatrix}1&1/2\\1/2&1\end{pmatrix}$, the vector $v$ is a multiple of $\mathbf1$ by symmetry. Try $t=3$ and a value of $t$ for which $\lambda_{\max}(B)=1$.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{10.2}{F34}
+
+\SolutionPart{a}
+
+Let $Q=X^{-1}$. The inverse differential gives $g_i=t-Q_{ii}$ and $H_{ij}=Q_{ij}^2$, so $g=t\mathbf1-\operatorname{diag}Q$, $H=Q\circ Q$, and $Hv=-g$. For $a\ne0$, $a^THa=\|X^{-1/2}\operatorname{Diag}(a)X^{-1/2}\|_F^2>0$. At an exact center $g=0$, hence $\operatorname{diag}(Q/t)=\mathbf1$, and $Z_c=Q/t\succ0$ is dual feasible.
+
+
+\SolutionPart{b}
+
+The Newton equation is $Hv=\operatorname{diag}Q-t\mathbf1$, while $\operatorname{diag}(Q\operatorname{Diag}(v)Q)=Hv$. Therefore
+
+
+\[
+\widehat Z=\frac1t\bigl(Q-Q\operatorname{Diag}(v)Q\bigr)
+\]
+
+has diagonal $\frac1t(\operatorname{diag}Q-Hv)=\mathbf1$. It is symmetric. At a center $g=0$ implies $v=0$ because $H\succ0$, so $\widehat Z=Q/t$. Diagonal feasibility alone does not yet establish PSD feasibility.
+
+
+\SolutionPart{c}
+
+Put $B=X^{-1/2}\operatorname{Diag}(v)X^{-1/2}$, a symmetric matrix. Then $\widehat Z=t^{-1}X^{-1/2}(I-B)X^{-1/2}$. Congruence by invertible $X^{-1/2}$ yields $\widehat Z\succ0$ iff $\lambda_{\max}(B)<1$, and $\widehat Z\succeq0$ iff $\lambda_{\max}(B)\le1$. Since $\lambda_{\max}(B)\le\|B\|_{\mathrm{op}}$, $\|B\|_{\mathrm{op}}<1$ suffices for strict positivity. It is not necessary: large negative eigenvalues of $B$ do not harm $I-B$.
+
+
+\SolutionPart{d}
+
+Because $v=-H^{-1}g$, $\lambda^2=g^TH^{-1}g=v^THv=\operatorname{tr}(Q\operatorname{Diag}(v)Q\operatorname{Diag}(v))=\operatorname{tr}(B^2)=\|B\|_F^2$. If $\lambda<1$, then $\lambda_{\max}(B)\le\|B\|_{\mathrm{op}}\le\|B\|_F=\lambda<1$, so $\widehat Z\succ0$. The exact condition uses only the largest algebraic eigenvalue; $\lambda<1$ can be conservative.
+
+
+\SolutionPart{e}
+
+When $\widehat Z$ is PSD, it is dual feasible, and the exact gap is $\mathbf1^Tx+\operatorname{tr}(W\widehat Z)=\operatorname{tr}(X\widehat Z)\ge0$, using $W=X-\operatorname{Diag}(x)$ and $\operatorname{diag}\widehat Z=\mathbf1$. Explicitly, $\operatorname{tr}(X\widehat Z)=t^{-1}\bigl(n-\operatorname{tr}(Q\operatorname{Diag}(v))\bigr)=t^{-1}\bigl(n-\sum_iQ_{ii}v_i\bigr)$. At a center $v=0$, so $\operatorname{tr}(XZ_c)=n/t$.
+
+
+Use $n=2$, $X=\begin{pmatrix}1&1/2\\1/2&1\end{pmatrix}$, $x=(1,1)$ and $W=X-I$. At $t=3$, $g=(5/3,5/3)$ and $H\mathbf1=(20/9)\mathbf1$, so $v=-(3/4)\mathbf1$. The correction $B=-\tfrac34 X^{-1}$ has eigenvalues $-1/2$ and $-3/2$, giving $\lambda^2=5/2$. Nevertheless $\widehat Z=\begin{pmatrix}1&-2/3\\-2/3&1\end{pmatrix}\succ0$. The exact one-sided test certifies it. To reach the PSD boundary, keep the same matrices and take $t=2/9$. Directly $g=(-10/9,-10/9)$, $H=\begin{pmatrix}16/9&4/9\\4/9&16/9\end{pmatrix}$, so $v=(1/2,1/2)$; $B=\tfrac12X^{-1}$ has eigenvalues $1$ and $1/3$. Thus $\lambda^2=10/9$ and $\widehat Z=\begin{pmatrix}1&1\\1&1\end{pmatrix}$, which is dual feasible but singular. Its actual gap is $\operatorname{tr}(X\widehat Z)=3$, below the central gap $n/t=9$ for this $t$. Failure of $\lambda<1$ proves neither dual infeasibility nor strict positivity; the eigenvalue test decides.
+
+
+\ReflectionHeading{F34}
+
+\ReflectionSub{Central insight}
+
+The Newton equation is also a constraint-repair equation: its weighted diagonal sums are exactly the mismatch in the naive inverse-slack dual point.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Turn an approximately centered interior-point iterate into a feasible dual point by a Newton correction, then certify cone membership separately.
+  \item \textbf{Recognition signals:} A strictly feasible primal iterate whose central-path dual formula violates linear equalities; an SDP with few equality constraints.
+  \item \textbf{Action:} Solve the Newton system $Hv=-g$; form $\widehat Z=t^{-1}(Q-Q\operatorname{Diag}(v)Q)$; verify the equalities algebraically; test $\lambda_{\max}(B)\le1$ by one Cholesky attempt on $I-B$, or use $\lambda<1$ as a cheaper sufficient test; report $\operatorname{tr}(X\widehat Z)$.
+  \item \textbf{Mechanism:} For diagonal constraints the barrier Hessian is $Q\circ Q$, so $\operatorname{diag}(Q\operatorname{Diag}(v)Q)=Hv$ cancels the diagonal error; congruence by $X^{1/2}$ reduces positivity to an eigenvalue test; $\lambda=\|B\|_F$.
+  \item \textbf{Assumptions:} $X\succ0$ and a reliable factorization of it; exact arithmetic for the equality repair.
+  \item \textbf{Transfer:} Stopping SDP solvers early with a valid gap, producing feasible relaxation points for rounding, and making certificates of convex relaxations sound.
+  \item \textbf{Failure modes:} Using $Q/t$ as if it were feasible; overwriting the diagonal, which can destroy positive semidefiniteness; skipping the PSD test; ill-conditioned $Q$ near the boundary.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} SDP relaxations give bounds for hard discrete problems. For max-cut, the dual SDP of this exercise with $W=-L/4$, where $L$ is the graph Laplacian, is exactly the Goemans–Williamson relaxation $\max\{\tfrac14\operatorname{tr}(LZ):\operatorname{diag}Z=\mathbf1,\ Z\succeq0\}$. \href{https://doi.org/10.1145/227683.227684}{Goemans and Williamson (1995)}. Its solution $Z$ is the correlation matrix that randomized hyperplane rounding turns into a cut. Interior-point methods are usually stopped early. The obstacle is that an early iterate gives a primal point $x$ but no feasible $Z$: the natural candidate $Q/t$ violates the unit-diagonal constraint.
+
+
+\textbf{What each part contributes.} Part (a) gives the Hessian $Q\circ Q$ and the exact-center dual. Part (b) finds the correction that restores $\operatorname{diag}\widehat Z=\mathbf1$ exactly. Part (c) gives the exact PSD test $\lambda_{\max}(B)\le1$. Part (d) shows that the decrement already computed by the solver gives a sufficient test. Part (e) computes the actual gap and shows that both tests can disagree with the norm bound.
+
+
+\textbf{What the certificate gives.} In max-cut terms, any feasible $x$ gives $\mathbf1^Tx$, an upper bound on the relaxation value and so on the maximum cut. The repaired $\widehat Z$ adds two things. Its value $-\operatorname{tr}(W\widehat Z)$ is a lower bound on the relaxation value, so the pair brackets it with the gap $\operatorname{tr}(X\widehat Z)$. And $\widehat Z$ is a feasible correlation matrix that can be rounded. The gap is not tied to $n/t$. The $t=3$ example of (e) gives $\operatorname{tr}(X\widehat Z)=4/3>n/t=2/3$, and the $t=2/9$ example gives $3<9$.
+
+
+\textbf{Research context: sound certificates.} Certified-robustness methods for neural networks bound the worst-case effect of an input perturbation by an SDP relaxation. \href{https://papers.nips.cc/paper_files/paper/2018/hash/29c0605a3bab4229e46723f89cf59d83-Abstract.html}{Raghunathan, Steinhardt and Liang (2018)}; \href{https://doi.org/10.1109/TAC.2020.3046193}{Fazlyab, Morari and Pappas (2022)}. In such methods the reported bound is valid only if the point it comes from is exactly feasible. An approximate numerical solution must therefore be checked or repaired before it is a certificate. F34 shows one exact repair, for diagonal equality constraints: the equalities are fixed algebraically, and the cone constraint is decided by an eigenvalue test, so $\lambda<1$ (or $\lambda_{\max}(B)\le1$) delivers a valid early-stopping dual certificate without centering to $10^{-12}$. These verification SDPs have different constraint structure, so the formulas of (b) do not transfer directly. The general version is the extension below.
+
+
+\textbf{Limits.} A valid $\widehat Z$ certifies how accurately the relaxation was solved, not how tight the relaxation is for the discrete or network problem. Each repair needs $O(n^3)$ work, which limits direct use to moderate $n$; large relaxations use first-order, splitting or low-rank methods.
+
+
+\textbf{Research extension.} Generalize the repair to $\min\langle C,X\rangle$ subject to $\mathcal A(X)=b$, $X\succeq0$. Identify the Schur matrix that plays the role of $Q\circ Q$, and compare on random max-cut instances how much earlier the exact test certifies than $\lambda<1$.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The Frobenius decrement bound is sufficient, not necessary; near a PSD boundary the certificate may be singular, and matrix factorizations can be costly. A diagonally corrected matrix without a PSD check is not a certificate.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item For the single-edge graph, $W=-L/4$ with $L=\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$. Take $x=(3/4,3/4)$ and $t=4$. Compute $v$, $\lambda$ and $\widehat Z$, check feasibility, and give the bracket $[-\operatorname{tr}(W\widehat Z),\mathbf1^Tx]$ for the relaxation value. The relaxation value is $1$.
+  \item Show from the gap formula in (e) that $\operatorname{tr}(X\widehat Z)>n/t$ exactly when $\sum_iQ_{ii}v_i<0$. Verify this for the $t=3$ example.
+  \item Replace $\widehat Z$ by the matrix obtained from $Q/t$ by overwriting its diagonal with ones. Find a $2\times2$ example in which this matrix is not PSD.
+\end{enumerate}
+
+\ExtensionHeading{}{F34}
+
+Design a line search that maintains the exact $\lambda_{\max}(B)\le1$ test and compare its accepted early-stopping points with the conservative $\lambda<1$ rule on small symmetric instances.
+
+
+\begin{hint}
+\hintitem{}{The test costs one Cholesky attempt on $Q-Q\operatorname{Diag}(v)Q$, the same order as a Newton step. Record at each iterate whether either test certifies, and the gap when one does.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-11.4 PDF pp. 158–159. The source's displayed $t\mathbf1^Tx+\log\det(X^{-1})$ is retained with its convex sign; its dual variable name is corrected from an apparent $X$ typo to $Z$. Its “decrement” is $\lambda^2$ under the standard square-root convention used here. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 11 PDF pp. 358–395, and matrix centering on slides 10.23–10.25, PDF pp. 350–352. \textbf{ORIGINAL modifications:} The exact PSD eigenvalue criterion, explicit strict and boundary counterexamples, and actual-gap interpretation extend the source. No claim is made that a norm bound is necessary.
+\end{sourcenote}
+
+\end{fullonly}
+
+\ExerciseHeader{10.3}{A barrier for exponential inequalities}{F35}{Advanced capstone}{Tier C}{next}
+
+\begin{exmeta}
+\textbf{Type and origin} — Advanced capstone, adapted and extended. \textbf{Difficulty and time} — Level 5, 180 minutes. \textbf{Prerequisites} — F03, F27, F33. \textbf{Priority} — Extended study only. \textbf{Concepts} — Directional third derivatives, self-concordance, relative entropy, logarithmic homogeneity and exponential-cone modeling. \textbf{Reason for selection} — The proof shows how a local derivative inequality builds a usable conic barrier, connecting theoretical curvature control with modern entropy and softplus formulations.
+\end{exmeta}
+
+\ProblemHeading
+
+Let $C\subset\mathbb R_{++}^n$ be open and convex, and let $f:C\to\mathbb R$ be convex and $C^3$. Assume for every $x\in C$ and direction $v$ that
+
+
+\[
+|D^3 f(x)[v,v,v]|\le3D^2f(x)[v,v]\left(\sum_i\frac{v_i^2}{x_i^2}\right)^{1/2}.\tag{1}
+\]
+
+For $s>f(x)$ define $\Psi(s,x)=-\log(s-f(x))-\sum_i\log x_i$. A convex $C^3$ function is self-concordant here when $|D^3\Psi[u,u,u]|\le2(D^2\Psi[u,u])^{3/2}$ for every direction. You may use the following \textbf{corrected source cubic lemma} after first attempting it: for $a,b,c\ge0$ with $a^2+b^2+c^2=1$,
+
+
+\[
+\frac32a^2b+\frac32a^2c+b^3+c^3\le1.\tag{2}
+\]
+
+For part (e), define the closed exponential cone $K_{\exp}=\operatorname{cl}\{(u,v,w):v>0,\ w\ge v e^{u/v}\}$. Its closure includes $(u,0,w)$ with $u\le0,w\ge0$.
+
+
+\PartHeading{a}{Reduce the barrier derivatives}{40}
+
+At $(s,x)$ in direction $(\tau,v)$ put $q=s-f(x)$ and $a=\tau-Df(x)[v]$. Derive $D^2\Psi$ and $D^3\Psi$ in terms of $q,a,D^2f[v,v],D^3f[v,v,v]$ and $v_i/x_i$. Bound the absolute third derivative by a homogeneous cubic in three nonnegative scalar quantities.
+
+
+\begin{hint}
+\hintitem{1}{Use the one-variable restriction of the slack and of each coordinate logarithm.}
+\hintitem{2}{Along the line, $q'=a$, $q''=-D^2f[v,v]$, and $q'''=-D^3f[v,v,v]$.}
+\end{hint}
+
+\PartHeading{b}{Prove self-concordance}{40}
+
+Prove lemma (2), then normalize the three quantities from (a) and apply it to show $\Psi$ is self-concordant on its domain. State why that domain is convex.
+
+
+\begin{hint}
+\hintitem{1}{Which symmetric combination of $b,c$ could make the lemma a one-variable inequality?}
+\hintitem{2}{In the lemma set $r=b+c$; the mixed product $bc$ cancels after using $a^2=1-b^2-c^2$.}
+\end{hint}
+
+\PartHeading{c}{Verify the relative-entropy hypothesis}{35}
+
+For $f(y,z)=y\log(y/z)$ on $y,z>0$, factor its second and third directional derivatives along $(p,r)$ and verify (1). Explain the convexity of $f$.
+
+
+\begin{hint}
+\hintitem{1}{Normalize the two direction coordinates by the positive base coordinates.}
+\hintitem{2}{Set $A=p/y$, $B=r/z$; the second derivative is a square in $A-B$.}
+\end{hint}
+
+\PartHeading{d}{The exponential-cone barrier}{35}
+
+Use $s=-x$ and let $(y,z)$ play the role of the positive vector argument from (a). Here $x$ is the free first cone coordinate. Prove that
+
+
+\[
+\psi(x,y,z)=-\log y-\log z-\log\bigl(y\log(z/y)-x\bigr)
+\]
+
+is self-concordant on $y,z>0$, $z>ye^{x/y}$. Prove $\psi(\kappa x,\kappa y,\kappa z)=\psi(x,y,z)-3\log\kappa$ for $\kappa>0$ and verify divergence at every finite boundary point of this open cone.
+
+
+\begin{hint}
+\hintitem{1}{The epigraph slack is $-x-y\log(y/z)$ and scales linearly.}
+\hintitem{2}{Apply (b) with $f(y,z)=y\log(y/z)$. For boundary divergence, check that one of $y$, $z$ or the slack tends to zero while the others stay bounded.}
+\end{hint}
+
+\PartHeading{e}{Two conic models and a qualified complexity claim}{30}
+
+Represent the epigraph of $\operatorname{softplus}(u)=\log(1+e^u)$ and the closed perspective epigraph of $y\log(y/z)$ with exponential-cone constraints. State the limiting interpretation at $y=0$. Explain what degree $3$ permits one to say about an appropriate short-step interior-point method for a product of $k$ such cones, and name the assumptions needed before quoting a complexity bound.
+
+
+\begin{hint}
+\hintitem{1}{Express each epigraph inequality in terms of exponential functions and the appropriate cone coordinates.}
+\hintitem{2}{For softplus introduce two nonnegative exponential upper bounds whose sum is at most one.}
+\end{hint}
+
+\begin{fullonly}
+
+\SolutionsHeading{10.3}{F35}
+
+\SolutionPart{a}
+
+Write $d=D^2f(x)[v,v]\ge0$, $e=D^3f(x)[v,v,v]$, $u_i=v_i/x_i$, and $U^2=\sum_i u_i^2$. Differentiation along $(\tau,v)$ gives
+
+
+\[
+D^2\Psi=\frac{a^2}{q^2}+\frac d q+U^2,
+\]
+
+\[
+D^3\Psi=-\frac{2a^3}{q^3}-\frac{3ad}{q^2}+\frac e q-2\sum_i u_i^3.
+\]
+
+Condition (1) gives $|e|/q\le3(d/q)U$, and $|\sum_i u_i^3|\le U^3$. With $A=|a|/q$, $B=\sqrt{d/q}$, $C=U$, we have $D^2\Psi=A^2+B^2+C^2$ and $|D^3\Psi|/2\le A^3+\tfrac32AB^2+\tfrac32B^2C+C^3$.
+
+
+\SolutionPart{b}
+
+In (2), let $r=b+c$. Since $b^3+c^3=r^3-3bcr$ and $a^2=1-r^2+2bc$, the left side is $r^3-3bcr+\tfrac32r(1-r^2+2bc)=\tfrac32r-\tfrac12r^3$. For $r\ge0$, this cubic has maximum $1$ at $r=1$ (its derivative is $\tfrac32(1-r^2)$), proving the lemma. If $R=(A^2+B^2+C^2)^{1/2}>0$, apply (2) to $(a,b,c)=(B/R,A/R,C/R)$ and multiply by $R^3$ to get $|D^3\Psi|\le2R^3=2(D^2\Psi)^{3/2}$. If $R=0$, (a) makes the third derivative zero too. The domain $\{(s,x):x\in C,s>f(x)\}$ is the strict epigraph of convex $f$ over convex $C$, hence convex. The second derivative in (a) is nonnegative, so $\Psi$ is convex and self-concordant.
+
+
+\SolutionPart{c}
+
+Let $A=p/y$ and $B=r/z$. The first derivative is $Df[(p,r)]=p(\log(y/z)+1)-yr/z$; differentiating again along $(p,r)$ yields
+
+
+\[
+D^2f[(p,r)^2]=y(A-B)^2,\qquad D^3f[(p,r)^3]=-y(A-B)^2(A+2B).
+\]
+
+Thus $|D^3f|=D^2f\,|A+2B|\le\sqrt5 D^2f\sqrt{A^2+B^2}\le3D^2f\sqrt{p^2/y^2+r^2/z^2}$, which is (1). The nonnegative second directional derivative proves convexity on $\mathbb R_{++}^2$.
+
+
+\SolutionPart{d}
+
+Part (b) applies to $f(y,z)=y\log(y/z)$ and $s=-x$; the affine change of variables preserves directional self-concordance. The slack is $-x-y\log(y/z)=y\log(z/y)-x>0$, equivalent to $z>ye^{x/y}$. Under positive scaling, $y$, $z$, and the slack each multiply by $\kappa$, yielding the degree-$3$ identity. The Hessian is positive definite: in the second-derivative formula of (a), a zero value forces the $(y,z)$ direction to vanish through the coordinate-log terms and then forces the $x$ direction to vanish through the slack term. Differentiating the scaling identity gives $\nabla^2\psi(u)u=-\nabla\psi(u)$ and $u^T\nabla^2\psi(u)u=3$, so the gradient has squared dual local norm $\nabla\psi(u)^T\nabla^2\psi(u)^{-1}\nabla\psi(u)=3$. At any finite boundary point, $y$ and $z$ remain bounded above, as does the nonnegative slack (because $y\log(z/y)$ is bounded above on a bounded positive rectangle and extends with $y\log y\to0$ where needed). At least one of $y,z,$ or the slack tends to zero; its negative logarithm tends to $+\infty$, while the other two negative logarithms are bounded below. Thus $\psi\to+\infty$. This proves finite-boundary barrier divergence; the claimed self-concordance was proved on the open cone, not by differentiating at its closure.
+
+
+\SolutionPart{e}
+
+For $r\ge\log(1+e^u)$, introduce $a,b\ge0$ with $(u-r,1,a)\in K_{\exp}$, $(-r,1,b)\in K_{\exp}$ and $a+b\le1$. These enforce $a\ge e^{u-r}$ and $b\ge e^{-r}$, so feasibility is equivalent to $e^{u-r}+e^{-r}\le1$, or $r\ge\log(1+e^u)$. For $y,z>0$, $t\ge y\log(y/z)$ is equivalent to $z\ge y e^{-t/y}$, represented by $(-t,y,z)\in K_{\exp}$. At $y=0$, the closed-cone condition is $t\ge0,z\ge0$, matching the lower-semicontinuous perspective closure; at $y>0,z=0$ no finite $t$ is feasible.
+
+
+The barrier in (d) has logarithmic homogeneity degree $3$, so the product barrier for $k$ exponential-cone blocks has parameter $3k$ (plus the parameters of any other cone blocks). Under a valid self-concordant-barrier theorem, strictly feasible initialization or Phase I, finite attained optimum, and controlled central-path neighborhood, a short-step method has a bound of order $O(\sqrt{3k}\log((3k)/(t_0\epsilon)))$ Newton steps after initialization, with formulation-dependent constants and other cone parameters added. The modeling identities alone do not imply a complexity bound for an arbitrary implementation or a nonconvex neural-network training objective.
+
+
+\ReflectionHeading{F35}
+
+\ReflectionSub{Central insight}
+
+A directional third-derivative bound for a convex perspective function combines with logarithmic coordinate barriers to control the third derivative of an epigraph barrier. The cubic lemma is the bridge.
+
+
+\ReflectionSub{Transferable technique}
+
+\begin{itemize}
+  \item \textbf{Pattern:} Prove self-concordance of an epigraph barrier by reducing it to three nonnegative curvature scales and one scalar inequality.
+  \item \textbf{Recognition signals:} A barrier $-\log(s-f(x))-\sum_i\log x_i$ with $f$ convex on the positive orthant, especially a perspective function.
+  \item \textbf{Action:} Restrict to a line; bound $D^3f$ in relative coordinates $v_i/x_i$; write $D^2\Psi=A^2+B^2+C^2$; normalize to the unit sphere and prove a cubic inequality; check logarithmic homogeneity and boundary divergence separately.
+  \item \textbf{Mechanism:} The relative bound (1) matches the curvature of the coordinate logarithms; for relative entropy, homogeneity of degree one factors $(A-B)^2$ out of both derivatives.
+  \item \textbf{Assumptions:} Open positive domain; convex $C^3$ $f$; condition (1); closure handled separately.
+  \item \textbf{Transfer:} Barriers for power, entropy and other nonsymmetric cones, and conic models of softplus, log-sum-exp and Kullback–Leibler constraints.
+  \item \textbf{Failure modes:} Differentiating at the closed cone's boundary; forgetting zero-curvature directions; mixing the convex barrier's $-3\log\kappa$ with a concave logarithm's $+3\log\kappa$.
+\end{itemize}
+
+\ReflectionSub{AI relevance}
+
+\textbf{Problem and obstacle.} Many convex learning problems involve $\log$, $\exp$ or entropy. Examples are logistic and multiclass regression, maximum-entropy estimation, and robust optimization over distributions within a Kullback–Leibler ball. Interior-point methods solve such problems to high accuracy with a duality certificate, but only if each nonlinearity is a cone constraint with a self-concordant barrier. The exponential cone is the needed cone, and it is neither self-dual nor symmetric, so the barrier theory of linear and semidefinite programming does not supply one.
+
+
+\textbf{What each part contributes.} Parts (a)–(b) prove a general epigraph theorem: condition (1) plus the cubic lemma gives self-concordance. Part (c) verifies (1) for relative entropy with the constant $\sqrt5<3$. Part (d) produces the barrier $\psi$ and its parameter $3$. Part (e) turns softplus and relative entropy into cone constraints and gives the iteration bound.
+
+
+\textbf{What the parameter buys.} Logistic regression with $N$ samples needs one softplus per sample, so two exponential cones each, by (e). Multiclass cross-entropy with $c$ classes—and, identically, posynomial constraints in geometric programming in log-sum-exp form—encodes $r\ge\log\sum_je^{u_j}$ by $c$ cones $(u_j-r,1,a_j)\in K_{\exp}$ and $\sum_ja_j\le1$. A Kullback–Leibler constraint $\sum_ip_i\log(p_i/q_i)\le\rho$ uses one cone $(-t_i,p_i,q_i)$ per term with $\sum_it_i\le\rho$, and the closure handles $p_i=0$. With $k$ cones the barrier parameter is $3k$. Under the assumptions in (e), the short-step bound is $O(\sqrt{3k}\log(3k/(t_0\epsilon)))$ Newton steps, for example $O(\sqrt{6N}\log(\cdot))$ for logistic regression.
+
+
+\textbf{Research method: nonsymmetric conic solvers.} The barrier of (d) is the standard barrier for the exponential cone. For symmetric cones, primal–dual methods use Nesterov–Todd scaling, which does not exist here. Skajaa and Ye give a homogeneous interior-point method for nonsymmetric cones that needs only a primal barrier. \href{https://doi.org/10.1007/s10107-014-0773-1}{Skajaa and Ye (2015)}. Dahl and Andersen generalize Nesterov–Todd's algorithm using Tunçel's primal–dual scalings specialized to the three-dimensional exponential cone. They add a higher-order corrector, and report performance on the level of symmetric-cone algorithms. \href{https://doi.org/10.1007/s10107-021-01631-4}{Dahl and Andersen (2022)}. Hypatia supports exponential and other nonsymmetric cones in natural formulations. \href{https://doi.org/10.1287/ijoc.2022.1202}{Coey, Kapelevich and Vielma (2022)}. Clarabel is an open-source interior-point solver that includes the exponential cone. \href{https://arxiv.org/abs/2405.12762}{Goulart and Chen (2024)}.
+
+
+\textbf{Is 3 the best possible parameter?} Dimension three alone does not force barrier parameter $3$: the three-dimensional Lorentz cone admits a degree-$2$ barrier, and for the three-dimensional power cone with exponent $c\in(0,1)$ the optimal parameter is $3/(1+\min\{c,1-c\})$, which equals $2$ at $c=1/2$ and approaches $3$ as $c\to0$. \href{https://arxiv.org/abs/2611.06404}{Zhang, Fu and Dai (2026)}. For $K_{\exp}$ itself, however, Hildebrand's projective cross-ratio lower bound for logarithmically homogeneous self-concordant barriers on regular convex cones yields $\nu\ge3$ (Theorem 5.4, applied to boundary basis $(-1,0,0)$, $(0,0,1)$, $(0,1,1)$ and interior point $(-a,1,b+1)$ with $a=b\to\infty$, giving cross-ratios $a/(a+\log(1+b))$, $b/(1+b-e^{-a})$, and $1$, whose sum tends to $3$). \href{https://doi.org/10.1007/s10107-012-0576-1}{Hildebrand (2013)}. The degree-$3$ barrier $\psi$ constructed in (d) therefore attains the optimal parameter within the logarithmically homogeneous class.
+
+
+\textbf{Limits.} These guarantees are for convex programs. They say nothing about training nonconvex networks with cross-entropy. For very large unconstrained logistic regression, first-order and quasi-Newton methods are far cheaper per pass than interior-point factorizations. Exponential-cone interior-point methods pay off when high accuracy, ill-conditioning or extra conic constraints are present.
+
+
+\textbf{Research extension.} Encode $\ell_2$-regularized logistic regression on a small data set as an exponential-cone program and solve it with an interior-point solver. Compare the reported duality gap with the gradient norm reached by L-BFGS at equal time.
+
+
+\ReflectionSub{Limitations and failure modes}
+
+The proof requires an open positive domain, convex $C^3$ function and condition (1). Cone closure needs separate treatment, and a short-step complexity statement requires initialization and path-neighborhood hypotheses.
+
+
+\ReflectionSub{Self-reflection questions}
+
+\begin{enumerate}
+  \item Show that $f(y,z)=y\log(y/z)$ is positively homogeneous of degree one. Deduce that $D^2f$ vanishes along the direction $(p,r)=(y,z)$, and explain why this forces the factor $(A-B)^2$.
+  \item Encode $r\ge\log(e^{u_1}+e^{u_2}+e^{u_3})$ with exponential cones, and give the barrier parameter of a $c$-class cross-entropy model on $N$ samples.
+  \item Verify that $-\log(t^2-\|x\|^2)$ on the Lorentz cone has logarithmic homogeneity degree $2$. Compare the resulting iteration bound for $k$ Lorentz cones with that for $k$ exponential cones.
+\end{enumerate}
+
+\ExtensionHeading{}{F35}
+
+For a family of perspective functions $f(y,z)=z\varphi(y/z)$, derive a condition on $\varphi'''$ sufficient for (1), then test it on power and logistic-type generators; classify the result as a proved sufficient condition or a counterexample, not a novelty claim.
+
+
+\begin{hint}
+\hintitem{}{With $s=y/z$, the directional derivatives of a perspective depend on $\varphi''(s)$ and $\varphi'''(s)$ times powers of $A-B$. Compare $|\varphi'''(s)|\,s$ with $\varphi''(s)$.}
+\end{hint}
+
+\SourceHeading
+
+\begin{sourcenote}
+\textbf{ADDITIONAL:} \path{additional_exercises.pdf}, ADD-11.12 PDF pp. 165–166. The source states condition (51), the epigraph theorem, relative-entropy example and exponential-cone barrier. The source hint's cubic coefficients are ambiguous in extracted text; the rendered/source-audit value $3/2$ is used and independently proved. \textbf{LECTURE:} \path{bv_cvxslides.pdf}, Ch. 11 PDF pp. 377–395 (self-concordance and generalized cone barriers). \textbf{ORIGINAL modifications:} The normalized three-scale proof, finite-boundary argument, closed-cone softplus and relative-entropy models, and qualified complexity discussion are added. The convex barrier uses negative logarithms and the degree identity $-3\log\kappa$; this sign convention is stated explicitly rather than conflating it with a concave generalized logarithm.
+\end{sourcenote}
+
+\end{fullonly}
+
+\begin{fullonly}
+
+\ChapterEndSection{Chapter coverage boundary}
+
+The chapter tests primal-dual residuals and complementarity. Deriving and comparing the full primal-dual interior-point Newton system (slides 11.32–11.42) is outside the required coverage.
+
+
+\end{fullonly}
